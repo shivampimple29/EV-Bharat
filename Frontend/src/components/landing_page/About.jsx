@@ -68,17 +68,23 @@ export default function AboutSection() {
       <div className="relative max-w-6xl mx-auto text-center">
 
         {/* ── Section label — fades in first ── */}
-        <div className={`inline-flex items-center gap-2 px-4 py-1.5
-                        rounded-full bg-emerald-50 border border-emerald-200
-                        text-emerald-600 text-xs font-bold
-                        uppercase tracking-widest mb-6
-                        transition-all duration-500 ease-out
-                        ${visible
-                          ? "opacity-100 translate-y-0"
-                          : "opacity-0 translate-y-3"
-                        }`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          About EV Bharat
+        <div className={`inline-flex items-center justify-center gap-3.5 mb-6
+                         transition-all duration-500 ease-out
+                         ${visible
+                           ? "opacity-100 translate-y-0"
+                           : "opacity-0 translate-y-3"
+                         }`}>
+          <span className={`w-10 h-px bg-gradient-to-r from-transparent to-emerald-400
+                            origin-right transition-transform duration-700 ease-out delay-150
+                            ${visible ? "scale-x-100" : "scale-x-0"}`} />
+          <span className="text-[11px] font-bold uppercase tracking-[0.24em]
+                           bg-gradient-to-r from-emerald-400 to-teal-500
+                           bg-clip-text text-transparent">
+            About EV Bharat
+          </span>
+          <span className={`w-10 h-px bg-gradient-to-l from-transparent to-teal-500
+                            origin-left transition-transform duration-700 ease-out delay-150
+                            ${visible ? "scale-x-100" : "scale-x-0"}`} />
         </div>
 
         {/* ── Heading — slight delay ── */}

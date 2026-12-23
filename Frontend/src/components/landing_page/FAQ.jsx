@@ -59,18 +59,24 @@ function FAQ() {
       <div className="relative max-w-3xl mx-auto">
 
         {/* Section label */}
-        <div className={`flex justify-center mb-6
-                         transition-all duration-500 ease-out
-                         ${visible
-                           ? "opacity-100 translate-y-0"
-                           : "opacity-0 translate-y-3"
-                         }`}>
-          <div className="inline-flex items-center gap-2 px-4 py-1.5
-                          rounded-full bg-emerald-50 border border-emerald-200
-                          text-emerald-600 text-xs font-bold
-                          uppercase tracking-widest">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            FAQ
+        <div className="flex justify-center mb-6">
+          <div className={`inline-flex items-center justify-center gap-3.5
+                           transition-all duration-500 ease-out
+                           ${visible
+                             ? "opacity-100 translate-y-0"
+                             : "opacity-0 translate-y-3"
+                           }`}>
+            <span className={`w-10 h-px bg-gradient-to-r from-transparent to-emerald-400
+                              origin-right transition-transform duration-700 ease-out delay-150
+                              ${visible ? "scale-x-100" : "scale-x-0"}`} />
+            <span className="text-[11px] font-bold uppercase tracking-[0.24em]
+                             bg-gradient-to-r from-emerald-400 to-teal-500
+                             bg-clip-text text-transparent">
+              FAQ
+            </span>
+            <span className={`w-10 h-px bg-gradient-to-l from-transparent to-teal-500
+                              origin-left transition-transform duration-700 ease-out delay-150
+                              ${visible ? "scale-x-100" : "scale-x-0"}`} />
           </div>
         </div>
 
