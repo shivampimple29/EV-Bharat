@@ -7,8 +7,12 @@ import {
   faBolt, faLayerGroup, faRoute,
   faSpinner, faClock, faRoad,
   faLocationCrosshairs, faXmark,
-  faMagnifyingGlass,
+  faMagnifyingGlass, faExpand, faCompress, faChevronLeft,
 } from "@fortawesome/free-solid-svg-icons";
+
+// Exact FontAwesome bolt geometry for map markers (100% consistent with Navbar/Hero logo)
+const [BOLT_W, BOLT_H, , , BOLT_PATH] = faBolt.icon;
+const BOLT_SVG = `<svg width="13" height="15" viewBox="0 0 ${BOLT_W} ${BOLT_H}" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="${BOLT_PATH}" fill="#ffffff"/></svg>`;
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -26,8 +30,8 @@ const mkUserDot = () => {
 };
 const mkStationDot = () => {
   const el = document.createElement("div");
-  el.style.cssText = "width:30px;height:30px;background:#10b981;border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.25);cursor:pointer;";
-  el.textContent = "⚡";
+  el.style.cssText = "width:32px;height:32px;background:linear-gradient(135deg,#14b8a6,#34d399);border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,184,166,0.42);cursor:pointer;";
+  el.innerHTML = BOLT_SVG;
   return el;
 };
 const mkDestPin = () => {
@@ -42,8 +46,8 @@ const mkSourcePin = () => {
 };
 const mkRouteStationDot = () => {
   const el = document.createElement("div");
-  el.style.cssText = "width:32px;height:32px;background:#8b5cf6;border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(139,92,246,0.4);cursor:pointer;";
-  el.textContent = "⚡";
+  el.style.cssText = "width:32px;height:32px;background:#8b5cf6;border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(139,92,246,0.4);cursor:pointer;";
+  el.innerHTML = BOLT_SVG;
   return el;
 };
 
@@ -58,13 +62,14 @@ const geocode = async (query) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-function MapView({ destinationStation = null, mapHeight = "h-64" }) {
+function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null }) {
   const mapContainer = useRef(null);
   const mapRef       = useRef(null);
   const [mapLoaded,    setMapLoaded]    = useState(false);
   const [stationCount, setStationCount] = useState(0);
   const [activeStyle,  setActiveStyle]  = useState("streets");
   const [showPicker,   setShowPicker]   = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [userLocation, setUserLocation] = useState(null);
   const [gpsLoading,   setGpsLoading]   = useState(false);
@@ -594,6 +599,48 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
     return () => clearTimeout(timeout);
   }, [mapHeight]);
 
+  // ── ResizeObserver: keeps Mapbox canvas perfectly sized on ANY layout/fullscreen change (zero blank gaps) ──
+  useEffect(() => {
+    const el = mapContainer.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (mapRef.current) {
+        mapRef.current.resize();
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // ── Fullscreen toggle: cover entire viewport below Navbar (top-16), hide Chatbot, Escape to exit ──
+  useEffect(() => {
+    if (!isFullscreen) {
+      document.body.classList.remove("ev-map-fullscreen");
+      const raf = requestAnimationFrame(() => mapRef.current?.resize());
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("ev-map-fullscreen");
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsFullscreen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    const raf = requestAnimationFrame(() => mapRef.current?.resize());
+    const t = setTimeout(() => mapRef.current?.resize(), 120);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove("ev-map-fullscreen");
+      window.removeEventListener("keydown", handleKeyDown);
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [isFullscreen]);
+
   const handleStyleChange = useCallback((styleObj) => {
     const map = mapRef.current;
     map.setStyle(styleObj.url);
@@ -609,10 +656,22 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col w-full overflow-hidden">
+    <div
+      className={
+        isFullscreen
+          ? "fixed inset-x-0 top-16 bottom-0 z-40 bg-white overflow-hidden"
+          : "flex flex-col w-full overflow-hidden"
+      }
+    >
 
       {/* MAP */}
-      <div className={`relative ${mapHeight} transition-all duration-500 ease-in-out`}>
+      <div
+        className={`relative ${
+          isFullscreen
+            ? "w-full h-full"
+            : `${mapHeight} transition-[height] duration-300 ease-in-out`
+        }`}
+      >
         <div ref={mapContainer} className="w-full h-full" />
 
         {!mapLoaded && (
@@ -630,33 +689,60 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
           </div>
         )}
 
-        {/* Style picker */}
-        <div className="absolute top-1 left-1 z-20">
-          <button onClick={() => setShowPicker(!showPicker)}
-            className="bg-white shadow-md rounded-lg px-3 py-2 text-sm font-medium text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition">
-            <FontAwesomeIcon icon={faLayerGroup} className="text-gray-500" /> Style
-          </button>
-          {showPicker && (
-            <div className="mt-2 bg-white rounded-xl shadow-xl overflow-hidden w-36 border border-gray-100">
-              {MAP_STYLES.map(s => (
-                <button key={s.key} onClick={() => handleStyleChange(s)}
-                  className={`w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 transition ${activeStyle === s.key ? "text-blue-600 font-semibold bg-blue-50" : "text-gray-700"}`}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
+        {/* Top-left floating controls (Google Maps style): Back (in fullscreen), Style, Fullscreen/Exit */}
+        <div className="absolute top-3 left-3 z-20 flex flex-wrap items-start gap-2">
+          {isFullscreen && onBack && (
+            <button
+              onClick={() => {
+                setIsFullscreen(false);
+                onBack();
+              }}
+              className="bg-white shadow-md rounded-lg px-3 py-2 text-sm font-medium text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition cursor-pointer"
+            >
+              <FontAwesomeIcon icon={faChevronLeft} className="text-xs text-gray-500" />
+              <span>Back to Stations</span>
+            </button>
           )}
+
+          <div>
+            <button onClick={() => setShowPicker(!showPicker)}
+              className="bg-white shadow-md rounded-lg px-3 py-2 text-sm font-medium text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition cursor-pointer">
+              <FontAwesomeIcon icon={faLayerGroup} className="text-gray-500" /> Style
+            </button>
+            {showPicker && (
+              <div className="mt-2 bg-white rounded-xl shadow-xl overflow-hidden w-36 border border-gray-100">
+                {MAP_STYLES.map(s => (
+                  <button key={s.key} onClick={() => handleStyleChange(s)}
+                    className={`w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 transition cursor-pointer ${activeStyle === s.key ? "text-emerald-600 font-semibold bg-emerald-50" : "text-gray-700"}`}>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={() => setIsFullscreen((prev) => !prev)}
+            title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen map"}
+            aria-label={isFullscreen ? "Exit fullscreen map" : "Open fullscreen map"}
+            className="bg-white shadow-md rounded-lg px-3 py-2 text-sm font-medium text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition cursor-pointer"
+          >
+            <FontAwesomeIcon icon={isFullscreen ? faCompress : faExpand} className="text-gray-500" />
+            <span className="hidden sm:inline">{isFullscreen ? "Exit" : "Fullscreen"}</span>
+          </button>
         </div>
 
         {mapLoaded && stationCount > 0 && !destinationStation && !routePlannerMode && (
-          <div className="absolute bottom-1 right-1 z-20 bg-white shadow-md rounded-full px-3 py-1.5 text-xs font-medium text-gray-600 flex items-center gap-1.5">
-            <FontAwesomeIcon icon={faBolt} className="text-green-500" />
+          <div className="absolute bottom-3 right-3 z-20 bg-white shadow-md rounded-full pl-1.5 pr-3 py-1.5 text-xs font-medium text-gray-600 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shrink-0 shadow-sm">
+              <FontAwesomeIcon icon={faBolt} className="text-white text-[9px]" />
+            </span>
             {stationCount} nearby stations
           </div>
         )}
 
         {routePlannerMode && routePlannerInfo && (
-          <div className="absolute bottom-6 right-4 z-20 bg-white shadow-md rounded-full px-3 py-1.5 text-xs font-medium text-gray-600 flex items-center gap-1.5">
+          <div className="absolute bottom-3 right-3 z-20 bg-white shadow-md rounded-full px-3 py-1.5 text-xs font-medium text-gray-600 flex items-center gap-1.5">
             <FontAwesomeIcon icon={faBolt} className="text-purple-500" />
             {routePlannerInfo.stationCount} stations along route
           </div>
@@ -665,7 +751,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
         {!destinationStation && mapLoaded && (
           <button
             onClick={() => routePlannerMode ? clearRoutePlanner() : setRoutePlannerMode(true)}
-            className={`absolute bottom-1 left-1 z-20 flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold shadow-md transition-all duration-200 active:scale-95
+            className={`absolute bottom-3 left-3 z-20 flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold shadow-md transition-all duration-200 active:scale-95 cursor-pointer
               ${routePlannerMode
                 ? "bg-red-500 text-white hover:bg-red-600"
                 : "bg-gradient-to-br from-teal-500 to-emerald-400 text-white hover:shadow-lg hover:shadow-emerald-200"
@@ -679,7 +765,13 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
 
       {/* ROUTE PLANNER PANEL */}
       {routePlannerMode && !destinationStation && (
-        <div className="w-full shrink-0 bg-white border-t border-gray-100 shadow-2xl">
+        <div
+          className={
+            isFullscreen
+              ? "absolute left-3 top-16 z-30 w-[min(340px,calc(100%-24px))] max-h-[calc(100%-80px)] overflow-y-auto bg-white rounded-2xl border border-gray-200 shadow-2xl"
+              : "w-full shrink-0 bg-white border-t border-gray-100 shadow-2xl"
+          }
+        >
           <div className="bg-gradient-to-br from-teal-500 to-emerald-400 px-4 py-3 text-white">
             <p className="text-[10px] font-semibold uppercase tracking-widest opacity-80 mb-0.5">Route Planner</p>
             <p className="font-bold text-sm leading-tight">Find EV Stations Along Your Route</p>
@@ -754,7 +846,13 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
 
       {/* NAVIGATION PANEL */}
       {destinationStation && (
-        <div className="w-full shrink-0 bg-white border-t border-gray-100 shadow-2xl max-h-[45vh] overflow-y-auto">
+        <div
+          className={
+            isFullscreen
+              ? "absolute left-3 top-16 z-30 w-[min(340px,calc(100%-24px))] max-h-[calc(100%-80px)] overflow-y-auto bg-white rounded-2xl border border-gray-200 shadow-2xl"
+              : "w-full shrink-0 bg-white border-t border-gray-100 shadow-2xl max-h-[45vh] overflow-y-auto"
+          }
+        >
           <div className="bg-gradient-to-br from-teal-500 to-emerald-400 px-4 py-3 text-white">
             <p className="text-[10px] font-semibold uppercase tracking-widest opacity-80 mb-0.5">Destination</p>
             <p className="font-bold text-sm leading-tight truncate">{destinationStation.name}</p>

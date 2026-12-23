@@ -125,9 +125,9 @@ function StationDetail() {
           Back to Stations
         </button>
 
-        {/* Main grid */}
-        <div className={`flex flex-col lg:flex-row gap-6 items-start transition-all duration-700 ease-out
-          ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+        {/* Main grid — no transform once visible so fullscreen map inside isn't trapped */}
+        <div className={`flex flex-col lg:flex-row gap-6 items-start transition-opacity duration-700 ease-out
+          ${visible ? "opacity-100" : "opacity-0 translate-y-4"}`}>
 
           {/* ── LEFT PANEL 30% ──────────────────────────────────────────── */}
           <div className="w-full lg:w-[30%] flex flex-col gap-5">
@@ -303,6 +303,7 @@ function StationDetail() {
                 <MapView
                   mapHeight={navMode ? "h-[325px]" : "h-75"}
                   destinationStation={navMode ? station : null}
+                  onBack={() => navigate(-1)}
                 />
               </div>
 

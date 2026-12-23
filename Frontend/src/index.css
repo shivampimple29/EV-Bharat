@@ -124,12 +124,13 @@ html {
   animation: badgeChargeBeam 2.6s cubic-bezier(0.25, 0.85, 0.35, 1) infinite;
 }
 
-/* ── Hide Chatbot widget cleanly during landing intro ── */
+/* ── Hide Chatbot widget cleanly during landing intro or fullscreen map ── */
 .eva-widget {
   transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
-body.ev-intro-active .eva-widget {
+body.ev-intro-active .eva-widget,
+body.ev-map-fullscreen .eva-widget {
   opacity: 0 !important;
   pointer-events: none !important;
 }
