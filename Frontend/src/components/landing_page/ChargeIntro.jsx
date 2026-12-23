@@ -8,9 +8,16 @@ const RADIUS = BIG_LOGO_SIZE / 2; // 56px
 // Exact FontAwesome bolt SVG geometry (100% identical to Navbar / Hero / Footer)
 const [BOLT_W, BOLT_H, , , BOLT_PATH] = faBolt.icon;
 
+// Module-level flag: resets on full page load / reload, persists across SPA route changes
+let hasIntroPlayed = false;
+
+export function didIntroPlay() {
+  return hasIntroPlayed;
+}
+
 export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
   // "blackout" -> "circle_rise" -> "boiling_charge" -> "overwhelm" -> "docking" -> "done"
-  const [phase, setPhase] = useState("blackout");
+  const [phase, setPhase] = useState(() => (hasIntroPlayed ? "done" : "blackout"));
   const [dockStyle, setDockStyle] = useState({
     transform: "translate3d(0px, 0px, 0px) scale(1)",
   });
@@ -28,7 +35,8 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
 
   // ── Master cinematic sequence + scroll lock + Chatbot hide ──
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (hasIntroPlayed || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      hasIntroPlayed = true;
       setPhase("done");
       onReveal?.();
       onComplete?.();
@@ -54,6 +62,7 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
     let dockRaf1;
     let dockRaf2;
     const dockTimer = setTimeout(() => {
+      hasIntroPlayed = true;
       setPhase("docking");
       onReveal?.();
 
@@ -99,7 +108,7 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
 
   // ── Full-Viewport 60fps Canvas: Bottom->Top Circle Reveal + Full-Screen Boiling Bubbles BEHIND Logo ──
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (hasIntroPlayed || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");

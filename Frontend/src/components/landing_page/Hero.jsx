@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBolt } from "@fortawesome/free-solid-svg-icons";
-import ChargeIntro from "./ChargeIntro";
+import ChargeIntro, { didIntroPlay } from "./ChargeIntro";
 
 function Hero() {
-  const [visible, setVisible] = useState(false);
-  const [logoDocked, setLogoDocked] = useState(false);
+  const [visible, setVisible] = useState(() => didIntroPlay());
+  const [logoDocked, setLogoDocked] = useState(() => didIntroPlay());
   const [search, setSearch] = useState("");
   const badgeLogoRef = useRef(null);
   const navigate = useNavigate();
@@ -21,6 +21,7 @@ function Hero() {
 
   // Safety fallback in case intro is skipped
   useEffect(() => {
+    if (didIntroPlay()) return;
     const t = setTimeout(() => {
       setVisible(true);
       setLogoDocked(true);
