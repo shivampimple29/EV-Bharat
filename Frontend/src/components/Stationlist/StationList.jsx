@@ -191,11 +191,11 @@ function StationList() {
             <select
               value={chargerType}
               onChange={(e) => setChargerType(e.target.value)}
-              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
+              className={`text-xs pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${chargerType
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                  : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
+                  ? "pl-3.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                  : "pl-8 bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
                 }`}
             >
               <option value="">Charger Type</option>
@@ -205,11 +205,9 @@ function StationList() {
               <option value="AC">AC</option>
               <option value="DC">DC</option>
             </select>
-            <i className={`fa-solid fa-bolt absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] z-10 pointer-events-none
-      ${chargerType
-                ? "text-white"
-                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
-              }`} />
+            {!chargerType && (
+              <i className="fa-solid fa-bolt absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] z-10 pointer-events-none bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent" />
+            )}
             <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
       ${chargerType ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>

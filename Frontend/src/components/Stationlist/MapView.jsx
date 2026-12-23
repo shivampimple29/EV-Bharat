@@ -383,10 +383,10 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
                 </div>` : ""}
               <button
                 onclick="window.location.href='/stations/${station._id}'"
-                style="width:100%;background:linear-gradient(135deg,#10b981,#0d9488);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(16,185,129,0.35)"
+                style="width:100%;background:linear-gradient(135deg,#14b8a6,#34d399);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(20,184,166,0.35)"
                 onmouseover="this.style.opacity='0.9'"
                 onmouseout="this.style.opacity='1'">
-                <span>⚡</span> View Station Details
+                View Station Details
               </button>
             </div>
           </div>
@@ -432,7 +432,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
         .setPopup(new mapboxgl.Popup({ offset: 16, maxWidth: "260px" }).setHTML(`
           <div style="font-family:'Inter',sans-serif;padding:10px 4px 4px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-              <div style="width:32px;height:32px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">⚡</div>
+              <div style="width:32px;height:32px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">${BOLT_SVG}</div>
               <div>
                 <p style="font-size:10px;font-weight:600;color:#ef4444;text-transform:uppercase;letter-spacing:0.08em;margin:0">Destination</p>
                 <p style="font-size:12px;font-weight:700;color:#111827;margin:2px 0 0;line-height:1.3">${destinationStation.name}</p>
@@ -546,10 +546,10 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
                     </div>` : ""}
                   <button
                     onclick="window.location.href='/stations/${station._id}'"
-                    style="width:100%;background:linear-gradient(135deg,#10b981,#0d9488);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(16,185,129,0.35)"
+                    style="width:100%;background:linear-gradient(135deg,#14b8a6,#34d399);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(20,184,166,0.35)"
                     onmouseover="this.style.opacity='0.9'"
                     onmouseout="this.style.opacity='1'">
-                    <span>⚡</span> View Station Details
+                    View Station Details
                   </button>
                 </div>
               </div>

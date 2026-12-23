@@ -13,11 +13,11 @@ const SENDER_ID = "ev_user_" + Math.random().toString(36).slice(2, 9);
 
 // Quick-suggest chips shown at start
 const QUICK_CHIPS = [
-  { label: "⚡ Stations in Mumbai", msg: "Find stations in Mumbai" },
+  { label: "Stations in Mumbai", msg: "Find stations in Mumbai", bolt: true },
   { label: "🏆 Top Rated", msg: "Show top rated stations" },
   { label: "🔌 CCS Chargers", msg: "Show CCS chargers" },
   { label: "✅ Verified Only", msg: "Show verified stations" },
-  { label: "⚡ Fastest Charger", msg: "Show fastest chargers" },
+  { label: "Fastest Charger", msg: "Show fastest chargers", bolt: true },
   { label: "📍 Near Me", msg: "Find nearest station" },
 ];
 
@@ -44,7 +44,7 @@ function Chatbot() {
   const [msgs, setMsgs] = useState([
     {
       from: "bot",
-      text: "Hi! I'm EVA ⚡ your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
+      text: "Hi! I'm EVA, your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
     },
   ]);
   const [input, setInput] = useState("");
@@ -133,7 +133,7 @@ function Chatbot() {
     setMsgs([
       {
         from: "bot",
-        text: "Hi! I'm EVA ⚡ your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
+        text: "Hi! I'm EVA, your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
       },
     ]);
     setShowChips(true);
@@ -579,6 +579,12 @@ function Chatbot() {
               <div className="eva-chips">
                 {QUICK_CHIPS.map((c, i) => (
                   <button key={i} className="eva-chip" onClick={() => sendMessage(c.msg)}>
+                    {c.bolt && (
+                      <FontAwesomeIcon
+                        icon={faBolt}
+                        style={{ color: "#34d399", marginRight: "5px", fontSize: "11px" }}
+                      />
+                    )}
                     {c.label}
                   </button>
                 ))}
