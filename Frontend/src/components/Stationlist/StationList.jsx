@@ -187,12 +187,12 @@ function StationList() {
         <div className="flex items-center gap-2 my-2 overflow-x-auto pb-1 scrollbar-hide sm:flex-wrap sm:overflow-visible">
 
           {/* Charger Type */}
-          <div className="relative">
+          <div className="relative inline-flex items-center h-9">
             <select
               value={chargerType}
               onChange={(e) => setChargerType(e.target.value)}
-              className={`text-xs pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm
+              className={`block h-9 text-xs pr-7 rounded-full border font-semibold cursor-pointer appearance-none
+        transition-all duration-200 outline-none shadow-sm leading-none
         ${chargerType
                   ? "pl-3.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "pl-8 bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
@@ -206,19 +206,21 @@ function StationList() {
               <option value="DC">DC</option>
             </select>
             {!chargerType && (
-              <i className="fa-solid fa-bolt absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] z-10 pointer-events-none text-teal-500" />
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+                <i className="fa-solid fa-bolt text-[11px] leading-none text-teal-500" />
+              </span>
             )}
-            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
+            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
       ${chargerType ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
           {/* Min Power */}
-          <div className="relative">
+          <div className="relative inline-flex items-center h-9">
             <select
               value={minPower}
               onChange={(e) => setMinPower(e.target.value)}
-              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm
+              className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none
+        transition-all duration-200 outline-none shadow-sm leading-none
         ${minPower
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
@@ -230,19 +232,20 @@ function StationList() {
               <option value="50">50 kW+ (Fast)</option>
               <option value="100">100 kW+ (Ultra Fast)</option>
             </select>
-            <i className={`fa-solid fa-plug absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] pointer-events-none
-      ${minPower ? "text-white" : "text-teal-500"}`} />
-            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+              <i className={`fa-solid fa-plug text-[11px] leading-none ${minPower ? "text-white" : "text-teal-500"}`} />
+            </span>
+            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
       ${minPower ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
           {/* Min Rating */}
-          <div className="relative">
+          <div className="relative inline-flex items-center h-9">
             <select
               value={minRating}
               onChange={(e) => setMinRating(e.target.value)}
-              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm
+              className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none
+        transition-all duration-200 outline-none shadow-sm leading-none
         ${minRating
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
@@ -253,19 +256,20 @@ function StationList() {
               <option value="4">4⭐ & above</option>
               <option value="4.5">4.5⭐ & above</option>
             </select>
-            <i className={`fa-solid fa-star absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] pointer-events-none
-      ${minRating ? "text-white" : "text-teal-500"}`} />
-            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+              <i className={`fa-solid fa-star text-[11px] leading-none ${minRating ? "text-white" : "text-teal-500"}`} />
+            </span>
+            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
       ${minRating ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
           {/* Sort By */}
-          <div className="relative">
+          <div className="relative inline-flex items-center h-9">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm
+              className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none
+        transition-all duration-200 outline-none shadow-sm leading-none
         ${sortBy !== "rating"
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
@@ -274,9 +278,10 @@ function StationList() {
               <option value="rating">Top Rated</option>
               <option value="newest">Newest First</option>
             </select>
-            <i className={`fa-solid fa-arrow-up-wide-short absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] pointer-events-none
-      ${sortBy !== "rating" ? "text-white" : "text-teal-500"}`} />
-            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+              <i className={`fa-solid fa-arrow-up-wide-short text-[11px] leading-none ${sortBy !== "rating" ? "text-white" : "text-teal-500"}`} />
+            </span>
+            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
       ${sortBy !== "rating" ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
@@ -284,30 +289,28 @@ function StationList() {
           <button
             onClick={() => setAvailable((p) => !p)}
             className={`text-xs px-3.5 h-9 rounded-full border font-semibold
-      transition-all duration-200 flex items-center gap-1.5 shadow-sm
+      transition-all duration-200 inline-flex items-center justify-center gap-1.5 shadow-sm leading-none
       ${available
                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
                 : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
               }`}
           >
-            <i className={`fa-solid fa-circle-check w-4 h-4 inline-flex items-center justify-center leading-none text-[12px]
-      ${available ? "text-white" : "text-teal-500"}`} />
-            Available Now
+            <i className={`fa-solid fa-circle-check text-[12px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
+            <span>Available Now</span>
           </button>
 
           {/* Verified Only */}
           <button
             onClick={() => setVerified((p) => !p)}
             className={`text-xs px-3.5 h-9 rounded-full border font-semibold
-      transition-all duration-200 flex items-center gap-1.5 shadow-sm
+      transition-all duration-200 inline-flex items-center justify-center gap-1.5 shadow-sm leading-none
       ${verified
                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
                 : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
               }`}
           >
-            <i className={`fa-solid fa-shield-halved w-4 h-4 inline-flex items-center justify-center leading-none text-[12px]
-      ${verified ? "text-white" : "text-teal-500"}`} />
-            Verified Only
+            <i className={`fa-solid fa-shield-halved text-[12px] leading-none ${verified ? "text-white" : "text-teal-500"}`} />
+            <span>Verified Only</span>
           </button>
 
           {/* Reset — only visible when any filter is active */}

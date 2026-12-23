@@ -39,12 +39,12 @@ function StationCard({ station, onClick }) {
 
   return (
     <div onClick={onClick} className="relative group cursor-pointer">
-      {/* Gradient hover glow */}
+      {/* Gradient hover glow — opacity-only GPU transition */}
       <div
         className="absolute -inset-0.5 rounded-2xl
                       bg-gradient-to-br from-teal-500 to-emerald-400
                       blur-md opacity-0 group-hover:opacity-20
-                      transition-all duration-500 ease-in-out"
+                      transition-opacity duration-300 ease-out pointer-events-none"
       />
 
       {/* Card */}
@@ -54,14 +54,14 @@ function StationCard({ station, onClick }) {
                       group-hover:shadow-xl group-hover:shadow-emerald-100/60
                       group-hover:border-emerald-200
                       group-hover:-translate-y-0.5
-                      transition-all duration-300 ease-in-out overflow-hidden"
+                      transition-[transform,box-shadow,border-color] duration-300 ease-out overflow-hidden"
       >
-        {/* Sweep bar bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-2xl overflow-hidden">
+        {/* Sweep bar bottom — GPU-composited scaleX (zero layout reflow / lag) */}
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-2xl overflow-hidden pointer-events-none">
           <div
-            className="h-full w-0 group-hover:w-full
+            className="h-full w-full origin-left scale-x-0 group-hover:scale-x-100
                           bg-gradient-to-br from-teal-500 to-emerald-400
-                          transition-all duration-500 ease-in-out"
+                          transition-transform duration-300 ease-out will-change-transform"
           />
         </div>
 
