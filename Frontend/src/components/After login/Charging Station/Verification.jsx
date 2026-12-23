@@ -5,6 +5,7 @@ import {
   faBolt, faClock, faArrowLeft,
   faCircleCheck, faCircleXmark,
 } from "@fortawesome/free-solid-svg-icons";
+import EVLoader from "../../EVLoader";
 
 function Verification() {
   const navigate = useNavigate();
@@ -43,14 +44,7 @@ function Verification() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-9 h-9 rounded-full border-4 border-emerald-200 border-t-emerald-500 animate-spin" />
-          <p className="text-sm text-gray-400">Checking status...</p>
-        </div>
-      </div>
-    );
+    return <EVLoader fullScreen label="Checking Status..." className="bg-white" />;
   }
 
   return (

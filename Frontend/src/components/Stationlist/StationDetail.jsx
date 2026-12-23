@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link  } from "react-router-dom";
 import MapView from "./MapView";
+import EVLoader from "../EVLoader";
 
 const facilityIconMap = {
   wifi: faWifi,
@@ -80,21 +81,11 @@ function StationDetail() {
   // ── Loading ──────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-        <div className="relative w-16 h-16 mb-6">
-          <div className="absolute inset-0 rounded-full border-2 border-emerald-200 animate-ping opacity-30" />
-          <div className="absolute inset-0 rounded-full border-4 border-emerald-100" />
-          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-emerald-500 animate-spin" />
-          <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-teal-400 animate-spin [animation-duration:0.5s]" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <FontAwesomeIcon icon={faBolt} className="text-emerald-400 text-xs" />
-          </div>
-        </div>
-        <p className="text-emerald-600 text-xs font-bold tracking-[0.2em] uppercase animate-pulse">
-          Loading Station...
-        </p>
-        <p className="text-gray-400 text-xs mt-1.5 tracking-wide">EV Bharat Network</p>
-      </div>
+      <EVLoader
+        fullScreen
+        label="Loading Station..."
+        sublabel="EV Bharat Network"
+      />
     );
   }
 

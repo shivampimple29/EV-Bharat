@@ -2,6 +2,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import EVLoader from "../EVLoader";
 import {
   faBolt, faLayerGroup, faRoute,
   faSpinner, faClock, faRoad,
@@ -616,10 +617,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
 
         {!mapLoaded && (
           <div className="absolute inset-0 bg-gray-100 flex items-center justify-center z-20">
-            <div className="text-center">
-              <FontAwesomeIcon icon={faBolt} className="text-green-500 text-4xl animate-pulse mb-3" />
-              <p className="text-gray-600 font-medium">Loading Map...</p>
-            </div>
+            <EVLoader label="Loading Map..." />
           </div>
         )}
 

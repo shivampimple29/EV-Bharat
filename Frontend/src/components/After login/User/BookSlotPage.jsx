@@ -5,6 +5,7 @@ import {
   faArrowLeft, faBolt, faLocationDot, faStar, faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import BookingSection from "../../Stationlist/BookingSection"; // adjust path if needed
+import EVLoader from "../../EVLoader";
 
 export default function BookSlotPage() {
   const { id }     = useParams();
@@ -23,12 +24,7 @@ export default function BookSlotPage() {
   }, [id]);
 
   // ── Loading ──────────────────────────────────────────────────────────────────
-  if (loading) return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
-      <div className="w-12 h-12 rounded-full border-4 border-emerald-400 border-t-transparent animate-spin" />
-      <p className="text-sm text-gray-400 font-medium">Loading station...</p>
-    </div>
-  );
+  if (loading) return <EVLoader fullScreen label="Loading Station..." />;
 
   // ── Error ────────────────────────────────────────────────────────────────────
   if (error || !station) return (

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import StationCard from "./StationCard";
+import EVLoader from "../EVLoader";
 
 function StationList() {
   const navigate = useNavigate();
@@ -81,24 +82,7 @@ function StationList() {
     return () => clearTimeout(debounceRef.current);
   }, [search, userLoc, chargerType, minPower, available, verified, minRating, city, state, sortBy]);
   if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-        <div className="relative w-14 h-14 mb-5">
-          <div className="absolute inset-0 rounded-full border-4 border-emerald-200" />
-          <div
-            className="absolute inset-0 rounded-full border-4 border-transparent
-                          border-t-emerald-500 animate-spin"
-          />
-          <div
-            className="absolute inset-2 rounded-full border-4 border-transparent
-                          border-t-teal-400 animate-spin [animation-duration:0.5s]"
-          />
-        </div>
-        <p className="text-emerald-600 text-xs font-bold tracking-widest uppercase animate-pulse">
-          Loading charging stations...
-        </p>
-      </div>
-    );
+    return <EVLoader fullScreen label="Loading Charging Stations..." />;
   }
 
   return (

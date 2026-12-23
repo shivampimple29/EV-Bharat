@@ -6,6 +6,7 @@ import {
   faChevronLeft, faChevronRight, faArrowLeft,
   faSpinner, faFilter, faLocationDot,
 } from "@fortawesome/free-solid-svg-icons";
+import EVLoader from "../../EVLoader";
 
 function ManageStations() {
   const navigate = useNavigate();
@@ -167,10 +168,7 @@ function ManageStations() {
         {/* ── Table ── */}
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
           {loading ? (
-            <div className="py-20 flex flex-col items-center gap-3 text-gray-400">
-              <div className="w-8 h-8 rounded-full border-4 border-emerald-200 border-t-emerald-500 animate-spin" />
-              <p className="text-sm">Loading stations...</p>
-            </div>
+            <EVLoader label="Loading Stations..." className="py-20" />
           ) : stations.length === 0 ? (
             <div className="py-20 text-center text-gray-400 text-sm">
               No stations found

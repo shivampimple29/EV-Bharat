@@ -7,6 +7,7 @@ import {
   faLocationDot, faChevronRight, faArrowLeft,
   faQrcode, faCheckCircle, faSpinner, faXmark,
 } from "@fortawesome/free-solid-svg-icons";
+import EVLoader from "../../EVLoader";
 
 const PAYMENT_METHODS = [
   { id: "gpay",      label: "Google Pay",  upi: "evbharat@okicici",
@@ -175,12 +176,7 @@ export default function MyTickets() {
       {/* ── Content ── */}
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
 
-        {loading && (
-          <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <div className="w-12 h-12 rounded-full border-4 border-emerald-400 border-t-transparent animate-spin" />
-            <p className="text-gray-400 text-sm">Loading tickets...</p>
-          </div>
-        )}
+        {loading && <EVLoader label="Loading Tickets..." className="py-20" />}
 
         {!loading && filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center gap-3">

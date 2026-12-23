@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import EVLoader from "./EVLoader";
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useContext(AuthContext);
@@ -8,11 +9,7 @@ function ProtectedRoute({ children, allowedRoles }) {
 
   // Still checking localStorage / fetching user
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="w-8 h-8 rounded-full border-4 border-emerald-200 border-t-emerald-500 animate-spin" />
-      </div>
-    );
+    return <EVLoader fullScreen label="Loading..." className="bg-white" />;
   }
 
   // Not logged in → go to auth (remember where they came from)
