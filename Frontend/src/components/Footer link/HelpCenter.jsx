@@ -186,7 +186,7 @@ function HelpCenter() {
           >
             How can we{" "}
             <span
-              className="bg-gradient-to-r from-emerald-400 to-teal-500
+              className="bg-gradient-to-br from-teal-500 to-emerald-400
                              bg-clip-text text-transparent"
             >
               help you?
@@ -209,7 +209,7 @@ function HelpCenter() {
           >
             <div
               className="absolute -inset-0.5 rounded-2xl
-                            bg-gradient-to-r from-emerald-400 to-teal-500
+                            bg-gradient-to-br from-teal-500 to-emerald-400
                             blur opacity-20 group-hover:opacity-40
                             transition-all duration-300 pointer-events-none"
             />
@@ -352,7 +352,7 @@ function HelpCenter() {
                              transition-all duration-200 flex-1 justify-center
                              ${
                                activeTab === i
-                                 ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm"
+                                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-sm"
                                  : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
                              }`}
               >
@@ -397,7 +397,7 @@ function HelpCenter() {
                                  }`}
                   >
                     <div
-                      className={`h-0.5 w-full bg-gradient-to-r from-emerald-400 to-teal-500
+                      className={`h-0.5 w-full bg-gradient-to-br from-teal-500 to-emerald-400
                                      transition-opacity duration-300
                                      ${isOpen ? "opacity-100" : "opacity-0"}`}
                     />
@@ -413,7 +413,7 @@ function HelpCenter() {
                                        transition-all duration-300
                                        ${
                                          isOpen
-                                           ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-white"
+                                           ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white"
                                            : "bg-gray-50 text-gray-400 border border-gray-200"
                                        }`}
                       >
@@ -514,7 +514,7 @@ function HelpCenter() {
               <a
                 href="mailto:support@evbharat.com"
                 className="inline-flex items-center gap-2
-                           bg-gradient-to-r from-emerald-500 to-teal-500
+                           bg-gradient-to-br from-teal-500 to-emerald-400
                            text-white px-6 py-3 rounded-xl text-sm font-semibold
                            shadow-md shadow-emerald-200
                            hover:shadow-lg hover:brightness-110

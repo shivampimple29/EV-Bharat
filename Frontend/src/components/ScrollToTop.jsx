@@ -16,7 +16,7 @@ function ScrollToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={`fixed bottom-8 left-8 z-50
                   w-11 h-11 rounded-full
-                  bg-gradient-to-br from-emerald-500 to-teal-500
+                  bg-gradient-to-br from-teal-500 to-emerald-400
                   text-white 
                   flex items-center justify-center
                   hover:scale-110 active:scale-95

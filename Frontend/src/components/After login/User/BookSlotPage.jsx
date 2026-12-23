@@ -61,7 +61,7 @@ export default function BookSlotPage() {
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-900/30">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-900/30">
             <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
           </div>
           <div className="flex-1 min-w-0">

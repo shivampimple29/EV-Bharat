@@ -143,7 +143,7 @@ function Hero() {
         </h1>
 
         <span className={`block text-5xl sm:text-6xl md:text-7xl font-extrabold
-                          bg-gradient-to-r from-emerald-300 via-teal-300 to-emerald-400
+                          bg-gradient-to-br from-teal-500 to-emerald-400
                           bg-clip-text text-transparent
                           leading-tight tracking-tight mt-1
                           drop-shadow-[0_0_60px_rgba(16,185,129,0.4)]
@@ -184,7 +184,7 @@ function Hero() {
           }`}>
           {/* Glow */}
           <div className="absolute -inset-1 rounded-2xl
-                          bg-gradient-to-r from-emerald-400 to-teal-500
+                          bg-gradient-to-br from-teal-500 to-emerald-400
                           blur opacity-30 group-hover:opacity-60
                           transition-all duration-500 ease-in-out" />
 
@@ -216,7 +216,7 @@ function Hero() {
             <Link
               to={`/stations?q=${encodeURIComponent(search)}`}
               className="w-full sm:w-auto
-                        bg-gradient-to-r from-emerald-500 to-teal-500
+                        bg-gradient-to-br from-teal-500 to-emerald-400
                       text-white px-6 py-3 rounded-xl
                         text-sm font-semibold
                         shadow-md shadow-emerald-900/20
@@ -290,7 +290,7 @@ function Hero() {
               </div>
 
               <p className="text-3xl font-extrabold
-                            bg-gradient-to-r from-emerald-300 to-teal-300
+                            bg-gradient-to-br from-teal-500 to-emerald-400
                             bg-clip-text text-transparent mb-1">
                 {stat.value}
               </p>

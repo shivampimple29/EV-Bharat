@@ -670,7 +670,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
             className={`absolute bottom-1 left-1 z-20 flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold shadow-md transition-all duration-200 active:scale-95
               ${routePlannerMode
                 ? "bg-red-500 text-white hover:bg-red-600"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 text-white hover:shadow-lg hover:shadow-emerald-200"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 text-white hover:shadow-lg hover:shadow-emerald-200"
               }`}
           >
             <FontAwesomeIcon icon={routePlannerMode ? faXmark : faRoute} />
@@ -682,7 +682,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
       {/* ROUTE PLANNER PANEL */}
       {routePlannerMode && !destinationStation && (
         <div className="w-full shrink-0 bg-white border-t border-gray-100 shadow-2xl">
-          <div className="bg-gradient-to-t from-emerald-400 to-teal-600 px-4 py-3 text-white">
+          <div className="bg-gradient-to-br from-teal-500 to-emerald-400 px-4 py-3 text-white">
             <p className="text-[10px] font-semibold uppercase tracking-widest opacity-80 mb-0.5">Route Planner</p>
             <p className="font-bold text-sm leading-tight">Find EV Stations Along Your Route</p>
             <p className="text-xs opacity-70 mt-0.5">Enter source & destination to discover nearby charging stops</p>
@@ -702,7 +702,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
               <button
                 onClick={useGPSForSource}
                 disabled={plannerLoading}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] px-2.5 py-1.5 rounded-lg bg-gradient-to-t from-emerald-400 to-teal-600 text-white font-semibold hover:opacity-90 transition-all disabled:opacity-50 flex items-center gap-1"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] px-2.5 py-1.5 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-400 text-white font-semibold hover:opacity-90 transition-all disabled:opacity-50 flex items-center gap-1"
               >
                 <FontAwesomeIcon icon={faLocationCrosshairs} /> GPS
               </button>
@@ -723,7 +723,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
             <button
               onClick={searchAlongRoute}
               disabled={plannerLoading || !sourceInput.trim() || !destInput.trim()}
-              className="w-full py-3 rounded-xl text-sm font-semibold bg-gradient-to-t from-emerald-400 to-teal-600 text-white flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-md hover:shadow-emerald-200"
+              className="w-full py-3 rounded-xl text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400 text-white flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-md hover:shadow-emerald-200"
             >
               {plannerLoading
                 ? <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Searching...</>
@@ -757,7 +757,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
       {/* NAVIGATION PANEL */}
       {destinationStation && (
         <div className="w-full shrink-0 bg-white border-t border-gray-100 shadow-2xl max-h-[45vh] overflow-y-auto">
-          <div className="bg-gradient-to-t from-emerald-400 to-teal-600 px-4 py-3 text-white">
+          <div className="bg-gradient-to-br from-teal-500 to-emerald-400 px-4 py-3 text-white">
             <p className="text-[10px] font-semibold uppercase tracking-widest opacity-80 mb-0.5">Destination</p>
             <p className="font-bold text-sm leading-tight truncate">{destinationStation.name}</p>
             <p className="text-xs opacity-70 mt-0.5">{destinationStation.address?.city}, {destinationStation.address?.state}</p>
@@ -794,7 +794,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
           <div className="flex gap-2 px-4 pb-4">
             {!navActive && !gpsLoading && (
               <button onClick={startNavigation}
-                className="flex-1 bg-gradient-to-t from-emerald-400 to-teal-600 active:scale-95 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all">
+                className="flex-1 bg-gradient-to-br from-teal-500 to-emerald-400 active:scale-95 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all">
                 <FontAwesomeIcon icon={faRoute} /> Get Directions
               </button>
             )}
@@ -806,7 +806,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64" }) {
             {navActive && !gpsLoading && (
               <>
                 <button onClick={startNavigation}
-                  className="flex-1 bg-gradient-to-t from-emerald-400 to-teal-600 active:scale-95 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all">
+                  className="flex-1 bg-gradient-to-br from-teal-500 to-emerald-400 active:scale-95 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all">
                   <FontAwesomeIcon icon={faRoute} /> Recalculate
                 </button>
                 <button onClick={clearNavigation}

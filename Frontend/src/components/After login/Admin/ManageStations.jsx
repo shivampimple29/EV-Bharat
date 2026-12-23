@@ -125,7 +125,7 @@ function ManageStations() {
             <FontAwesomeIcon icon={faArrowLeft} className="text-gray-500 text-sm" />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm shadow-emerald-200">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-200">
               <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
             </div>
             <div>
@@ -194,7 +194,7 @@ function ManageStations() {
                       <tr key={station._id} className="hover:bg-gray-50/60 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm shadow-emerald-100 shrink-0">
+                            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-100 shrink-0">
                               <FontAwesomeIcon icon={faBolt} className="text-white text-xs" />
                             </div>
                             <div>
@@ -261,7 +261,7 @@ function ManageStations() {
                   <div key={station._id} className="p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center">
                           <FontAwesomeIcon icon={faBolt} className="text-white text-xs" />
                         </div>
                         <div>

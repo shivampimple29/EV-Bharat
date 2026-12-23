@@ -42,7 +42,7 @@ function StationCard({ station, onClick }) {
       {/* Gradient hover glow */}
       <div
         className="absolute -inset-0.5 rounded-2xl
-                      bg-gradient-to-r from-emerald-400 to-teal-500
+                      bg-gradient-to-br from-teal-500 to-emerald-400
                       blur-md opacity-0 group-hover:opacity-20
                       transition-all duration-500 ease-in-out"
       />
@@ -60,7 +60,7 @@ function StationCard({ station, onClick }) {
         <div className="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-2xl overflow-hidden">
           <div
             className="h-full w-0 group-hover:w-full
-                          bg-gradient-to-r from-emerald-400 to-teal-500
+                          bg-gradient-to-br from-teal-500 to-emerald-400
                           transition-all duration-500 ease-in-out"
           />
         </div>

@@ -206,7 +206,7 @@ function Navbar() {
               <Link
                 to="/auth"
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold
-                           bg-gradient-to-r from-emerald-500 to-teal-500 text-white
+                           bg-gradient-to-br from-teal-500 to-emerald-400 text-white
                            shadow-md shadow-emerald-200 hover:shadow-lg hover:scale-[1.02]
                            active:scale-95 transition-all duration-200"
               >
@@ -316,7 +316,7 @@ function Navbar() {
                 to="/auth"
                 onClick={() => setIsMenuOpen(false)}
                 className="flex items-center justify-center gap-2 w-full py-3 rounded-xl
-                           text-sm font-semibold bg-gradient-to-r from-emerald-500 to-teal-500
+                           text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
                            text-white shadow-sm shadow-emerald-200 active:scale-95
                            transition-all duration-200"
               >

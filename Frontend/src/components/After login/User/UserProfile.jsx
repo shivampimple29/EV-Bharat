@@ -88,7 +88,7 @@ function UserProfile() {
         {/* ── Avatar Card ── */}
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 mb-4 flex flex-col items-center gap-3">
           {/* Avatar */}
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-3xl font-bold shadow-md shadow-emerald-200">
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center text-white text-3xl font-bold shadow-md shadow-emerald-200">
             {avatar}
           </div>
 
@@ -132,7 +132,7 @@ function UserProfile() {
                   onClick={handleSave}
                   disabled={saving}
                   className="flex items-center gap-1.5 text-xs font-semibold text-white
-                    bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-1.5 rounded-lg
+                    bg-gradient-to-br from-teal-500 to-emerald-400 px-3 py-1.5 rounded-lg
                     shadow-sm shadow-emerald-200 hover:opacity-90 transition-all disabled:opacity-60"
                 >
                   {saving
@@ -203,7 +203,7 @@ function UserProfile() {
 
         {/* ── EV Badge ── */}
         <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-4 mb-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm shadow-emerald-200">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-200">
             <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
           </div>
           <div>

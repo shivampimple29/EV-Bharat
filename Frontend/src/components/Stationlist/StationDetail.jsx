@@ -109,7 +109,7 @@ function StationDetail() {
           <p className="text-gray-700 font-semibold">Station not found</p>
           <p className="text-gray-400 text-sm mt-1">This station may have been removed.</p>
           <button onClick={() => navigate(-1)}
-            className="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm hover:shadow-lg hover:shadow-emerald-100 hover:scale-105 active:scale-95 transition-all duration-200">
+            className="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-sm hover:shadow-lg hover:shadow-emerald-100 hover:scale-105 active:scale-95 transition-all duration-200">
             ← Go Back
           </button>
         </div>
@@ -143,7 +143,7 @@ function StationDetail() {
             <div className="group bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-xl hover:shadow-emerald-50/80 hover:border-emerald-100 transition-all duration-300">
 
               {/* Accent bar */}
-              <div className="h-1 w-full bg-gradient-to-r from-emerald-400 to-teal-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-out" />
+              <div className="h-1 w-full bg-gradient-to-br from-teal-500 to-emerald-400 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-out" />
 
               {/* Cover image */}
               {coverImage ? (
@@ -268,7 +268,7 @@ function StationDetail() {
               </p>
               <Link to={`/stations/${id}/book`}
                 className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-2xl
-               font-bold text-sm bg-gradient-to-br from-emerald-400 to-teal-600
+               font-bold text-sm bg-gradient-to-br from-teal-500 to-emerald-400
                text-white shadow-lg shadow-emerald-100 active:scale-95 transition-all">
                 <FontAwesomeIcon icon={faTicket} /> Book a Charging Slot →
               </Link>
@@ -299,7 +299,7 @@ function StationDetail() {
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-95
                     ${navMode
                       ? "bg-red-50 text-red-500 border border-red-100 hover:bg-red-100"
-                      : "bg-gradient-to-t from-emerald-400 to-teal-600 text-white hover: shadow-sm hover:shadow-blue-200 cursor-pointer"
+                      : "bg-gradient-to-br from-teal-500 to-emerald-400 text-white hover: shadow-sm hover:shadow-blue-200 cursor-pointer"
                     }`}
                 >
                   <FontAwesomeIcon icon={faRoute} />
@@ -333,7 +333,7 @@ function StationDetail() {
                       ${activeTab === tab.key ? "bg-emerald-100 text-emerald-600" : "bg-gray-100 text-gray-400"}`}>
                       {tab.count}
                     </span>
-                    <span className={`absolute bottom-0 left-6 right-6 h-0.5 rounded-t-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300 ease-in-out
+                    <span className={`absolute bottom-0 left-6 right-6 h-0.5 rounded-t-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-300 ease-in-out
                       ${activeTab === tab.key ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"}`} />
                   </button>
                 ))}
@@ -409,7 +409,7 @@ function StationDetail() {
                           style={{ animationDelay: `${index * 60}ms` }}>
                           <div className="flex items-center justify-between mb-2.5">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-emerald-100">
+                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-emerald-100">
                                 {review.userName?.[0]?.toUpperCase() || "U"}
                               </div>
                               <div>

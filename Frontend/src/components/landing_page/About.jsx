@@ -78,7 +78,7 @@ export default function AboutSection() {
                             origin-right transition-transform duration-700 ease-out delay-150
                             ${visible ? "scale-x-100" : "scale-x-0"}`} />
           <span className="text-[11px] font-bold uppercase tracking-[0.24em]
-                           bg-gradient-to-r from-emerald-400 to-teal-500
+                           bg-gradient-to-br from-teal-500 to-emerald-400
                            bg-clip-text text-transparent">
             About EV Bharat
           </span>
@@ -96,7 +96,7 @@ export default function AboutSection() {
                           : "opacity-0 translate-y-4"
                         }`}>
           Powering India's{" "}
-          <span className="bg-gradient-to-r from-emerald-400 to-teal-500
+          <span className="bg-gradient-to-br from-teal-500 to-emerald-400
                            bg-clip-text text-transparent">
             Electric Future
           </span>
@@ -138,7 +138,7 @@ export default function AboutSection() {
 
                 {/* Accent bar */}
                 <div className="absolute top-0 left-0 right-0 h-0.5
-                                bg-gradient-to-r from-emerald-400 to-teal-500
+                                bg-gradient-to-br from-teal-500 to-emerald-400
                                 scale-x-0 group-hover:scale-x-100 origin-left
                                 transition-transform duration-500 ease-out" />
 

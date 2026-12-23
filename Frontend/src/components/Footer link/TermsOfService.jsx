@@ -124,7 +124,7 @@ function TermsOfService() {
                           transition-all duration-700 ease-out delay-100
                           ${visible ? "opacity-100 translate-y-0 blur-none" : "opacity-0 translate-y-5 blur-sm"}`}>
             Terms of{" "}
-            <span className="bg-gradient-to-r from-emerald-400 to-teal-500
+            <span className="bg-gradient-to-br from-teal-500 to-emerald-400
                              bg-clip-text text-transparent">
               Service
             </span>
@@ -179,7 +179,7 @@ function TermsOfService() {
                 }}>
 
                 {/* Top accent bar — visible when open */}
-                <div className={`h-0.5 w-full bg-gradient-to-r from-emerald-400 to-teal-500
+                <div className={`h-0.5 w-full bg-gradient-to-br from-teal-500 to-emerald-400
                                  transition-all duration-300
                                  ${isOpen ? "opacity-100" : "opacity-0"}`} />
 
@@ -193,7 +193,7 @@ function TermsOfService() {
                                    text-[10px] font-black
                                    transition-all duration-300
                                    ${isOpen
-                      ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-200"
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-md shadow-emerald-200"
                       : "bg-gray-50 text-gray-400 border border-gray-200"
                     }`}>
                     {String(i + 1).padStart(2, "0")}
@@ -296,7 +296,7 @@ function TermsOfService() {
 
             <a href="mailto:legal@evbharat.com"
               className="inline-flex items-center gap-2
-                         bg-gradient-to-r from-emerald-500 to-teal-500
+                         bg-gradient-to-br from-teal-500 to-emerald-400
                          text-white px-7 py-3 rounded-xl text-sm font-semibold
                          shadow-md shadow-emerald-200
                          hover:shadow-lg hover:brightness-110

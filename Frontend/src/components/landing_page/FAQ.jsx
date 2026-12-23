@@ -70,7 +70,7 @@ function FAQ() {
                               origin-right transition-transform duration-700 ease-out delay-150
                               ${visible ? "scale-x-100" : "scale-x-0"}`} />
             <span className="text-[11px] font-bold uppercase tracking-[0.24em]
-                             bg-gradient-to-r from-emerald-400 to-teal-500
+                             bg-gradient-to-br from-teal-500 to-emerald-400
                              bg-clip-text text-transparent">
               FAQ
             </span>
@@ -89,7 +89,7 @@ function FAQ() {
                           : "opacity-0 translate-y-4"
                         }`}>
           Frequently Asked{" "}
-          <span className="bg-gradient-to-r from-emerald-400 to-teal-500
+          <span className="bg-gradient-to-br from-teal-500 to-emerald-400
                            bg-clip-text text-transparent">
             Questions
           </span>
@@ -128,7 +128,7 @@ function FAQ() {
                 }}>
 
                 {/* Top accent bar */}
-                <div className={`h-0.5 w-full bg-gradient-to-r from-emerald-400 to-teal-500
+                <div className={`h-0.5 w-full bg-gradient-to-br from-teal-500 to-emerald-400
                                  transition-all duration-300
                                  ${isOpen ? "opacity-100" : "opacity-0"}`} />
 

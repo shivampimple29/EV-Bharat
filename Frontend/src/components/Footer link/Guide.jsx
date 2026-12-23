@@ -111,7 +111,7 @@ function Guide() {
       step: "text-emerald-200",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/80",
       glow: "from-emerald-500/5",
-      accent: "from-emerald-400 to-teal-500",
+      accent: "from-teal-500 to-emerald-400",
       check: "text-emerald-500",
       why: "bg-emerald-50 text-emerald-600 border-emerald-100",
     },
@@ -120,7 +120,7 @@ function Guide() {
       step: "text-teal-200",
       hover: "hover:border-teal-200 hover:shadow-teal-100/80",
       glow: "from-teal-500/5",
-      accent: "from-teal-400 to-emerald-500",
+      accent: "from-teal-500 to-emerald-400",
       check: "text-teal-500",
       why: "bg-teal-50 text-teal-600 border-teal-100",
     },
@@ -160,7 +160,7 @@ function Guide() {
           >
             How to Use{" "}
             <span
-              className="bg-gradient-to-r from-emerald-400 to-teal-500
+              className="bg-gradient-to-br from-teal-500 to-emerald-400
                              bg-clip-text text-transparent"
             >
               EV Bharat
@@ -276,7 +276,7 @@ function Guide() {
                       transition-all duration-700 ease-out
                       ${whyVis ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
         >
-          <div className="h-1 w-full bg-gradient-to-r from-emerald-400 to-teal-500" />
+          <div className="h-1 w-full bg-gradient-to-br from-teal-500 to-emerald-400" />
 
           <div className="p-8">
             {/* Header */}

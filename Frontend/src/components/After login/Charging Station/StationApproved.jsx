@@ -46,7 +46,7 @@ function StationApproved() {
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8 flex flex-col items-center gap-5 text-center">
 
           {/* Icon */}
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-md shadow-emerald-200">
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-md shadow-emerald-200">
             <FontAwesomeIcon icon={faCircleCheck} className="text-white text-3xl" />
           </div>
 
@@ -61,7 +61,7 @@ function StationApproved() {
           {station && (
             <div className="w-full bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-left flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm shadow-emerald-100 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-100 shrink-0">
                   <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
                 </div>
                 <div>
@@ -89,7 +89,7 @@ function StationApproved() {
           <div className="w-full flex flex-col gap-2.5">
             <button
               onClick={() => navigate("/stations")}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500
+              className="w-full py-3 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400
                 text-white text-sm font-semibold shadow-sm shadow-emerald-200
                 hover:opacity-90 active:scale-95 transition-all duration-200
                 flex items-center justify-center gap-2"

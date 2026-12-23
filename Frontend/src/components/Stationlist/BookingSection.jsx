@@ -143,7 +143,7 @@ export default function BookingSection({ station }) {
 
       {/* ── Section header ── */}
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center flex-shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center flex-shrink-0">
           <FontAwesomeIcon icon={faTicket} className="text-white text-sm" />
         </div>
         <div>
@@ -182,7 +182,7 @@ export default function BookingSection({ station }) {
                   onClick={() => setSlotTime(t)}
                   className={`py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition-all
                     ${slotTime === t
-                      ? "bg-gradient-to-br from-emerald-400 to-teal-600 text-white border-transparent shadow-sm"
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:bg-emerald-50"
                     }`}
                 >
@@ -204,7 +204,7 @@ export default function BookingSection({ station }) {
                   onClick={() => setCharger(ct)}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all
                     ${charger === ct
-                      ? "bg-gradient-to-br from-emerald-400 to-teal-600 text-white border-transparent shadow-sm"
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300"
                     }`}
                 >
@@ -226,7 +226,7 @@ export default function BookingSection({ station }) {
                   onClick={() => setDuration(h)}
                   className={`flex-1 py-2 rounded-xl text-sm font-bold border transition-all
                     ${duration === h
-                      ? "bg-gradient-to-br from-emerald-400 to-teal-600 text-white border-transparent"
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300"
                     }`}
                 >
@@ -261,7 +261,7 @@ export default function BookingSection({ station }) {
           <button
             onClick={handleBook}
             disabled={booking_loading}
-            className="w-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-emerald-200"
+            className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-emerald-200"
           >
             {booking_loading
               ? <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Confirming...</>
@@ -279,7 +279,7 @@ export default function BookingSection({ station }) {
           {/* Ticket top bar */}
           <div className={`px-4 py-3 flex items-center justify-between
             ${isPaid
-              ? "bg-gradient-to-r from-emerald-500 to-teal-600"
+              ? "bg-gradient-to-br from-teal-500 to-emerald-400"
               : "bg-gradient-to-r from-gray-800 to-gray-900"
             }`}>
             <div className="flex items-center gap-2">
@@ -351,7 +351,7 @@ export default function BookingSection({ station }) {
               ) : (
                 <button
                   onClick={() => { setShowPayModal(true); setShowQR(false); setSelectedPay(null); }}
-                  className="flex items-center gap-1.5 bg-gradient-to-br from-emerald-400 to-teal-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-emerald-100 active:scale-95 transition-all"
+                  className="flex items-center gap-1.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-emerald-100 active:scale-95 transition-all"
                 >
                   <FontAwesomeIcon icon={faQrcode} /> Pay Now
                   <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
@@ -425,7 +425,7 @@ export default function BookingSection({ station }) {
                   <button
                     onClick={() => selectedPay && setShowQR(true)}
                     disabled={!selectedPay}
-                    className="w-full mt-4 bg-gradient-to-br from-emerald-400 to-teal-600 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full mt-4 bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <FontAwesomeIcon icon={faQrcode} /> Show QR Code
                   </button>
@@ -456,7 +456,7 @@ export default function BookingSection({ station }) {
                   <button
                     onClick={handleConfirmPayment}
                     disabled={payLoading}
-                    className="w-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60"
+                    className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60"
                   >
                     {payLoading
                       ? <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Verifying...</>

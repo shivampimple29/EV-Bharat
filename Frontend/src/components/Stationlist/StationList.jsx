@@ -109,7 +109,7 @@ function StationList() {
           <h1 className="text-3xl font-bold text-gray-900">
             EV Charging{" "}
             <span
-              className="bg-gradient-to-r from-emerald-500 to-teal-600
+              className="bg-gradient-to-br from-teal-500 to-emerald-400
                              bg-clip-text text-transparent"
             >
               Stations
@@ -125,7 +125,7 @@ function StationList() {
           {/* Glow ring on focus */}
           <div
             className={`absolute -inset-0.5 rounded-xl
-                          bg-gradient-to-r from-emerald-400 to-teal-600
+                          bg-gradient-to-br from-teal-500 to-emerald-400
                           blur transition-all duration-500 ease-in-out
                           ${searchFocused ? "opacity-40 scale-100" : "opacity-0 scale-95"}`}
           />
@@ -210,7 +210,7 @@ function StationList() {
               className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${chargerType
-                  ? "bg-gradient-to-t from-emerald-400 to-teal-600 text-white border-transparent shadow-emerald-200 shadow-md"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
                 }`}
             >
@@ -224,7 +224,7 @@ function StationList() {
             <i className={`fa-solid fa-bolt absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] z-10 pointer-events-none
       ${chargerType
                 ? "text-white"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
               }`} />
             <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
       ${chargerType ? "text-white" : "text-gray-400"}`}>▾</span>
@@ -238,7 +238,7 @@ function StationList() {
               className={`text-xs pl-7 pr-6 py-2 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${minPower
-                  ? "bg-gradient-to-t from-emerald-400 to-teal-600 text-white border-transparent shadow-emerald-200 shadow-md"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
                 }`}
             >
@@ -251,7 +251,7 @@ function StationList() {
             <i className={`fa-solid fa-plug absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none
       ${minPower
                 ? "text-white"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
               }`} />
             <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
       ${minPower ? "text-white" : "text-gray-400"}`}>▾</span>
@@ -265,7 +265,7 @@ function StationList() {
               className={`text-xs pl-7 pr-6 py-2 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${minRating
-                  ? "bg-gradient-to-t from-emerald-400 to-teal-600 text-white border-transparent shadow-emerald-200 shadow-md"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
                 }`}
             >
@@ -277,7 +277,7 @@ function StationList() {
             <i className={`fa-solid fa-star absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none
       ${minRating
                 ? "text-white"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
               }`} />
             <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
       ${minRating ? "text-white" : "text-gray-400"}`}>▾</span>
@@ -291,7 +291,7 @@ function StationList() {
               className={`text-xs pl-7 pr-6 py-2 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${sortBy !== "rating"
-                  ? "bg-gradient-to-t from-emerald-400 to-teal-600 text-white border-transparent shadow-emerald-200 shadow-md"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
                 }`}
             >
@@ -301,7 +301,7 @@ function StationList() {
             <i className={`fa-solid fa-arrow-up-wide-short absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none
       ${sortBy !== "rating"
                 ? "text-white"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
               }`} />
             <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
       ${sortBy !== "rating" ? "text-white" : "text-gray-400"}`}>▾</span>
@@ -313,14 +313,14 @@ function StationList() {
             className={`text-xs px-3.5 py-2 rounded-full border font-semibold
       transition-all duration-200 flex items-center gap-1.5 shadow-sm
       ${available
-                ? "bg-gradient-to-t from-emerald-400 to-teal-600 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
+                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
                 : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
               }`}
           >
             <i className={`fa-solid fa-circle-check text-[10px]
       ${available
                 ? "text-white animate-pulse"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
               }`} />
             Available Now
           </button>
@@ -331,14 +331,14 @@ function StationList() {
             className={`text-xs px-3.5 py-2 rounded-full border font-semibold
       transition-all duration-200 flex items-center gap-1.5 shadow-sm
       ${verified
-                ? "bg-gradient-to-t from-emerald-400 to-teal-600 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
+                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
                 : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
               }`}
           >
             <i className={`fa-solid fa-shield-halved text-[11px]
       ${verified
                 ? "text-white"
-                : "bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent"
+                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
               }`} />
             Verified Only
           </button>
@@ -431,7 +431,7 @@ function StationList() {
               <button
                 onClick={() => setSearch("")}
                 className="mt-4 px-4 py-2 rounded-xl text-sm font-medium
-                           bg-gradient-to-r from-emerald-500 to-teal-600
+                           bg-gradient-to-br from-teal-500 to-emerald-400
                            text-white shadow-sm
                            hover:shadow-md hover:scale-105 active:scale-95
                            transition-all duration-200"

@@ -159,7 +159,7 @@ export default function MyTickets() {
             onClick={() => setFilter(key)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all
               ${filter === key
-                ? "bg-gradient-to-br from-emerald-400 to-teal-600 text-white border-transparent shadow-sm"
+                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
                 : "bg-gray-50 text-gray-600 border-gray-200 hover:border-gray-300"
               }`}
           >
@@ -193,7 +193,7 @@ export default function MyTickets() {
             </p>
             <button
               onClick={() => navigate("/stations")}
-              className="mt-2 bg-gradient-to-br from-emerald-400 to-teal-600 text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-md shadow-emerald-100"
+              className="mt-2 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-md shadow-emerald-100"
             >
               Browse Stations
             </button>
@@ -212,7 +212,7 @@ export default function MyTickets() {
             >
               {/* Ticket header */}
               <div className={`px-4 py-3 flex items-center justify-between
-                ${isPaid ? "bg-gradient-to-r from-emerald-500 to-teal-600"
+                ${isPaid ? "bg-gradient-to-br from-teal-500 to-emerald-400"
                   : isCancelled ? "bg-gray-600"
                   : "bg-gradient-to-r from-amber-500 to-orange-500"}`}>
                 <div className="flex items-center gap-2">
@@ -287,7 +287,7 @@ export default function MyTickets() {
                         </button>
                         <button
                           onClick={() => { setPayModal(b); setSelPay(null); setShowQR(false); }}
-                          className="flex items-center gap-1 bg-gradient-to-br from-emerald-400 to-teal-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm active:scale-95 transition-all"
+                          className="flex items-center gap-1 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm active:scale-95 transition-all"
                         >
                           <FontAwesomeIcon icon={faQrcode} /> Pay Now
                         </button>
@@ -359,7 +359,7 @@ export default function MyTickets() {
                   <button
                     onClick={() => selPay && setShowQR(true)}
                     disabled={!selPay}
-                    className="w-full mt-4 bg-gradient-to-br from-emerald-400 to-teal-600 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-40"
+                    className="w-full mt-4 bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-40"
                   >
                     <FontAwesomeIcon icon={faQrcode} /> Show QR Code
                   </button>
@@ -380,7 +380,7 @@ export default function MyTickets() {
                   <button
                     onClick={handleConfirmPayment}
                     disabled={payLoad}
-                    className="w-full bg-gradient-to-br from-emerald-400 to-teal-600 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all disabled:opacity-60"
+                    className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all disabled:opacity-60"
                   >
                     {payLoad
                       ? <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Verifying...</>

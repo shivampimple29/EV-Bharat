@@ -159,7 +159,7 @@ function Chatbot() {
           height: 58px;
           border-radius: 50%;
           border: none;
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: linear-gradient(135deg, #14b8a6, #34d399);
           color: #fff;
           font-size: 22px;
           cursor: pointer;
@@ -242,7 +242,7 @@ function Chatbot() {
 
         /* Header */
         .eva-header {
-          background: linear-gradient(135deg, #00b894 0%, #00838f 100%);
+          background: linear-gradient(135deg, #14b8a6 0%, #34d399 100%);
           padding: 14px 16px;
           display: flex;
           align-items: center;
@@ -329,7 +329,7 @@ function Chatbot() {
           width: 28px;
           height: 28px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: linear-gradient(135deg, #14b8a6, #34d399);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -353,7 +353,7 @@ function Chatbot() {
           border: 1px solid rgba(255,255,255,0.06);
         }
         .eva-bubble.user {
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: linear-gradient(135deg, #14b8a6, #34d399);
           color: #fff;
           border-bottom-right-radius: 4px;
         }
@@ -467,7 +467,7 @@ function Chatbot() {
           height: 38px;
           border-radius: 50%;
           border: none;
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: linear-gradient(135deg, #14b8a6, #34d399);
           color: #fff;
           font-size: 14px;
           cursor: pointer;

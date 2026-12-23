@@ -22,7 +22,7 @@
 }
 
 .Toastify__toast--success {
-  background: linear-gradient(to bottom right, #34d399, #14b8a6) !important;
+  background: linear-gradient(135deg, #14b8a6, #34d399) !important;
   color: white !important;
 }
 
@@ -31,11 +31,11 @@ html {
 }
 
 .nav-link {
-  @apply bg-gradient-to-t from-emerald-400 to-teal-600 bg-clip-text text-transparent font-semibold transition-all duration-300 hover:brightness-110 hover:scale-105;
+  @apply bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent font-semibold transition-all duration-300 hover:brightness-110 hover:scale-105;
 }
 
 .btn-green {
-  @apply bg-gradient-to-t from-emerald-400 to-teal-600 text-white px-4 py-2 cursor-pointer rounded-lg transition hover:brightness-110 hover:scale-105;
+  @apply bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2 cursor-pointer rounded-lg transition hover:brightness-110 hover:scale-105;
 }
 
 /* Prevent Mapbox markers from bleeding outside their container */
