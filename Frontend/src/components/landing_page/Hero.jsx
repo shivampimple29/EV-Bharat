@@ -1,14 +1,30 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBolt } from "@fortawesome/free-solid-svg-icons";
+import ChargeIntro from "./ChargeIntro";
 
 function Hero() {
   const [visible, setVisible] = useState(false);
+  const [logoDocked, setLogoDocked] = useState(false);
   const [search, setSearch] = useState("");
+  const badgeLogoRef = useRef(null);
   const navigate = useNavigate();
 
+  const handleReveal = useCallback(() => {
+    setVisible(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setLogoDocked(true);
+  }, []);
+
+  // Safety fallback in case intro is skipped
   useEffect(() => {
-    // Small delay so browser paints first, then animates in
-    const t = setTimeout(() => setVisible(true), 100);
+    const t = setTimeout(() => {
+      setVisible(true);
+      setLogoDocked(true);
+    }, 6400);
     return () => clearTimeout(t);
   }, []);
 
@@ -20,11 +36,17 @@ function Hero() {
   ];
 
   return (
-    <section
-      className="relative overflow-hidden bg-slate-950 text-white
-                 [background-image:linear-gradient(to_right,rgba(148,163,184,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.07)_1px,transparent_1px)]
-                 [background-size:96px_96px]"
-    >
+    <>
+      <ChargeIntro
+        targetRef={badgeLogoRef}
+        onReveal={handleReveal}
+        onComplete={handleIntroComplete}
+      />
+      <section
+        className="relative overflow-hidden bg-slate-950 text-white
+                   [background-image:linear-gradient(to_right,rgba(148,163,184,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.07)_1px,transparent_1px)]
+                   [background-size:96px_96px]"
+      >
       {/* ── Glows ── */}
       <div className="absolute inset-0
                       bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.18),transparent_40%)]
@@ -79,25 +101,34 @@ function Hero() {
       {/* ── Content ── */}
       <div className="relative max-w-6xl mx-auto px-6 pt-16 pb-24 text-center">
 
-        {/* Badge */}
-        <div className={`inline-flex items-center gap-2.5
+        {/* Badge — stays at final resting Y so intro logo docks pixel-exact on top of badgeLogoRef */}
+        <div className="inline-flex items-center gap-2.5
                         bg-white/5 border border-white/10
                         backdrop-blur-sm rounded-full
                         px-4 py-2 text-sm text-gray-300 mb-10
                         hover:bg-white/8 hover:border-white/20
-                        transition-all duration-700 ease-out cursor-default
-                        ${visible
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-4"
-          }`}>
-          <span className="w-5 h-5 rounded-full
-                           bg-gradient-to-br from-emerald-400 to-teal-500
-                           flex items-center justify-center
-                           animate-[pulse_2s_ease-in-out_infinite]">
-            <i className="fa-solid fa-bolt text-[9px] text-white" />
+                        transition-colors duration-300 cursor-default">
+          {/* EXACT original EV Bharat logo (green gradient circle + white bolt) with bottom-to-top charging motion */}
+          <span
+            ref={badgeLogoRef}
+            className={`relative w-5 h-5 rounded-full overflow-hidden shrink-0
+                        bg-gradient-to-br from-teal-700 to-emerald-800
+                        flex items-center justify-center shadow-sm
+                        ${logoDocked ? "opacity-100" : "opacity-0"}`}
+          >
+            {/* Rising liquid charge fill restoring the full bright brand gradient bottom -> top */}
+            <span className="ev-badge-liquid absolute inset-0 bg-gradient-to-br from-teal-500 to-emerald-400" />
+            {/* Crisp upward light-sweep energy beam */}
+            <span className="ev-badge-beam absolute -inset-x-2 h-2 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[0.5px]" />
+            {/* Solid white original FontAwesome bolt icon */}
+            <FontAwesomeIcon
+              icon={faBolt}
+              className="relative z-10 text-[9px] text-white"
+            />
           </span>
-          Powering India's EV Revolution
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className={`transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"}`}>
+            Powering India's EV Revolution
+          </span>
         </div>
 
         {/* Heading */}
@@ -273,6 +304,7 @@ function Hero() {
 
       </div>
     </section>
+    </>
   );
 }
 

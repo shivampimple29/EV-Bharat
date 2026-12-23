@@ -78,6 +78,78 @@ html {
   100% { background-position: 0% center; }
 }
 
+/* ── Continuous bottom-to-top charging sheen for original EV Bharat badge logo ── */
+@keyframes badgeLiquidCharge {
+  0% {
+    transform: translateY(105%);
+    opacity: 0.95;
+  }
+  58% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-105%);
+    opacity: 0.15;
+  }
+}
+
+@keyframes badgeChargeBeam {
+  0% {
+    transform: translateY(160%) rotate(-12deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  58% {
+    transform: translateY(-160%) rotate(-12deg);
+    opacity: 0.9;
+  }
+  65%, 100% {
+    transform: translateY(-160%) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+.ev-badge-liquid {
+  animation: badgeLiquidCharge 2.6s cubic-bezier(0.25, 0.85, 0.35, 1) infinite;
+}
+
+.ev-badge-beam {
+  animation: badgeChargeBeam 2.6s cubic-bezier(0.25, 0.85, 0.35, 1) infinite;
+}
+
+/* ── Hide Chatbot widget cleanly during landing intro ── */
+.eva-widget {
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+body.ev-intro-active .eva-widget {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ── Intro breathing halo ── */
+@keyframes introHaloBreathe {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.08);
+  }
+}
+
+.intro-halo-breathe {
+  animation: introHaloBreathe 2.2s ease-in-out infinite;
+}
+
 /* Hide scrollbar — still scrollable via mouse/touch */
 * {
   scrollbar-width: none;        /* Firefox */
