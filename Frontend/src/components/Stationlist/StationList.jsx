@@ -206,9 +206,9 @@ function StationList() {
               <option value="DC">DC</option>
             </select>
             {!chargerType && (
-              <i className="fa-solid fa-bolt absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] z-10 pointer-events-none bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent" />
+              <i className="fa-solid fa-bolt absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] z-10 pointer-events-none text-teal-500" />
             )}
-            <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
+            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
       ${chargerType ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
@@ -217,7 +217,7 @@ function StationList() {
             <select
               value={minPower}
               onChange={(e) => setMinPower(e.target.value)}
-              className={`text-xs pl-7 pr-6 py-2 rounded-full border font-semibold cursor-pointer appearance-none
+              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${minPower
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
@@ -230,12 +230,9 @@ function StationList() {
               <option value="50">50 kW+ (Fast)</option>
               <option value="100">100 kW+ (Ultra Fast)</option>
             </select>
-            <i className={`fa-solid fa-plug absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none
-      ${minPower
-                ? "text-white"
-                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
-              }`} />
-            <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
+            <i className={`fa-solid fa-plug absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] pointer-events-none
+      ${minPower ? "text-white" : "text-teal-500"}`} />
+            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
       ${minPower ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
@@ -244,7 +241,7 @@ function StationList() {
             <select
               value={minRating}
               onChange={(e) => setMinRating(e.target.value)}
-              className={`text-xs pl-7 pr-6 py-2 rounded-full border font-semibold cursor-pointer appearance-none
+              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${minRating
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
@@ -256,12 +253,9 @@ function StationList() {
               <option value="4">4⭐ & above</option>
               <option value="4.5">4.5⭐ & above</option>
             </select>
-            <i className={`fa-solid fa-star absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none
-      ${minRating
-                ? "text-white"
-                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
-              }`} />
-            <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
+            <i className={`fa-solid fa-star absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] pointer-events-none
+      ${minRating ? "text-white" : "text-teal-500"}`} />
+            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
       ${minRating ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
@@ -270,7 +264,7 @@ function StationList() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className={`text-xs pl-7 pr-6 py-2 rounded-full border font-semibold cursor-pointer appearance-none
+              className={`text-xs pl-8 pr-6 h-9 rounded-full border font-semibold cursor-pointer appearance-none
         transition-all duration-200 outline-none shadow-sm
         ${sortBy !== "rating"
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
@@ -280,48 +274,39 @@ function StationList() {
               <option value="rating">Top Rated</option>
               <option value="newest">Newest First</option>
             </select>
-            <i className={`fa-solid fa-arrow-up-wide-short absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none
-      ${sortBy !== "rating"
-                ? "text-white"
-                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
-              }`} />
-            <span className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px]
+            <i className={`fa-solid fa-arrow-up-wide-short absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 inline-flex items-center justify-center leading-none text-[11px] pointer-events-none
+      ${sortBy !== "rating" ? "text-white" : "text-teal-500"}`} />
+            <span className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px]
       ${sortBy !== "rating" ? "text-white" : "text-gray-400"}`}>▾</span>
           </div>
 
           {/* Available Now */}
           <button
             onClick={() => setAvailable((p) => !p)}
-            className={`text-xs px-3.5 py-2 rounded-full border font-semibold
+            className={`text-xs px-3.5 h-9 rounded-full border font-semibold
       transition-all duration-200 flex items-center gap-1.5 shadow-sm
       ${available
                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
                 : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
               }`}
           >
-            <i className={`fa-solid fa-circle-check text-[10px]
-      ${available
-                ? "text-white animate-pulse"
-                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
-              }`} />
+            <i className={`fa-solid fa-circle-check w-4 h-4 inline-flex items-center justify-center leading-none text-[12px]
+      ${available ? "text-white" : "text-teal-500"}`} />
             Available Now
           </button>
 
           {/* Verified Only */}
           <button
             onClick={() => setVerified((p) => !p)}
-            className={`text-xs px-3.5 py-2 rounded-full border font-semibold
+            className={`text-xs px-3.5 h-9 rounded-full border font-semibold
       transition-all duration-200 flex items-center gap-1.5 shadow-sm
       ${verified
                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
                 : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
               }`}
           >
-            <i className={`fa-solid fa-shield-halved text-[11px]
-      ${verified
-                ? "text-white"
-                : "bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent"
-              }`} />
+            <i className={`fa-solid fa-shield-halved w-4 h-4 inline-flex items-center justify-center leading-none text-[12px]
+      ${verified ? "text-white" : "text-teal-500"}`} />
             Verified Only
           </button>
 

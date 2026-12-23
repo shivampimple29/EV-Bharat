@@ -194,11 +194,10 @@ function StationCard({ station, onClick }) {
                 className="inline-flex items-center gap-1 text-[10px]
                                font-semibold text-emerald-600
                                bg-emerald-50 border border-emerald-100
-                               px-2 py-0.5 rounded-md ml-auto
+                               px-2 py-0.5 rounded-md
                                group-hover:bg-emerald-100 group-hover:border-emerald-200
                                transition-all duration-300"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 {totalPorts} port{totalPorts !== 1 ? "s" : ""}
               </span>
             </div>
