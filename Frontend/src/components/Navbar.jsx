@@ -73,7 +73,7 @@ function Navbar() {
               </div>
             </div>
             <div>
-              <p className="text-sm font-extrabold text-gray-900 leading-tight">EV Bharat</p>
+              <p className="text-sm font-bold text-gray-900 leading-tight">EV Bharat</p>
               <p className="text-[10px] text-emerald-500 font-medium leading-tight">Charging India</p>
             </div>
           </Link>

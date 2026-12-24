@@ -133,7 +133,7 @@ function Hero() {
         </div>
 
         {/* Heading */}
-        <h1 className={`text-4xl sm:text-5xl md:text-6xl font-extrabold
+        <h1 className={`text-4xl sm:text-5xl md:text-6xl font-bold
                         leading-tight tracking-tight
                         transition-all duration-700 ease-out delay-100
                         ${visible
@@ -143,7 +143,7 @@ function Hero() {
           Find EV Charging
         </h1>
 
-        <span className={`block text-5xl sm:text-6xl md:text-7xl font-extrabold
+        <span className={`block text-5xl sm:text-6xl md:text-7xl font-bold
                           bg-gradient-to-br from-teal-500 to-emerald-400
                           bg-clip-text text-transparent
                           leading-tight tracking-tight mt-1
@@ -290,7 +290,7 @@ function Hero() {
                 <i className={`${stat.icon} text-emerald-400 text-xs`} />
               </div>
 
-              <p className="text-3xl font-extrabold
+              <p className="text-3xl font-bold
                             bg-gradient-to-br from-teal-500 to-emerald-400
                             bg-clip-text text-transparent mb-1">
                 {stat.value}

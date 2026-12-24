@@ -89,7 +89,7 @@ function NotFound() {
         </div>
 
         {/* 404 */}
-        <h1 className={`font-extrabold tracking-tight leading-none mb-2
+        <h1 className={`font-bold tracking-tight leading-none mb-2
                          transition-all duration-700 ease-out delay-100
                          ${visible
                            ? "opacity-100 translate-y-0 blur-none"

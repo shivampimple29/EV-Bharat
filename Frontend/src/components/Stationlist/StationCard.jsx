@@ -3,9 +3,19 @@ import {
   faBolt,
   faLocationDot,
   faPlug,
-  faChevronRight,
-  faBuilding,
+  faPlugCircleBolt,
+  faChargingStation,
 } from "@fortawesome/free-solid-svg-icons";
+
+// Shorten verbose DB connector names for clean single-line card display
+// (full connector details remain visible on the Station Detail page).
+function formatConnectorLabel(type = "") {
+  const clean = type.trim();
+  if (/^ccs\s*\(\s*type\s*2\s*\)$/i.test(clean)) return "CCS2";
+  if (/^type\s*2\s*\(/i.test(clean)) return "Type 2";
+  if (/^chademo/i.test(clean)) return "CHAdeMO";
+  return clean.replace(/\s*\([^)]*\)/g, "").trim() || clean;
+}
 
 function StationCard({ station, onClick }) {
   const city = station?.address?.city || "Unknown city";
@@ -13,29 +23,21 @@ function StationCard({ station, onClick }) {
   const stationName = station?.name || "EV Charging Station";
   const operator = station?.operator || null;
   const chargers = station?.chargers || [];
-  const chargerCount = chargers.length;
 
-  // Unique charger types summary
+  // Unique raw charger types summary
   const chargerTypes = [
     ...new Set(chargers.map((c) => c.type).filter(Boolean)),
   ];
+  const primaryConnector = chargerTypes.length ? formatConnectorLabel(chargerTypes[0]) : null;
+  const extraConnectors = chargerTypes.length > 1 ? chargerTypes.length - 1 : 0;
 
   // Total ports
   const totalPorts = chargers.reduce((sum, c) => sum + (c.ports || 1), 0);
 
   // Highest power
   const maxPower = chargers.length
-  ? Number(Math.max(...chargers.map((charger) => charger.power || 0)).toFixed(2))
-  : null;
-
-  const typeColors = {
-    CCS: "bg-blue-50 border-blue-100 text-blue-600",
-    CCS2: "bg-blue-50 border-blue-100 text-blue-600",
-    CHAdeMO: "bg-orange-50 border-orange-100 text-orange-600",
-    Type2: "bg-purple-50 border-purple-100 text-purple-600",
-    AC: "bg-teal-50 border-teal-100 text-teal-600",
-    DC: "bg-emerald-50 border-emerald-100 text-emerald-600",
-  };
+    ? Number(Math.max(...chargers.map((charger) => charger.power || 0)).toFixed(2))
+    : null;
 
   return (
     <div onClick={onClick} className="relative group cursor-pointer">
@@ -65,83 +67,34 @@ function StationCard({ station, onClick }) {
           />
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* Icon */}
-          <div className="relative shrink-0">
-            <div
-              className="absolute inset-0 rounded-xl bg-emerald-300/30
-                            blur-md scale-90
-                            opacity-0 group-hover:opacity-100
-                            transition-all duration-300"
-            />
-            <div
-              className="relative w-13 h-13 w-12 h-12 rounded-xl
-                            bg-emerald-50 border border-emerald-100
-                            group-hover:bg-emerald-100 group-hover:border-emerald-200
-                            group-hover:scale-110 group-hover:rotate-3
-                            flex items-center justify-center
-                            transition-all duration-300"
-            >
-              <FontAwesomeIcon
-                icon={faBolt}
-                className="text-emerald-500 text-base
-                           group-hover:text-emerald-600
-                           transition-colors duration-300"
-              />
-            </div>
-          </div>
-
+        <div className="flex items-center">
           {/* Main info */}
           <div className="flex-1 min-w-0">
-            {/* Name + arrow */}
-            <div className="flex items-center justify-between gap-2">
-              <h2
-                className="text-sm font-semibold text-gray-900 truncate
-                             group-hover:text-emerald-600
-                             transition-colors duration-300"
-              >
-                {stationName}
-              </h2>
-              <div
-                className="shrink-0 w-6 h-6 rounded-lg
-                              bg-gray-50 border border-gray-100
-                              group-hover:bg-emerald-500 group-hover:border-emerald-500
-                              flex items-center justify-center
-                              group-hover:translate-x-0.5
-                              transition-all duration-300"
-              >
-                <FontAwesomeIcon
-                  icon={faChevronRight}
-                  className="text-gray-300 text-[9px]
-                             group-hover:text-white
-                             transition-colors duration-300"
-                />
-              </div>
-            </div>
+            {/* Title — full width (top-right chevron removed) */}
+            <h2
+              className="text-[15px] font-semibold text-slate-900 truncate
+                         group-hover:text-teal-600
+                         transition-colors duration-300"
+            >
+              {stationName}
+            </h2>
 
-            {/* Operator */}
+            {/* Operator — matches location row color & brand teal icon */}
             {operator && (
-              <p
-                className="text-gray-400 text-xs flex items-center gap-1.5 mt-0.5
-                            group-hover:text-gray-500 transition-colors duration-200"
-              >
+              <p className="text-slate-500 text-xs flex items-center gap-2 mt-1.5">
                 <FontAwesomeIcon
-                  icon={faBuilding}
-                  className="text-[9px] text-gray-300"
+                  icon={faChargingStation}
+                  className="text-[11px] text-teal-500 shrink-0"
                 />
-                {operator}
+                <span className="truncate">{operator}</span>
               </p>
             )}
 
             {/* Location */}
-            <p
-              className="text-gray-400 text-xs flex items-center gap-1.5 mt-0.5
-                          group-hover:text-gray-500 transition-colors duration-200"
-            >
+            <p className="text-slate-500 text-xs flex items-center gap-2 mt-1">
               <FontAwesomeIcon
                 icon={faLocationDot}
-                className="text-emerald-400 text-[10px] shrink-0
-                           group-hover:text-emerald-500 transition-colors duration-200"
+                className="text-[11px] text-teal-500 shrink-0"
               />
               <span className="truncate">
                 {city}
@@ -149,55 +102,32 @@ function StationCard({ station, onClick }) {
               </span>
             </p>
 
-            {/* Bottom row */}
-            <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-              {/* Charger type pills */}
-              {chargerTypes.slice(0, 3).map((type) => (
-                <span
-                  key={type}
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md
-                              border text-[10px] font-semibold tracking-wide
-                              transition-all duration-300
-                              ${typeColors[type] || "bg-gray-50 border-gray-100 text-gray-500"}`}
-                >
-                  {type}
-                </span>
-              ))}
-
-              {chargerTypes.length > 3 && (
-                <span className="text-[10px] text-gray-400 font-medium">
-                  +{chargerTypes.length - 3} more
+            {/* Spec Row — single left-aligned horizontal row */}
+            <div className="flex items-center justify-start flex-nowrap gap-5 mt-3.5 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-700">
+              {primaryConnector && (
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <FontAwesomeIcon
+                    icon={faPlugCircleBolt}
+                    className="text-[11px] text-teal-500 shrink-0"
+                  />
+                  <span className="truncate">{primaryConnector}</span>
+                  {extraConnectors > 0 && (
+                    <span className="text-[11px] font-medium text-teal-600 shrink-0">
+                      +{extraConnectors}
+                    </span>
+                  )}
                 </span>
               )}
 
-              {/* Divider */}
-              {chargerTypes.length > 0 && (
-                <span className="w-1 h-1 rounded-full bg-gray-200" />
-              )}
-
-              {/* Max power */}
               {maxPower > 0 && (
-                <span
-                  className="inline-flex items-center gap-1 text-[10px]
-                                 font-semibold text-amber-600
-                                 bg-amber-50 border border-amber-100
-                                 px-2 py-0.5 rounded-md
-                                 transition-all duration-300"
-                >
-                  <FontAwesomeIcon icon={faBolt} className="text-[8px]" />
+                <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                  <FontAwesomeIcon icon={faBolt} className="text-[10px] text-teal-500" />
                   {maxPower} kW
                 </span>
               )}
 
-              {/* Port count */}
-              <span
-                className="inline-flex items-center gap-1 text-[10px]
-                               font-semibold text-emerald-600
-                               bg-emerald-50 border border-emerald-100
-                               px-2 py-0.5 rounded-md
-                               group-hover:bg-emerald-100 group-hover:border-emerald-200
-                               transition-all duration-300"
-              >
+              <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                <FontAwesomeIcon icon={faPlug} className="text-[10px] text-teal-500" />
                 {totalPorts} port{totalPorts !== 1 ? "s" : ""}
               </span>
             </div>

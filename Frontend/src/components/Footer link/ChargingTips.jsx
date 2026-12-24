@@ -190,7 +190,7 @@ function ChargingTips() {
           </div>
 
           <h1
-            className={`text-4xl md:text-5xl font-extrabold text-gray-900
+            className={`text-4xl md:text-5xl font-bold text-gray-900
                           tracking-tight leading-tight
                           transition-all duration-600 ease-out delay-100
                           ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
@@ -294,7 +294,7 @@ function ChargingTips() {
                   className="flex items-center gap-2 pt-4
                                 border-t border-gray-100"
                 >
-                  <span className={`text-lg font-extrabold ${c.stat}`}>
+                  <span className={`text-lg font-bold ${c.stat}`}>
                     {tip.stat.value}
                   </span>
                   <span className="text-gray-400 text-[10px] leading-tight">
@@ -369,7 +369,7 @@ function ChargingTips() {
                   {fact.title}
                 </p>
                 <p
-                  className="text-2xl font-extrabold
+                  className="text-2xl font-bold
                       bg-gradient-to-br from-teal-500 to-emerald-400
                       bg-clip-text text-transparent leading-none mb-1"
                 >
@@ -402,7 +402,7 @@ function ChargingTips() {
                 <FontAwesomeIcon icon={faShieldHalved} className="text-base" />
               </div>
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">
+                <h2 className="text-xl font-bold text-gray-900 tracking-tight">
                   Safety First
                 </h2>
                 <p className="text-gray-400 text-xs mt-0.5">

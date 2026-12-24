@@ -88,7 +88,7 @@ export default function AboutSection() {
         </div>
 
         {/* ── Heading — slight delay ── */}
-        <h2 className={`text-4xl md:text-5xl font-extrabold text-gray-900
+        <h2 className={`text-4xl md:text-5xl font-bold text-gray-900
                         leading-tight tracking-tight
                         transition-all duration-600 ease-out delay-100
                         ${visible

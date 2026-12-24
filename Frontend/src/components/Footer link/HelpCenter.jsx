@@ -179,7 +179,7 @@ function HelpCenter() {
           </div>
 
           <h1
-            className={`text-4xl md:text-5xl font-extrabold text-gray-900
+            className={`text-4xl md:text-5xl font-bold text-gray-900
                           tracking-tight leading-tight mb-3
                           transition-all duration-700 ease-out delay-100
                           ${visible ? "opacity-100 translate-y-0 blur-none" : "opacity-0 translate-y-5 blur-sm"}`}
@@ -259,7 +259,7 @@ function HelpCenter() {
                 className="text-emerald-600 text-xs"
               />
             </div>
-            <h2 className="text-base font-extrabold text-gray-900">
+            <h2 className="text-base font-bold text-gray-900">
               Quick Guides
             </h2>
           </div>
@@ -330,7 +330,7 @@ function HelpCenter() {
                 className="text-emerald-600 text-xs"
               />
             </div>
-            <h2 className="text-base font-extrabold text-gray-900">
+            <h2 className="text-base font-bold text-gray-900">
               Frequently Asked Questions
             </h2>
           </div>
@@ -501,7 +501,7 @@ function HelpCenter() {
                 className="text-emerald-500 text-xl"
               />
             </div>
-            <h3 className="text-gray-900 font-extrabold text-lg mb-2">
+            <h3 className="text-gray-900 font-bold text-lg mb-2">
               Still need help?
             </h3>
             <p className="text-gray-500 text-sm mb-7 max-w-sm mx-auto leading-relaxed">

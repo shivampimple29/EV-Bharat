@@ -171,7 +171,7 @@ function StationDetail() {
                 </div>
 
                 {/* Name */}
-                <h1 className="text-xl font-extrabold text-gray-900 leading-snug mb-1 group-hover:text-emerald-700 transition-colors duration-300">
+                <h1 className="text-xl font-bold text-gray-900 leading-snug mb-1 group-hover:text-emerald-700 transition-colors duration-300">
                   {station.name}
                 </h1>
 

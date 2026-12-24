@@ -81,7 +81,7 @@ function FAQ() {
         </div>
 
         {/* Heading */}
-        <h2 className={`text-3xl md:text-4xl font-extrabold text-center
+        <h2 className={`text-3xl md:text-4xl font-bold text-center
                         text-gray-900 tracking-tight mb-3
                         transition-all duration-600 ease-out delay-100
                         ${visible

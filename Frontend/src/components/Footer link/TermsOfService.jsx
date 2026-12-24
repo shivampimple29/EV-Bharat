@@ -119,7 +119,7 @@ function TermsOfService() {
             Legal · EV Bharat
           </div>
 
-          <h1 className={`text-4xl md:text-6xl font-extrabold text-gray-900
+          <h1 className={`text-4xl md:text-6xl font-bold text-gray-900
                           tracking-tight leading-tight
                           transition-all duration-700 ease-out delay-100
                           ${visible ? "opacity-100 translate-y-0 blur-none" : "opacity-0 translate-y-5 blur-sm"}`}>
@@ -286,7 +286,7 @@ function TermsOfService() {
               <FontAwesomeIcon icon={faEnvelope} className="text-emerald-500 text-lg" />
             </div>
 
-            <h3 className="text-gray-900 font-extrabold text-lg mb-2">
+            <h3 className="text-gray-900 font-bold text-lg mb-2">
               Questions about these terms?
             </h3>
             <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto leading-relaxed">

@@ -101,7 +101,7 @@ function AddStation() {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900">
             Add <span className="text-emerald-500">Charging Station</span>
           </h1>
           <p className="text-sm text-gray-500 mt-1">

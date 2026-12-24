@@ -118,7 +118,7 @@ function Contact() {
           </div>
 
           <h1
-            className={`text-4xl md:text-5xl font-extrabold text-gray-900
+            className={`text-4xl md:text-5xl font-bold text-gray-900
                           tracking-tight leading-tight
                           transition-all duration-600 ease-out delay-100
                           ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
@@ -275,7 +275,7 @@ function Contact() {
                     <FontAwesomeIcon icon={faPaperPlane} className="text-sm" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">
+                    <h2 className="text-xl font-bold text-gray-900 tracking-tight">
                       Send a Message
                     </h2>
                     <p className="text-gray-400 text-xs mt-0.5">

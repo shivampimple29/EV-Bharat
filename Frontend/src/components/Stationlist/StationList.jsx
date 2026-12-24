@@ -371,7 +371,7 @@ function StationList() {
         </div>
 
         {/* ── Mobile Toolbar: 3 balanced controls (Filters + Available Now + Location) ── */}
-        <div className="flex sm:hidden items-center justify-between flex-wrap gap-1.5 my-3">
+        <div className="flex sm:hidden items-center justify-between flex-wrap gap-1.5 mt-4 mb-5">
           <button
             onClick={() => setShowMobileFilters(true)}
             className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap cursor-pointer
@@ -417,7 +417,7 @@ function StationList() {
         </div>
 
         {/* ── Desktop & Tablet Filter Bar ───────────────────────────────────────────── */}
-        <div className="hidden sm:flex items-center flex-wrap gap-2 my-2">
+        <div className="hidden sm:flex items-center flex-wrap gap-2 mt-3 mb-5">
 
           {/* Charger Type */}
           <div className="relative inline-flex items-center h-9">
@@ -564,7 +564,7 @@ function StationList() {
 
         {/* Count + Desktop Location Indicator */}
         <div
-          className="flex items-center justify-between flex-wrap gap-2 mb-6
+          className="flex items-center justify-between flex-wrap gap-2 mb-6 pt-1
                         animate-[fadeInUp_0.5s_ease_forwards]"
         >
           <p className="text-gray-400 text-sm">

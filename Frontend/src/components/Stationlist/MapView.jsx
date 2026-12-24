@@ -364,12 +364,12 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
             <div style="padding:10px 4px 0">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
                 <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
-                  <p style="font-size:18px;font-weight:800;color:#8b5cf6;margin:0;line-height:1">${chargerCount}</p>
+                  <p style="font-size:18px;font-weight:700;color:#8b5cf6;margin:0;line-height:1">${chargerCount}</p>
                   <p style="font-size:9px;color:#64748b;margin:2px 0 0;font-weight:500">CHARGERS</p>
                 </div>
                 <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
                   ${rating ? `
-                    <p style="font-size:18px;font-weight:800;color:#f59e0b;margin:0;line-height:1">${rating}</p>
+                    <p style="font-size:18px;font-weight:700;color:#f59e0b;margin:0;line-height:1">${rating}</p>
                     <p style="font-size:9px;color:#f59e0b;margin:2px 0 0;letter-spacing:1px">${stars}</p>
                   ` : `
                     <p style="font-size:11px;font-weight:600;color:#94a3b8;margin:8px 0 0">No rating</p>
@@ -512,12 +512,12 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
               <div style="padding:10px 4px 0">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
                   <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
-                    <p style="font-size:18px;font-weight:800;color:#10b981;margin:0;line-height:1">${chargerCount}</p>
+                    <p style="font-size:18px;font-weight:700;color:#10b981;margin:0;line-height:1">${chargerCount}</p>
                     <p style="font-size:9px;color:#64748b;margin:2px 0 0;font-weight:500">CHARGERS</p>
                   </div>
                   <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
                     ${rating ? `
-                      <p style="font-size:18px;font-weight:800;color:#f59e0b;margin:0;line-height:1">${rating}</p>
+                      <p style="font-size:18px;font-weight:700;color:#f59e0b;margin:0;line-height:1">${rating}</p>
                       <p style="font-size:9px;color:#f59e0b;margin:2px 0 0;letter-spacing:1px">${stars}</p>
                     ` : `
                       <p style="font-size:11px;font-weight:600;color:#94a3b8;margin:8px 0 0">No rating</p>

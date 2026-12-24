@@ -188,7 +188,7 @@ function Auth() {
                   />
                 </div>
               </div>
-              <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
                 {isLogin ? "Welcome Back" : "Create Account"}
               </h2>
               <p className="text-gray-400 text-sm mt-1">
