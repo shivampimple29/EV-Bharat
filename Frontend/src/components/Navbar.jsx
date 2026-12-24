@@ -74,7 +74,7 @@ function Navbar() {
             </div>
             <div>
               <p className="text-sm font-bold text-gray-900 leading-tight">EV Bharat</p>
-              <p className="text-[10px] text-teal-500 font-medium leading-tight">Charging India</p>
+              <p className="text-[10px] ev-text-gradient font-medium leading-tight">Charging India</p>
             </div>
           </Link>
 
@@ -218,18 +218,18 @@ function Navbar() {
           {/* ── Mobile hamburger ── */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden w-10 h-10 rounded-xl flex items-center justify-center
-                       bg-gray-50 border border-gray-200 hover:bg-emerald-50
-                       hover:border-emerald-200 hover:scale-105 active:scale-95
-                       transition-all duration-200"
+            aria-label="Toggle menu"
+            className="md:hidden w-10 h-10 flex items-center justify-center
+                       hover:scale-105 active:scale-95
+                       transition-transform duration-200"
           >
             <div className="space-y-1.5">
-              <span className={`block w-5 h-0.5 bg-gray-600 transition-all duration-200
-                                ${isMenuOpen ? "rotate-45 translate-y-2" : ""}`} />
-              <span className={`block w-5 h-0.5 bg-gray-600 transition-all duration-200
+              <span className={`block w-5 h-[3px] rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-200
+                                ${isMenuOpen ? "rotate-45 translate-y-[9px]" : ""}`} />
+              <span className={`block w-5 h-[3px] rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-200
                                 ${isMenuOpen ? "opacity-0" : ""}`} />
-              <span className={`block w-5 h-0.5 bg-gray-600 transition-all duration-200
-                                ${isMenuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+              <span className={`block w-5 h-[3px] rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-200
+                                ${isMenuOpen ? "-rotate-45 -translate-y-[9px]" : ""}`} />
             </div>
           </button>
         </div>
