@@ -65,7 +65,7 @@ function UserProfile() {
   const roleMeta = {
     admin:         { label: "Admin",         icon: faShield,  color: "bg-purple-50 text-purple-600 border-purple-200" },
     station_owner: { label: "Station Owner", icon: faUserTie, color: "bg-blue-50 text-blue-600 border-blue-200" },
-    user:          { label: "EV User",       icon: faUser,    color: "bg-emerald-50 text-emerald-600 border-emerald-200" },
+    user:          { label: "EV User",       icon: faUser,    color: "bg-emerald-50 text-teal-500 border-emerald-200" },
   };
   const role = roleMeta[user?.role] || roleMeta.user;
 
@@ -79,7 +79,7 @@ function UserProfile() {
           <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg border
             ${toast.type === "error"
               ? "bg-red-50 text-red-600 border-red-200"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : "bg-emerald-50 text-teal-600 border-emerald-200"
             } animate-[fadeInUp_0.3s_ease_forwards]`}>
             {toast.msg}
           </div>
@@ -112,7 +112,7 @@ function UserProfile() {
             {!editMode ? (
               <button
                 onClick={() => setEditMode(true)}
-                className="flex items-center gap-1.5 text-xs font-medium text-emerald-600
+                className="flex items-center gap-1.5 text-xs font-medium text-teal-500
                   hover:bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 transition-all"
               >
                 <FontAwesomeIcon icon={faPen} className="text-[10px]" />
@@ -148,7 +148,7 @@ function UserProfile() {
             {/* Name */}
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                <FontAwesomeIcon icon={faUser} className="text-emerald-500 text-sm" />
+                <FontAwesomeIcon icon={faUser} className="ev-icon-gradient text-sm" />
               </div>
               <div className="flex-1">
                 <p className="text-xs text-gray-400 mb-1">Full Name</p>
@@ -180,7 +180,7 @@ function UserProfile() {
             {/* Phone */}
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                <FontAwesomeIcon icon={faPhone} className="text-teal-500 text-sm" />
+                <FontAwesomeIcon icon={faPhone} className="ev-icon-gradient text-sm" />
               </div>
               <div className="flex-1">
                 <p className="text-xs text-gray-400 mb-1">Phone</p>

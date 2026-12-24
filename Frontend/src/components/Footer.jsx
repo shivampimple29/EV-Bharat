@@ -70,7 +70,7 @@ function Footer() {
                   EV Bharat
                 </h2>
                 <p
-                  className="text-[10px] text-emerald-400/80 font-medium
+                  className="text-[10px] ev-text-gradient font-medium
                               tracking-widest uppercase"
                 >
                   Charging India
@@ -98,8 +98,9 @@ function Footer() {
                  bg-slate-800 border border-slate-700/60
                  flex items-center justify-center
                  text-gray-400
-                 hover:bg-emerald-500/10 hover:border-emerald-500/30
-                 hover:text-emerald-400 hover:scale-110
+                 hover:bg-gradient-to-br hover:from-teal-500 hover:to-emerald-400
+                 hover:border-transparent
+                 hover:text-white hover:scale-110
                  active:scale-95
                  transition-all duration-200"
                 >
@@ -134,7 +135,7 @@ function Footer() {
                       <a
                         href={link.href}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -150,7 +151,7 @@ function Footer() {
                       <Link
                         to={link.to}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -180,7 +181,7 @@ function Footer() {
                       <a
                         href={link.href}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -191,7 +192,7 @@ function Footer() {
                       <Link
                         to={link.to}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"

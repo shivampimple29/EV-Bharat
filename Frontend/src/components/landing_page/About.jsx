@@ -42,7 +42,7 @@ export default function AboutSection() {
 
   const colorMap = {
     emerald: {
-      icon:  "bg-emerald-100 text-emerald-600",
+      icon:  "bg-emerald-100 text-teal-500",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/80",
       glow:  "from-emerald-500/5",
     },
@@ -112,7 +112,7 @@ export default function AboutSection() {
           EV Bharat is India's comprehensive platform for locating electric vehicle
           charging stations. Our mission is to accelerate EV adoption by making
           charging infrastructure{" "}
-          <span className="text-emerald-600 font-medium">accessible to everyone.</span>
+          <span className="ev-text-gradient font-medium">accessible to everyone.</span>
         </p>
 
         {/* ── Feature Cards — staggered ── */}
@@ -148,16 +148,18 @@ export default function AboutSection() {
                                  rounded-bl-full opacity-0 group-hover:opacity-100
                                  transition-opacity duration-300 pointer-events-none`} />
 
-                {/* Icon */}
-                <div className={`w-11 h-11 rounded-xl ${c.icon}
-                                 flex items-center justify-center mb-4
-                                 group-hover:scale-110
-                                 transition-transform duration-300`}>
-                  <i className={`${feature.icon} text-base`} />
+                {/* Icon — default gradient on neutral box, hover fills gradient with white icon */}
+                <div className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
+                                group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                group-hover:border-transparent
+                                flex items-center justify-center mb-4
+                                group-hover:scale-105
+                                transition-all duration-300">
+                  <i className={`${feature.icon} text-base ev-icon-css-gradient group-hover-ev-icon-css-white`} />
                 </div>
 
                 <h3 className="text-base font-bold text-gray-900 mb-2
-                               group-hover:text-emerald-700
+                               group-hover-ev-text-gradient
                                transition-colors duration-200">
                   {feature.title}
                 </h3>

@@ -41,7 +41,7 @@ const mkDestPin = () => {
 };
 const mkSourcePin = () => {
   const el = document.createElement("div");
-  el.style.cssText = "width:28px;height:28px;background:#10b981;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,0.3);";
+  el.style.cssText = "width:28px;height:28px;background:#14b8a6;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,0.3);";
   return el;
 };
 const mkRouteStationDot = () => {
@@ -270,9 +270,9 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
         .setPopup(new mapboxgl.Popup({ offset: 16, maxWidth: "260px" }).setHTML(`
           <div style="font-family:'Inter',sans-serif;padding:10px 4px 4px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-              <div style="width:32px;height:32px;background:linear-gradient(135deg,#10b981,#0d9488);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📍</div>
+              <div style="width:32px;height:32px;background:linear-gradient(135deg,#14b8a6,#34d399);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📍</div>
               <div>
-                <p style="font-size:10px;font-weight:600;color:#10b981;text-transform:uppercase;letter-spacing:0.08em;margin:0">Starting Point</p>
+                <p style="font-size:10px;font-weight:600;color:#14b8a6;text-transform:uppercase;letter-spacing:0.08em;margin:0">Starting Point</p>
                 <p style="font-size:12px;font-weight:700;color:#111827;margin:2px 0 0;line-height:1.3">${src.name.split(",")[0]}</p>
               </div>
             </div>
@@ -356,8 +356,8 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
                 </div>
                 ${isVerified ? `
                   <div style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:2px 7px;display:flex;align-items:center;gap:3px;flex-shrink:0">
-                    <span style="color:#10b981;font-size:8px">✔</span>
-                    <span style="color:#10b981;font-size:9px;font-weight:600">Verified</span>
+                    <span style="color:#14b8a6;font-size:8px">✔</span>
+                    <span style="color:#14b8a6;font-size:9px;font-weight:600">Verified</span>
                   </div>` : ""}
               </div>
             </div>
@@ -504,15 +504,15 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
                   </div>
                   ${isVerified ? `
                     <div style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:2px 7px;display:flex;align-items:center;gap:3px;flex-shrink:0">
-                      <span style="color:#10b981;font-size:8px">✔</span>
-                      <span style="color:#10b981;font-size:9px;font-weight:600">Verified</span>
+                      <span style="color:#14b8a6;font-size:8px">✔</span>
+                      <span style="color:#14b8a6;font-size:9px;font-weight:600">Verified</span>
                     </div>` : ""}
                 </div>
               </div>
               <div style="padding:10px 4px 0">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
                   <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
-                    <p style="font-size:18px;font-weight:700;color:#10b981;margin:0;line-height:1">${chargerCount}</p>
+                    <p style="font-size:18px;font-weight:700;color:#14b8a6;margin:0;line-height:1">${chargerCount}</p>
                     <p style="font-size:9px;color:#64748b;margin:2px 0 0;font-weight:500">CHARGERS</p>
                   </div>
                   <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
@@ -709,7 +709,7 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
               <div className="mt-2 bg-white rounded-xl shadow-xl overflow-hidden w-36 border border-gray-100">
                 {MAP_STYLES.map(s => (
                   <button key={s.key} onClick={() => handleStyleChange(s)}
-                    className={`w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 transition cursor-pointer ${activeStyle === s.key ? "text-emerald-600 font-semibold bg-emerald-50" : "text-gray-700"}`}>
+                    className={`w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 transition cursor-pointer ${activeStyle === s.key ? "text-teal-500 font-semibold bg-emerald-50" : "text-gray-700"}`}>
                     {s.label}
                   </button>
                 ))}

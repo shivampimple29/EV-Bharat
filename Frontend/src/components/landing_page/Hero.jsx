@@ -67,8 +67,8 @@ function Hero() {
           stroke="url(#arcGrad)" strokeWidth="0.5" />
         <defs>
           <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0" />
-            <stop offset="50%" stopColor="#10b981" stopOpacity="1" />
+            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0" />
+            <stop offset="50%" stopColor="#14b8a6" stopOpacity="1" />
             <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -171,7 +171,7 @@ function Hero() {
             : "opacity-0 translate-y-4"
           }`}>
           Discover{" "}
-          <span className="text-emerald-400 font-semibold">10,000+</span>{" "}
+          <span className="ev-text-gradient font-semibold">10,000+</span>{" "}
           charging stations across India. Fast, reliable, and always available
           when you need them.
         </p>
@@ -194,9 +194,11 @@ function Hero() {
                           shadow-2xl shadow-emerald-900/20">
 
             <div className="hidden sm:flex w-10 h-10 rounded-xl ml-1
-                            bg-emerald-50 border border-emerald-100
-                            items-center justify-center shrink-0">
-              <i className="fa-solid fa-location-dot text-emerald-500 text-sm" />
+                            bg-slate-50 border border-slate-100
+                            group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                            group-hover:border-transparent
+                            items-center justify-center shrink-0 transition-all duration-300">
+              <i className="fa-solid fa-location-dot ev-icon-css-gradient group-hover-ev-icon-css-white text-sm" />
             </div>
 
             <input
@@ -282,12 +284,13 @@ function Hero() {
 
               {/* Icon */}
               <div className="w-8 h-8 rounded-lg
-                              bg-emerald-500/10 border border-emerald-500/20
+                              bg-white/5 border border-white/10
                               flex items-center justify-center mx-auto mb-3
-                              group-hover:bg-emerald-500/20
+                              group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                              group-hover:border-transparent
                               group-hover:scale-110
                               transition-all duration-300">
-                <i className={`${stat.icon} text-emerald-400 text-xs`} />
+                <i className={`${stat.icon} ev-icon-css-gradient group-hover-ev-icon-css-white text-xs`} />
               </div>
 
               <p className="text-3xl font-bold

@@ -68,7 +68,7 @@ export default function BookSlotPage() {
               {station.name}
             </p>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <FontAwesomeIcon icon={faLocationDot} className="text-emerald-400 text-xs" />
+              <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient text-xs" />
               <span className="text-white/50 text-xs">
                 {[station.address?.city, station.address?.state].filter(Boolean).join(", ")}
               </span>

@@ -51,6 +51,15 @@ import NotFound from "./components/NotFound";
 function App() {
   return (
     <BrowserRouter>
+      {/* Global zero-size SVG gradient used by .ev-icon-gradient (<FontAwesomeIcon />) */}
+      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ev-brand-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#14b8a6" />
+            <stop offset="100%" stopColor="#34d399" />
+          </linearGradient>
+        </defs>
+      </svg>
       <Analytics />
       <ScrollToTop />
       <Navbar />

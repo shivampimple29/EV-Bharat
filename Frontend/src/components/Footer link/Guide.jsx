@@ -107,13 +107,13 @@ function Guide() {
 
   const colorMap = {
     emerald: {
-      icon: "bg-emerald-100 text-emerald-600",
+      icon: "bg-emerald-100 text-teal-500",
       step: "text-emerald-200",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/80",
       glow: "from-emerald-500/5",
       accent: "from-teal-500 to-emerald-400",
-      check: "text-emerald-500",
-      why: "bg-emerald-50 text-emerald-600 border-emerald-100",
+      check: "text-teal-500",
+      why: "bg-emerald-50 text-teal-500 border-emerald-100",
     },
     teal: {
       icon: "bg-teal-100 text-teal-600",
@@ -144,7 +144,7 @@ function Guide() {
           <div
             className={`inline-flex items-center gap-2 px-4 py-1.5
                            rounded-full bg-emerald-50 border border-emerald-200
-                           text-emerald-600 text-xs font-bold uppercase tracking-widest mb-5
+                           text-teal-500 text-xs font-bold uppercase tracking-widest mb-5
                            transition-all duration-500
                            ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}
           >
@@ -181,7 +181,7 @@ function Guide() {
           >
             Get from zero to charged in four simple steps. Finding, filtering,
             and contributing to India's EV network has never been{" "}
-            <span className="text-emerald-600 font-semibold">this easy</span>.
+            <span className="ev-text-gradient font-semibold">this easy</span>.
           </p>
         </div>
 
@@ -228,18 +228,23 @@ function Guide() {
                   {step.step}
                 </div>
 
-                {/* Icon */}
+                {/* Icon — default gradient on neutral box, hover fills gradient with white icon */}
                 <div
-                  className={`w-11 h-11 rounded-xl ${c.icon}
-                                 flex items-center justify-center mb-4
-                                 group-hover:scale-110 transition-transform duration-300`}
+                  className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
+                                group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                group-hover:border-transparent
+                                flex items-center justify-center mb-4
+                                group-hover:scale-105 transition-all duration-300"
                 >
-                  <FontAwesomeIcon icon={step.icon} className="text-base" />
+                  <FontAwesomeIcon
+                    icon={step.icon}
+                    className="text-base ev-icon-gradient group-hover-ev-icon-white"
+                  />
                 </div>
 
                 <h2
                   className="text-sm font-bold text-gray-900 mb-2
-                               group-hover:text-emerald-700
+                               group-hover-ev-text-gradient
                                transition-colors duration-200 leading-snug"
                 >
                   {step.title}
@@ -259,7 +264,7 @@ function Guide() {
                   >
                     <FontAwesomeIcon
                       icon={faArrowRight}
-                      className="text-emerald-400 text-[9px]"
+                      className="ev-icon-gradient text-[9px]"
                     />
                   </div>
                 )}
@@ -282,10 +287,10 @@ function Guide() {
             {/* Header */}
             <div className="flex items-center gap-3 mb-2">
               <div
-                className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600
+                className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
                               flex items-center justify-center shrink-0"
               >
-                <FontAwesomeIcon icon={faCircleCheck} className="text-base" />
+                <FontAwesomeIcon icon={faCircleCheck} className="ev-icon-gradient text-base" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900 tracking-tight">
@@ -331,7 +336,7 @@ function Guide() {
                     <div>
                       <p
                         className="text-sm font-bold text-gray-900 mb-0.5
-                                    group-hover:text-emerald-700
+                                    group-hover:text-teal-600
                                     transition-colors duration-200"
                       >
                         {item.title}

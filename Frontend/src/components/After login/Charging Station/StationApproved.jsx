@@ -65,17 +65,17 @@ function StationApproved() {
                   <p className="text-sm font-semibold text-gray-800">{station.name}</p>
                   <p className="text-xs text-gray-400">{station.operator || "—"}</p>
                 </div>
-                <span className="ml-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-600 border border-emerald-200">
+                <span className="ml-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-teal-500 border border-emerald-200">
                   ✓ Live
                 </span>
               </div>
               <div className="flex flex-col gap-1.5 pt-1 border-t border-emerald-100">
                 <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <FontAwesomeIcon icon={faLocationDot} className="text-emerald-400" />
+                  <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient" />
                   {station.address?.city}, {station.address?.state}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <FontAwesomeIcon icon={faPlug} className="text-emerald-400" />
+                  <FontAwesomeIcon icon={faPlug} className="ev-icon-gradient" />
                   {station.chargers?.length || 0} charger{station.chargers?.length !== 1 ? "s" : ""} available
                 </div>
               </div>

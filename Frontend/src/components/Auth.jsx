@@ -211,7 +211,7 @@ function Auth() {
                   className={`flex-1 py-2 rounded-lg text-sm font-semibold
                               transition-all duration-200
                               ${(tab === "Login") === isLogin
-                      ? "bg-white text-emerald-600 shadow-sm border border-gray-200"
+                      ? "bg-white text-teal-500 shadow-sm border border-gray-200"
                       : "text-gray-400 hover:text-gray-600"
                     }`}
                 >
@@ -293,7 +293,7 @@ function Auth() {
                   type="button"
                   onClick={() => setShowPass(!showPass)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2
-                             text-gray-400 hover:text-emerald-500
+                             text-gray-400 hover:text-teal-500
                              transition-colors duration-200"
                 >
                   <i
@@ -392,7 +392,7 @@ function Auth() {
               className="w-full flex items-center justify-center gap-2
                          border border-dashed border-gray-200
                          text-gray-400 py-3 rounded-xl text-sm font-medium
-                         hover:border-emerald-300 hover:text-emerald-600
+                         hover:border-emerald-300 hover:text-teal-500
                          hover:bg-emerald-50 hover:scale-[1.02]
                          active:scale-95
                          transition-all duration-200"

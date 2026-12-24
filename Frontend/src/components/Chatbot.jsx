@@ -411,7 +411,7 @@ function Chatbot() {
         .eva-qr-btn {
           background: rgba(0,184,148,0.12);
           border: 1px solid rgba(0,184,148,0.35);
-          color: #00b894;
+          color: #14b8a6;
           padding: 5px 12px;
           border-radius: 20px;
           font-size: 12.5px;
@@ -466,7 +466,7 @@ function Chatbot() {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #00b894;
+          background: #14b8a6;
           animation: eva-typing 1.2s infinite;
         }
         .eva-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -526,7 +526,7 @@ function Chatbot() {
           padding: 6px 0 10px;
           flex-shrink: 0;
         }
-        .eva-footer span { color: #00b894; }
+        .eva-footer span { color: #14b8a6; }
 
         /* Mobile responsive */
         @media (max-width: 420px) {

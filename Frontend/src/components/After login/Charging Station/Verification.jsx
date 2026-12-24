@@ -95,7 +95,7 @@ function Verification() {
               <div key={i} className="flex items-center gap-3">
                 <FontAwesomeIcon
                   icon={step.done ? faCircleCheck : faClock}
-                  className={`text-sm ${step.done ? "text-emerald-500" : "text-gray-300"}`}
+                  className={`text-sm ${step.done ? "text-teal-500" : "text-gray-300"}`}
                 />
                 <p className={`text-sm ${step.done ? "text-gray-700 font-medium" : "text-gray-400"}`}>
                   {step.label}

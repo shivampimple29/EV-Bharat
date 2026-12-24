@@ -165,6 +165,50 @@ body.ev-map-fullscreen .eva-widget {
   animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ── Global True Brand Gradient Utilities (135deg #14b8a6 -> #34d399) ── */
+.ev-text-gradient,
+.hover-ev-text-gradient:hover,
+.group:hover .group-hover-ev-text-gradient {
+  background: linear-gradient(135deg, #14b8a6, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Vector <FontAwesomeIcon /> SVGs — zero clipping at any resolution */
+.ev-icon-gradient path {
+  fill: url(#ev-brand-gradient);
+}
+
+.ev-icon-white path,
+.group:hover .group-hover-ev-icon-white path {
+  fill: #ffffff;
+}
+
+/* FontAwesome CSS <i> glyphs — padded so background-clip never clips edges */
+.ev-icon-css-gradient {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  line-height: 1;
+  background: linear-gradient(135deg, #14b8a6, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.ev-icon-css-white,
+.group:hover .group-hover-ev-icon-css-white {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+}
+
 /* Hide scrollbar — still scrollable via mouse/touch */
 * {
   scrollbar-width: none;        /* Firefox */

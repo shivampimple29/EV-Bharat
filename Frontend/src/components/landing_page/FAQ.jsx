@@ -138,31 +138,31 @@ function FAQ() {
                   className="w-full flex items-center gap-4 px-6 py-5 text-left">
 
                   {/* Icon */}
-                  <div className={`w-9 h-9 rounded-xl shrink-0
+                  <div className={`w-9 h-9 rounded-xl shrink-0 border
                                    flex items-center justify-center
                                    transition-all duration-300
                                    ${isOpen
-                                     ? "bg-emerald-100 text-emerald-600 scale-110"
-                                     : "bg-gray-50 text-gray-400 group-hover:bg-emerald-50 group-hover:text-emerald-500"
+                                     ? "bg-gradient-to-br from-teal-500 to-emerald-400 border-transparent scale-105"
+                                     : "bg-slate-50 border-slate-100 group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400 group-hover:border-transparent"
                                    }`}>
-                    <i className={`${faq.icon} text-xs`} />
+                    <i className={`${faq.icon} text-xs ${isOpen ? "ev-icon-css-white" : "ev-icon-css-gradient group-hover-ev-icon-css-white"}`} />
                   </div>
 
                   <span className={`flex-1 text-sm font-semibold
                                     transition-colors duration-200
-                                    ${isOpen ? "text-emerald-700" : "text-gray-800"}`}>
+                                    ${isOpen ? "ev-text-gradient" : "text-gray-800"}`}>
                     {faq.question}
                   </span>
 
                   {/* Chevron */}
-                  <div className={`w-7 h-7 rounded-lg shrink-0
+                  <div className={`w-7 h-7 rounded-lg shrink-0 border
                                    flex items-center justify-center
                                    transition-all duration-300
                                    ${isOpen
-                                     ? "bg-emerald-100 text-emerald-600 rotate-180"
-                                     : "bg-gray-50 text-gray-400"
+                                     ? "bg-gradient-to-br from-teal-500 to-emerald-400 border-transparent rotate-180"
+                                     : "bg-slate-50 border-slate-100 text-slate-400 group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400 group-hover:border-transparent"
                                    }`}>
-                    <i className="fa-solid fa-chevron-down text-[10px]" />
+                    <i className={`fa-solid fa-chevron-down text-[10px] ${isOpen ? "ev-icon-css-white" : "group-hover-ev-icon-css-white"}`} />
                   </div>
                 </button>
 

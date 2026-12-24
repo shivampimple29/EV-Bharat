@@ -170,7 +170,7 @@ function HelpCenter() {
           <div
             className={`inline-flex items-center gap-2 px-4 py-1.5
                            rounded-full bg-emerald-50 border border-emerald-200
-                           text-emerald-600 text-xs font-bold uppercase tracking-widest mb-6
+                           text-teal-500 text-xs font-bold uppercase tracking-widest mb-6
                            transition-all duration-500
                            ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}
           >
@@ -220,7 +220,7 @@ function HelpCenter() {
             >
               <FontAwesomeIcon
                 icon={faSearch}
-                className="text-emerald-500 text-sm shrink-0"
+                className="ev-icon-gradient text-sm shrink-0"
               />
               <input
                 type="text"
@@ -256,7 +256,7 @@ function HelpCenter() {
             >
               <FontAwesomeIcon
                 icon={faBook}
-                className="text-emerald-600 text-xs"
+                className="ev-icon-gradient text-xs"
               />
             </div>
             <h2 className="text-base font-bold text-gray-900">
@@ -281,20 +281,21 @@ function HelpCenter() {
                 }}
               >
                 <div
-                  className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100
+                  className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100
                                 flex items-center justify-center shrink-0
-                                group-hover:bg-emerald-100 group-hover:scale-110
+                                group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                group-hover:border-transparent group-hover:scale-105
                                 transition-all duration-200"
                 >
                   <FontAwesomeIcon
                     icon={g.icon}
-                    className="text-emerald-600 text-xs"
+                    className="ev-icon-gradient group-hover-ev-icon-white text-xs"
                   />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p
                     className="text-xs font-bold text-gray-900
-                                group-hover:text-emerald-700
+                                group-hover-ev-text-gradient
                                 transition-colors duration-200 leading-snug"
                   >
                     {g.title}
@@ -305,7 +306,7 @@ function HelpCenter() {
                 </div>
                 <FontAwesomeIcon
                   icon={faChevronRight}
-                  className="text-gray-300 group-hover:text-emerald-400
+                  className="text-gray-300 group-hover:text-teal-500
                              text-[10px] shrink-0
                              group-hover:translate-x-0.5
                              transition-all duration-200"
@@ -327,7 +328,7 @@ function HelpCenter() {
             >
               <FontAwesomeIcon
                 icon={faCircleCheck}
-                className="text-emerald-600 text-xs"
+                className="ev-icon-gradient text-xs"
               />
             </div>
             <h2 className="text-base font-bold text-gray-900">
@@ -423,7 +424,7 @@ function HelpCenter() {
                       <p
                         className={`flex-1 text-sm font-semibold leading-snug
                                      transition-colors duration-200
-                                     ${isOpen ? "text-emerald-700" : "text-gray-800"}`}
+                                     ${isOpen ? "text-teal-600" : "text-gray-800"}`}
                       >
                         {faq.q}
                       </p>
@@ -434,7 +435,7 @@ function HelpCenter() {
                                        transition-all duration-300
                                        ${
                                          isOpen
-                                           ? "bg-emerald-100 text-emerald-600 rotate-180"
+                                           ? "bg-emerald-100 text-teal-500 rotate-180"
                                            : "bg-gray-50 text-gray-400 border border-gray-100"
                                        }`}
                       >
@@ -498,7 +499,7 @@ function HelpCenter() {
             >
               <FontAwesomeIcon
                 icon={faHeadset}
-                className="text-emerald-500 text-xl"
+                className="ev-icon-gradient text-xl"
               />
             </div>
             <h3 className="text-gray-900 font-bold text-lg mb-2">
@@ -506,7 +507,7 @@ function HelpCenter() {
             </h3>
             <p className="text-gray-500 text-sm mb-7 max-w-sm mx-auto leading-relaxed">
               Can't find what you're looking for? Our support team is available{" "}
-              <span className="text-emerald-600 font-semibold">24/7</span> for
+              <span className="ev-text-gradient font-semibold">24/7</span> for
               emergency charging issues.
             </p>
 
@@ -528,7 +529,7 @@ function HelpCenter() {
                 href="/contact"
                 className="inline-flex items-center gap-2
                            bg-white border border-emerald-200
-                           text-emerald-600 px-6 py-3 rounded-xl text-sm font-semibold
+                           text-teal-500 px-6 py-3 rounded-xl text-sm font-semibold
                            shadow-sm hover:bg-emerald-50
                            hover:scale-105 active:scale-95
                            transition-all duration-200"

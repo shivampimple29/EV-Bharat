@@ -74,7 +74,7 @@ function Navbar() {
             </div>
             <div>
               <p className="text-sm font-bold text-gray-900 leading-tight">EV Bharat</p>
-              <p className="text-[10px] text-emerald-500 font-medium leading-tight">Charging India</p>
+              <p className="text-[10px] text-teal-500 font-medium leading-tight">Charging India</p>
             </div>
           </Link>
 
@@ -87,8 +87,8 @@ function Navbar() {
                 onClick={(e) => handleNavClick(e, link)}
                 className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
                   ${location.pathname === link.href
-                    ? "text-emerald-600 bg-emerald-50"
-                    : "text-gray-600 hover:text-emerald-600 hover:bg-emerald-50"
+                    ? "text-teal-500 bg-emerald-50"
+                    : "text-gray-600 hover:text-teal-500 hover:bg-emerald-50"
                   }`}
               >
                 {link.label}
@@ -136,7 +136,7 @@ function Navbar() {
                           ? "bg-purple-50 text-purple-600"
                           : user.role === "station_owner"
                             ? "bg-blue-50 text-blue-600"
-                            : "bg-emerald-50 text-emerald-600"
+                            : "bg-emerald-50 text-teal-500"
                         }`}>
                         {user.role === "station_owner" ? "Station Owner" : user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                       </span>
@@ -147,7 +147,7 @@ function Navbar() {
                       to="/profile"
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600
-                                 hover:bg-emerald-50 hover:text-emerald-600 transition-colors"
+                                 hover:bg-emerald-50 hover:text-teal-500 transition-colors"
                     >
                       <FontAwesomeIcon icon={faUser} className="text-xs w-3" />
                       My Profile
@@ -157,7 +157,7 @@ function Navbar() {
 
                     <Link to="/my-tickets" onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600
-             hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+             hover:bg-emerald-50 hover:text-teal-500 transition-colors">
                       <FontAwesomeIcon icon={faTicket} className="text-xs w-3" />
                       My Tickets
                     </Link>
@@ -243,7 +243,7 @@ function Navbar() {
                 to={link.href}
                 onClick={(e) => { handleNavClick(e, link); setIsMenuOpen(false); }}
                 className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-                           text-gray-600 hover:bg-emerald-50 hover:text-emerald-600
+                           text-gray-600 hover:bg-emerald-50 hover:text-teal-500
                            transition-all duration-200
                            opacity-0 animate-[fadeInUp_0.3s_ease_forwards]"
                 style={{ animationDelay: `${i * 60}ms` }}
@@ -264,7 +264,7 @@ function Navbar() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-gray-800">{user.name}</p>
-                    <p className="text-xs text-emerald-600">{user.role}</p>
+                    <p className="text-xs text-teal-500">{user.role}</p>
                   </div>
                 </div>
 
@@ -288,7 +288,7 @@ function Navbar() {
 
                 <Link to="/profile" onClick={() => setIsMenuOpen(false)}
                   className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-             text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+             text-gray-600 hover:bg-emerald-50 hover:text-teal-500 transition-colors">
                   <FontAwesomeIcon icon={faUser} className="text-xs" />
                   My Profile
                 </Link>
@@ -297,7 +297,7 @@ function Navbar() {
 
                     <Link to="/my-tickets" onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm text-gray-600
-             hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+             hover:bg-emerald-50 hover:text-teal-500 transition-colors">
                       <FontAwesomeIcon icon={faTicket} className="text-xs w-3" />
                       My Tickets
                     </Link>

@@ -119,7 +119,7 @@ function AdminDashboard() {
       color: "emerald",
       bg: "bg-emerald-50",
       iconBg: "bg-emerald-100",
-      iconColor: "text-emerald-600",
+      iconColor: "ev-icon-gradient",
       border: "border-emerald-100",
     },
     {
@@ -207,7 +207,7 @@ function AdminDashboard() {
             </div>
             <button
               onClick={() => navigate("/manage-stations")}
-              className="text-xs text-emerald-600 font-medium hover:underline flex items-center gap-1"
+              className="text-xs text-teal-500 font-medium hover:underline flex items-center gap-1"
             >
               View all <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
             </button>
@@ -240,7 +240,7 @@ function AdminDashboard() {
                       onClick={() => handleApprove(station._id)}
                       disabled={actionLoading === station._id}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
-                        bg-emerald-50 text-emerald-600 border border-emerald-200
+                        bg-emerald-50 text-teal-500 border border-emerald-200
                         hover:bg-emerald-500 hover:text-white hover:border-emerald-500
                         transition-all duration-200 disabled:opacity-50"
                     >

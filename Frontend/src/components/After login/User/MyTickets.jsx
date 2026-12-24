@@ -23,7 +23,7 @@ const PAYMENT_METHODS = [
 ];
 
 const STATUS_CONFIG = {
-  paid:      { label: "Paid",      icon: faCircleCheck,  color: "text-emerald-600", bg: "bg-emerald-100", border: "border-emerald-200" },
+  paid:      { label: "Paid",      icon: faCircleCheck,  color: "text-teal-500", bg: "bg-emerald-100", border: "border-emerald-200" },
   pending:   { label: "Pending",   icon: faHourglassHalf,color: "text-amber-600",   bg: "bg-amber-50",    border: "border-amber-200"  },
   cancelled: { label: "Cancelled", icon: faCircleXmark,  color: "text-red-500",     bg: "bg-red-50",      border: "border-red-200"    },
 };
@@ -138,7 +138,7 @@ export default function MyTickets() {
         </button>
         <div className="flex items-center gap-3 mb-1">
           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-            <FontAwesomeIcon icon={faTicket} className="text-emerald-400 text-lg" />
+            <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-lg" />
           </div>
           <div>
             <h1 className="text-xl font-black">My Tickets</h1>
@@ -265,11 +265,11 @@ export default function MyTickets() {
                   ${isPaid ? "bg-emerald-50" : isCancelled ? "bg-gray-50" : "bg-amber-50"}`}>
                   <div>
                     <p className="text-[9px] uppercase tracking-wide font-semibold text-gray-400">Amount</p>
-                    <p className={`text-lg font-black ${isPaid ? "text-emerald-700" : isCancelled ? "text-gray-500" : "text-amber-700"}`}>
+                    <p className={`text-lg font-black ${isPaid ? "text-teal-600" : isCancelled ? "text-gray-500" : "text-amber-700"}`}>
                       ₹{b.amount}
                     </p>
                     {isPaid && b.paymentMethod && (
-                      <p className="text-[10px] text-emerald-500">{b.paymentMethod}</p>
+                      <p className="text-[10px] text-teal-500">{b.paymentMethod}</p>
                     )}
                   </div>
                   <div className="flex gap-2">
@@ -292,7 +292,7 @@ export default function MyTickets() {
                     {isPaid && (
                       <button
                         onClick={() => navigate(`/stations/${b.stationId}`)}
-                        className="flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition-colors"
+                        className="flex items-center gap-1 text-xs font-bold text-teal-500 hover:text-teal-600 transition-colors"
                       >
                         View Station <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
                       </button>
@@ -347,7 +347,7 @@ export default function MyTickets() {
                         <img src={pm.logo} alt={pm.label} width={24} height={24} />
                         <span className="font-semibold text-sm text-gray-800">{pm.label}</span>
                         {selPay?.id === pm.id && (
-                          <FontAwesomeIcon icon={faCheckCircle} className="ml-auto text-emerald-500" />
+                          <FontAwesomeIcon icon={faCheckCircle} className="ml-auto ev-icon-gradient" />
                         )}
                       </button>
                     ))}

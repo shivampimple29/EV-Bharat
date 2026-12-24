@@ -6,6 +6,17 @@ import EVLoader from "../EVLoader";
 const FALLBACK_CITIES = ["Mumbai", "Delhi", "Bengaluru", "Pune", "Chennai"];
 const PAGE_SIZE = 10;
 
+// Ordered desktop inline filter slots with conservative pixel widths (including
+// longest <option> label + padding + border) so pills never overlap Near You.
+const DESKTOP_FILTER_SLOTS = [
+  { key: "available", width: 146 },
+  { key: "verified", width: 136 },
+  { key: "chargerType", width: 150 },
+  { key: "minPower", width: 134 },
+  { key: "minRating", width: 138 },
+  { key: "sortBy", width: 138 },
+];
+
 function StationList() {
   const navigate = useNavigate();
 
@@ -36,6 +47,12 @@ function StationList() {
   const [sortBy, setSortBy] = useState("rating");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [visibleDesktopKeys, setVisibleDesktopKeys] = useState(() =>
+    DESKTOP_FILTER_SLOTS.map((s) => s.key)
+  );
+  const desktopBarRef = useRef(null);
+  const desktopFiltersBtnRef = useRef(null);
+  const desktopLocationBtnRef = useRef(null);
 
   const activeFilterCount =
     (chargerType ? 1 : 0) +
@@ -44,6 +61,48 @@ function StationList() {
     (available ? 1 : 0) +
     (verified ? 1 : 0) +
     (sortBy !== "rating" ? 1 : 0);
+
+  // Measure actual toolbar + pinned button widths so inline filters NEVER collide with Near You
+  useEffect(() => {
+    const el = desktopBarRef.current;
+    if (!el) return;
+
+    const recalc = () => {
+      const barWidth = el.clientWidth;
+      if (barWidth === 0) return; // hidden on mobile
+      const filtersW = desktopFiltersBtnRef.current?.offsetWidth || 120;
+      const locationW = desktopLocationBtnRef.current?.offsetWidth || 128;
+      // 16px outer gap between left group and Near You + 16px safety breathing room
+      const safety = 32;
+      let remaining = barWidth - filtersW - locationW - safety;
+      const gap = 8;
+      const next = [];
+      for (const slot of DESKTOP_FILTER_SLOTS) {
+        if (remaining >= slot.width + gap) {
+          next.push(slot.key);
+          remaining -= slot.width + gap;
+        } else {
+          break;
+        }
+      }
+      setVisibleDesktopKeys((prev) =>
+        prev.length === next.length && prev.every((k, i) => k === next[i])
+          ? prev
+          : next
+      );
+    };
+
+    recalc();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(recalc);
+      ro.observe(el);
+      if (desktopFiltersBtnRef.current) ro.observe(desktopFiltersBtnRef.current);
+      if (desktopLocationBtnRef.current) ro.observe(desktopLocationBtnRef.current);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", recalc);
+    return () => window.removeEventListener("resize", recalc);
+  }, [activeFilterCount, city, locationStatus]);
 
   const resetFilters = () => {
     setChargerType("");
@@ -312,7 +371,7 @@ function StationList() {
             {/* Search Icon */}
             <div
               className={`ml-4 transition-all duration-300
-                            ${searchFocused ? "text-emerald-500 scale-110" : "text-gray-400"}`}
+                            ${searchFocused ? "text-teal-500 scale-110" : "text-gray-400"}`}
             >
               <svg
                 className="w-4 h-4"
@@ -370,7 +429,7 @@ function StationList() {
           </div>
         </div>
 
-        {/* ── Mobile Toolbar: 3 balanced controls (Filters + Available Now + Location) ── */}
+        {/* ── Mobile Toolbar (< 640px): Filters + Available Now + Location ── */}
         <div className="flex sm:hidden items-center justify-between flex-wrap gap-1.5 mt-4 mb-5">
           <button
             onClick={() => setShowMobileFilters(true)}
@@ -380,10 +439,10 @@ function StationList() {
                 : "bg-white text-gray-700 border-gray-200"
               }`}
           >
-            <i className={`fa-solid fa-sliders text-[11px] leading-none ${activeFilterCount > 0 ? "text-white" : "text-teal-500"}`} />
+            <i className={`fa-solid fa-sliders text-[11px] leading-none ${activeFilterCount > 0 ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-emerald-600 text-[10px] font-bold inline-flex items-center justify-center leading-none">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-teal-500 text-[10px] font-bold inline-flex items-center justify-center leading-none">
                 {activeFilterCount}
               </span>
             )}
@@ -397,15 +456,15 @@ function StationList() {
                 : "bg-white text-gray-600 border-gray-200"
               }`}
           >
-            <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
+            <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
             <span>Available Now</span>
           </button>
 
           <button
             onClick={() => setShowLocationCard(true)}
-            className="text-xs px-3 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-600 font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+            className="text-xs px-3 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-teal-500 font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
           >
-            <i className="fa-solid fa-location-crosshairs text-[11px] text-teal-500 leading-none" />
+            <i className="fa-solid fa-location-crosshairs text-[11px] ev-icon-css-gradient leading-none" />
             <span className="max-w-[96px] truncate">
               {locationStatus === "granted" && userLoc
                 ? "Near You"
@@ -416,160 +475,180 @@ function StationList() {
           </button>
         </div>
 
-        {/* ── Desktop & Tablet Filter Bar ───────────────────────────────────────────── */}
-        <div className="hidden sm:flex items-center flex-wrap gap-2 mt-3 mb-5">
-
-          {/* Charger Type */}
-          <div className="relative inline-flex items-center h-9">
-            <select
-              value={chargerType}
-              onChange={(e) => setChargerType(e.target.value)}
-              className={`block h-9 text-xs pr-7 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm leading-none
-        ${chargerType
-                  ? "pl-3.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                  : "pl-8 bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
-                }`}
-            >
-              <option value="">Charger Type</option>
-              <option value="CCS">CCS</option>
-              <option value="CHAdeMO">CHAdeMO</option>
-              <option value="Type 2">Type 2</option>
-              <option value="AC">AC</option>
-              <option value="DC">DC</option>
-            </select>
-            {!chargerType && (
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
-                <i className="fa-solid fa-bolt text-[11px] leading-none text-teal-500" />
-              </span>
-            )}
-            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
-      ${chargerType ? "text-white" : "text-gray-400"}`}>▾</span>
-          </div>
-
-          {/* Min Power */}
-          <div className="relative inline-flex items-center h-9">
-            <select
-              value={minPower}
-              onChange={(e) => setMinPower(e.target.value)}
-              className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm leading-none
-        ${minPower
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                  : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
-                }`}
-            >
-              <option value="">Any Power</option>
-              <option value="7.4">7.4 kW+</option>
-              <option value="22">22 kW+</option>
-              <option value="50">50 kW+ (Fast)</option>
-              <option value="100">100 kW+ (Ultra Fast)</option>
-            </select>
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
-              <i className={`fa-solid fa-plug text-[11px] leading-none ${minPower ? "text-white" : "text-teal-500"}`} />
-            </span>
-            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
-      ${minPower ? "text-white" : "text-gray-400"}`}>▾</span>
-          </div>
-
-          {/* Min Rating */}
-          <div className="relative inline-flex items-center h-9">
-            <select
-              value={minRating}
-              onChange={(e) => setMinRating(e.target.value)}
-              className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm leading-none
-        ${minRating
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                  : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
-                }`}
-            >
-              <option value="">Any Rating</option>
-              <option value="3">3⭐ & above</option>
-              <option value="4">4⭐ & above</option>
-              <option value="4.5">4.5⭐ & above</option>
-            </select>
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
-              <i className={`fa-solid fa-star text-[11px] leading-none ${minRating ? "text-white" : "text-teal-500"}`} />
-            </span>
-            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
-      ${minRating ? "text-white" : "text-gray-400"}`}>▾</span>
-          </div>
-
-          {/* Sort By */}
-          <div className="relative inline-flex items-center h-9">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none
-        transition-all duration-200 outline-none shadow-sm leading-none
-        ${sortBy !== "rating"
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                  : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
-                }`}
-            >
-              <option value="rating">Top Rated</option>
-              <option value="newest">Newest First</option>
-            </select>
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
-              <i className={`fa-solid fa-arrow-up-wide-short text-[11px] leading-none ${sortBy !== "rating" ? "text-white" : "text-teal-500"}`} />
-            </span>
-            <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none
-      ${sortBy !== "rating" ? "text-white" : "text-gray-400"}`}>▾</span>
-          </div>
-
-          {/* Available Now */}
-          <button
-            onClick={() => setAvailable((p) => !p)}
-            className={`text-xs px-3.5 h-9 rounded-full border font-semibold
-      transition-all duration-200 inline-flex items-center justify-center gap-1.5 shadow-sm leading-none
-      ${available
-                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
-                : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
-              }`}
-          >
-            <i className={`fa-solid fa-circle-check text-[12px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
-            <span>Available Now</span>
-          </button>
-
-          {/* Verified Only */}
-          <button
-            onClick={() => setVerified((p) => !p)}
-            className={`text-xs px-3.5 h-9 rounded-full border font-semibold
-      transition-all duration-200 inline-flex items-center justify-center gap-1.5 shadow-sm leading-none
-      ${verified
-                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md scale-[1.04]"
-                : "bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:shadow-md"
-              }`}
-          >
-            <i className={`fa-solid fa-shield-halved text-[12px] leading-none ${verified ? "text-white" : "text-teal-500"}`} />
-            <span>Verified Only</span>
-          </button>
-
-          {/* Reset — only visible when any filter is active */}
-          {activeFilterCount > 0 && (
+        {/* ── Horizontal Screen Toolbar (>= 640px): single row, dynamically fits as many filters as width allows ── */}
+        <div
+          ref={desktopBarRef}
+          className="hidden sm:flex items-center justify-between flex-nowrap gap-4 mt-4 mb-5"
+        >
+          <div className="flex-1 flex items-center flex-nowrap gap-2 min-w-0 overflow-hidden py-2 -my-2 px-1 -mx-1">
+            {/* Pinned Filters button (shows all 6 collectively in centered modal) */}
             <button
-              onClick={resetFilters}
-              className="text-xs px-3.5 h-9 rounded-full border border-rose-300 text-rose-400
-        bg-white hover:bg-rose-50 hover:text-rose-500 font-semibold
-        transition-all duration-200 inline-flex items-center gap-1.5 shadow-sm"
+              ref={desktopFiltersBtnRef}
+              onClick={() => setShowMobileFilters(true)}
+              className={`text-xs px-4 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer
+                ${activeFilterCount > 0
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                  : "bg-white text-gray-700 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                }`}
             >
-              <i className="fa-solid fa-xmark text-[11px] leading-none" />
-              <span>Reset</span>
+              <i className={`fa-solid fa-sliders text-[11px] leading-none ${activeFilterCount > 0 ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-teal-500 text-[10px] font-bold inline-flex items-center justify-center leading-none">
+                  {activeFilterCount}
+                </span>
+              )}
             </button>
-          )}
 
+            {visibleDesktopKeys.includes("available") && (
+              <button
+                onClick={() => setAvailable((p) => !p)}
+                className={`text-xs px-3.5 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 leading-none cursor-pointer
+                  ${available
+                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                    : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                  }`}
+              >
+                <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+                <span>Available Now</span>
+              </button>
+            )}
+
+            {visibleDesktopKeys.includes("verified") && (
+              <button
+                onClick={() => setVerified((p) => !p)}
+                className={`text-xs px-3.5 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 leading-none cursor-pointer
+                  ${verified
+                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                    : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                  }`}
+              >
+                <i className={`fa-solid fa-shield-halved text-[11px] leading-none ${verified ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+                <span>Verified Only</span>
+              </button>
+            )}
+
+            {visibleDesktopKeys.includes("chargerType") && (
+              <div className="relative inline-flex items-center h-9 shrink-0">
+                <select
+                  value={chargerType}
+                  onChange={(e) => setChargerType(e.target.value)}
+                  className={`block h-9 text-xs pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
+                    ${chargerType
+                      ? "pl-3.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      : "pl-8 bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                    }`}
+                >
+                  <option value="">Charger Type</option>
+                  <option value="CCS">CCS</option>
+                  <option value="CHAdeMO">CHAdeMO</option>
+                  <option value="Type 2">Type 2</option>
+                  <option value="AC">AC</option>
+                  <option value="DC">DC</option>
+                </select>
+                {!chargerType && (
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+                    <i className="fa-solid fa-bolt text-[11px] leading-none ev-icon-css-gradient" />
+                  </span>
+                )}
+                <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none ${chargerType ? "text-white" : "text-gray-400"}`}>▾</span>
+              </div>
+            )}
+
+            {visibleDesktopKeys.includes("minPower") && (
+              <div className="relative inline-flex items-center h-9 shrink-0">
+                <select
+                  value={minPower}
+                  onChange={(e) => setMinPower(e.target.value)}
+                  className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
+                    ${minPower
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                    }`}
+                >
+                  <option value="">Any Power</option>
+                  <option value="7.4">7.4 kW+</option>
+                  <option value="22">22 kW+</option>
+                  <option value="50">50 kW+</option>
+                  <option value="100">100 kW+</option>
+                </select>
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+                  <i className={`fa-solid fa-plug text-[11px] leading-none ${minPower ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+                </span>
+                <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none ${minPower ? "text-white" : "text-gray-400"}`}>▾</span>
+              </div>
+            )}
+
+            {visibleDesktopKeys.includes("minRating") && (
+              <div className="relative inline-flex items-center h-9 shrink-0">
+                <select
+                  value={minRating}
+                  onChange={(e) => setMinRating(e.target.value)}
+                  className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
+                    ${minRating
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                    }`}
+                >
+                  <option value="">Any Rating</option>
+                  <option value="3">3+ Stars</option>
+                  <option value="4">4+ Stars</option>
+                  <option value="4.5">4.5+ Stars</option>
+                </select>
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+                  <i className={`fa-solid fa-star text-[11px] leading-none ${minRating ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+                </span>
+                <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none ${minRating ? "text-white" : "text-gray-400"}`}>▾</span>
+              </div>
+            )}
+
+            {visibleDesktopKeys.includes("sortBy") && (
+              <div className="relative inline-flex items-center h-9 shrink-0">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
+                    ${sortBy !== "rating"
+                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
+                    }`}
+                >
+                  <option value="rating">Top Rated</option>
+                  <option value="newest">Newest First</option>
+                </select>
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center z-10">
+                  <i className={`fa-solid fa-arrow-up-wide-short text-[11px] leading-none ${sortBy !== "rating" ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+                </span>
+                <span className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] leading-none ${sortBy !== "rating" ? "text-white" : "text-gray-400"}`}>▾</span>
+              </div>
+            )}
+          </div>
+
+          {/* Pinned Location pill on far right */}
+          <button
+            ref={desktopLocationBtnRef}
+            onClick={() => setShowLocationCard(true)}
+            className="text-xs px-3.5 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-teal-500 hover:shadow-md font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <i className="fa-solid fa-location-crosshairs text-[11px] ev-icon-css-gradient leading-none" />
+            <span>
+              {locationStatus === "granted" && userLoc
+                ? "Near You"
+                : city
+                  ? city
+                  : "Set Location"}
+            </span>
+          </button>
         </div>
 
-
-        {/* Count + Desktop Location Indicator */}
+        {/* Count row */}
         <div
           className="flex items-center justify-between flex-wrap gap-2 mb-6 pt-1
                         animate-[fadeInUp_0.5s_ease_forwards]"
         >
           <p className="text-gray-400 text-sm">
             Showing{" "}
-            <span className="text-emerald-600 font-semibold">
+            <span className="ev-text-gradient font-semibold">
               {filteredStations.length}
             </span>
             {totalStations > filteredStations.length && (
@@ -584,26 +663,12 @@ function StationList() {
           {activeFilterCount > 0 && (
             <button
               onClick={resetFilters}
-              className="sm:hidden text-xs font-semibold text-rose-500 hover:text-rose-600 inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-rose-500 hover:text-rose-600 inline-flex items-center gap-1 cursor-pointer"
             >
               <i className="fa-solid fa-xmark text-[11px] leading-none" />
               Clear filters
             </button>
           )}
-
-          <button
-            onClick={() => setShowLocationCard(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-emerald-600 bg-white border border-gray-200 hover:border-emerald-300 px-3 py-1.5 rounded-full shadow-sm transition-all cursor-pointer"
-          >
-            <i className="fa-solid fa-location-crosshairs text-[10px] text-teal-500 leading-none" />
-            <span>
-              {locationStatus === "granted" && userLoc
-                ? "Near You"
-                : city
-                  ? city
-                  : "Set Location"}
-            </span>
-          </button>
         </div>
 
         {/* Fallback notice if location was declined */}
@@ -651,7 +716,7 @@ function StationList() {
                       disabled={loadingMore}
                       className="px-6 py-3 rounded-xl text-sm font-semibold
                                  bg-white border border-gray-200 text-gray-700
-                                 hover:border-emerald-400 hover:text-emerald-600 hover:shadow-md
+                                 hover:border-emerald-400 hover:text-teal-500 hover:shadow-md
                                  active:scale-95 transition-all duration-200 disabled:opacity-60 cursor-pointer"
                     >
                       {loadingMore
@@ -704,30 +769,30 @@ function StationList() {
         </div>
       </div>
 
-      {/* ── Mobile Filter Bottom Sheet (all 6 filters visible & thumb-friendly) ── */}
+      {/* ── Responsive Filter Sheet (bottom sheet on mobile, centered modal card on desktop) ── */}
       {showMobileFilters && (
-        <div className="sm:hidden fixed inset-0 z-[10001] flex items-end">
+        <div className="fixed inset-0 z-[10001] flex items-end sm:items-center sm:justify-center sm:p-4">
           {/* Backdrop */}
           <div
             onClick={() => setShowMobileFilters(false)}
             className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]"
           />
 
-          {/* Sheet */}
+          {/* Sheet / Modal Card */}
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Filter charging stations"
-            className="sheet-slide-up relative w-full max-h-[85vh] bg-white rounded-t-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="sheet-slide-up sm:animate-[fadeInUp_0.22s_ease_forwards] relative w-full sm:max-w-lg max-h-[85vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
           >
-            {/* Drag handle + header */}
-            <div className="pt-3 pb-3 px-5 border-b border-gray-100 shrink-0">
-              <div className="w-10 h-1 rounded-full bg-gray-200 mx-auto mb-3" />
+            {/* Drag handle (mobile only) + header */}
+            <div className="pt-3 sm:pt-5 pb-3 px-5 sm:px-6 border-b border-gray-100 shrink-0">
+              <div className="sm:hidden w-10 h-1 rounded-full bg-gray-200 mx-auto mb-3" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-gray-900">Filters</h2>
                   {activeFilterCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-teal-500 text-[11px] font-bold">
                       {activeFilterCount} active
                     </span>
                   )}
@@ -870,7 +935,7 @@ function StationList() {
                         : "bg-gray-50 text-gray-600 border-gray-200"
                       }`}
                   >
-                    <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
+                    <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
                     Available Now
                   </button>
                   <button
@@ -881,7 +946,7 @@ function StationList() {
                         : "bg-gray-50 text-gray-600 border-gray-200"
                       }`}
                   >
-                    <i className={`fa-solid fa-shield-halved text-[11px] leading-none ${verified ? "text-white" : "text-teal-500"}`} />
+                    <i className={`fa-solid fa-shield-halved text-[11px] leading-none ${verified ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
                     Verified Only
                   </button>
                 </div>
@@ -959,7 +1024,7 @@ function StationList() {
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer active:scale-95
                       ${city === c
                         ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
-                        : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-emerald-600"
+                        : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-teal-500"
                       }`}
                   >
                     {c}

@@ -129,7 +129,7 @@ function PrivacyPolicy() {
 
           <div className={`inline-flex items-center gap-2 px-4 py-1.5
                            rounded-full bg-emerald-50 border border-emerald-200
-                           text-emerald-600 text-xs font-bold uppercase tracking-widest mb-6
+                           text-teal-500 text-xs font-bold uppercase tracking-widest mb-6
                            transition-all duration-500
                            ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -170,7 +170,7 @@ function PrivacyPolicy() {
             </span>
             <span className="w-px h-4 bg-gray-200" />
             <span className="flex items-center gap-1.5">
-              <FontAwesomeIcon icon={faGavel} className="text-emerald-500 text-[9px]" />
+              <FontAwesomeIcon icon={faGavel} className="ev-icon-gradient text-[9px]" />
               DPDP Act 2023
             </span>
           </div>
@@ -190,7 +190,7 @@ function PrivacyPolicy() {
           <div className="relative flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl bg-white border border-emerald-200
                             shadow-sm flex items-center justify-center shrink-0">
-              <FontAwesomeIcon icon={faShieldHalved} className="text-emerald-500" />
+              <FontAwesomeIcon icon={faShieldHalved} className="ev-icon-gradient" />
             </div>
             <div>
               <h2 className="font-bold text-gray-900 text-sm mb-1">
@@ -201,7 +201,7 @@ function PrivacyPolicy() {
                 This policy explains what we collect, why we collect it,
                 and how you can control it — in plain language, no legalese.
                 We comply with India's{" "}
-                <span className="text-emerald-600 font-semibold">
+                <span className="ev-text-gradient font-semibold">
                   Digital Personal Data Protection Act, 2023
                 </span>.
               </p>
@@ -253,7 +253,7 @@ function PrivacyPolicy() {
                                    flex items-center justify-center
                                    transition-all duration-300
                                    ${isOpen
-                                     ? "bg-emerald-100 text-emerald-600 scale-110"
+                                     ? "bg-emerald-100 text-teal-500 scale-110"
                                      : "bg-gray-50 text-gray-400 border border-gray-100"
                                    }`}>
                     <FontAwesomeIcon icon={section.icon} className="text-xs" />
@@ -262,7 +262,7 @@ function PrivacyPolicy() {
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-bold leading-tight
                                    transition-colors duration-200
-                                   ${isOpen ? "text-emerald-700" : "text-gray-800"}`}>
+                                   ${isOpen ? "text-teal-600" : "text-gray-800"}`}>
                       {section.title}
                     </p>
                     {!isOpen && (
@@ -277,7 +277,7 @@ function PrivacyPolicy() {
                                    flex items-center justify-center
                                    transition-all duration-300
                                    ${isOpen
-                                     ? "bg-emerald-100 text-emerald-600 rotate-180"
+                                     ? "bg-emerald-100 text-teal-500 rotate-180"
                                      : "bg-gray-50 text-gray-400 border border-gray-100"
                                    }`}>
                     <FontAwesomeIcon icon={faChevronDown} className="text-[10px]" />
@@ -330,7 +330,7 @@ function PrivacyPolicy() {
           <div className="relative">
             <div className="w-14 h-14 rounded-full bg-white border border-emerald-200
                             shadow-sm flex items-center justify-center mx-auto mb-4">
-              <FontAwesomeIcon icon={faEnvelope} className="text-emerald-500 text-lg" />
+              <FontAwesomeIcon icon={faEnvelope} className="ev-icon-gradient text-lg" />
             </div>
             <h3 className="text-gray-900 font-bold text-lg mb-2">
               Privacy questions or data requests?
@@ -338,7 +338,7 @@ function PrivacyPolicy() {
             <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto leading-relaxed">
               Contact our Data Protection Officer. We respond to all
               privacy requests within{" "}
-              <span className="text-emerald-600 font-semibold">
+              <span className="ev-text-gradient font-semibold">
                 30 days
               </span>{" "}
               as required under DPDP Act 2023.

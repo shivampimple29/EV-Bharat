@@ -138,12 +138,12 @@ function ChargingTips() {
 
   const colorMap = {
     emerald: {
-      icon: "bg-emerald-100 text-emerald-600",
-      tag: "bg-emerald-50 text-emerald-600 border-emerald-200",
+      icon: "bg-emerald-100 text-teal-500",
+      tag: "bg-emerald-50 text-teal-500 border-emerald-200",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/80",
       glow: "from-emerald-500/5",
       accent: "from-teal-500 to-emerald-400",
-      stat: "text-emerald-600",
+      stat: "text-teal-500",
     },
     teal: {
       icon: "bg-teal-100 text-teal-600",
@@ -181,7 +181,7 @@ function ChargingTips() {
           <div
             className={`inline-flex items-center gap-2 px-4 py-1.5
                            rounded-full bg-emerald-50 border border-emerald-200
-                           text-emerald-600 text-xs font-bold uppercase tracking-widest mb-5
+                           text-teal-500 text-xs font-bold uppercase tracking-widest mb-5
                            transition-all duration-500
                            ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}
           >
@@ -218,7 +218,7 @@ function ChargingTips() {
           >
             Maximize your EV's battery life, cut charging costs, and charge
             safely with these{" "}
-            <span className="text-emerald-600 font-semibold">
+            <span className="ev-text-gradient font-semibold">
               expert-backed tips
             </span>{" "}
             built for Indian conditions.
@@ -268,18 +268,23 @@ function ChargingTips() {
                   {tip.tag}
                 </div>
 
-                {/* Icon */}
+                {/* Icon — default gradient on neutral box, hover fills gradient with white icon */}
                 <div
-                  className={`w-11 h-11 rounded-xl ${c.icon}
-                                 flex items-center justify-center mb-4
-                                 group-hover:scale-110 transition-transform duration-300`}
+                  className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
+                                group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                group-hover:border-transparent
+                                flex items-center justify-center mb-4
+                                group-hover:scale-105 transition-all duration-300"
                 >
-                  <FontAwesomeIcon icon={tip.icon} className="text-base" />
+                  <FontAwesomeIcon
+                    icon={tip.icon}
+                    className="text-base ev-icon-gradient group-hover-ev-icon-white"
+                  />
                 </div>
 
                 <h2
                   className="text-sm font-bold text-gray-900 mb-2
-                               group-hover:text-emerald-700
+                               group-hover-ev-text-gradient
                                transition-colors duration-200 leading-snug"
                 >
                   {tip.title}
@@ -330,7 +335,7 @@ function ChargingTips() {
             >
               <FontAwesomeIcon
                 icon={faBolt}
-                className="text-emerald-500 text-xs"
+                className="ev-icon-gradient text-xs"
               />
             </div>
             <h2 className="text-gray-900 font-bold text-base">
@@ -352,14 +357,15 @@ function ChargingTips() {
                 style={{ transitionDelay: `${bonusVis ? i * 80 : 0}ms` }}
               >
                 <div
-                  className="w-8 h-8 rounded-lg bg-emerald-100
+                  className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100
                         flex items-center justify-center mb-3
-                        group-hover:bg-emerald-200
-                        transition-colors duration-200"
+                        group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                        group-hover:border-transparent
+                        transition-all duration-200"
                 >
                   <FontAwesomeIcon
                     icon={fact.icon}
-                    className="text-emerald-600 text-xs"
+                    className="ev-icon-gradient group-hover-ev-icon-white text-xs"
                   />
                 </div>
                 <p
@@ -396,10 +402,10 @@ function ChargingTips() {
           <div className="p-8">
             <div className="flex items-center gap-3 mb-2">
               <div
-                className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600
+                className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
                               flex items-center justify-center shrink-0"
               >
-                <FontAwesomeIcon icon={faShieldHalved} className="text-base" />
+                <FontAwesomeIcon icon={faShieldHalved} className="ev-icon-gradient text-base" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900 tracking-tight">
@@ -440,7 +446,7 @@ function ChargingTips() {
                   >
                     <FontAwesomeIcon
                       icon={tip.icon}
-                      className="text-gray-400 group-hover:text-emerald-600
+                      className="text-gray-400 group-hover:text-teal-500
                                  text-xs transition-colors duration-200"
                     />
                   </div>

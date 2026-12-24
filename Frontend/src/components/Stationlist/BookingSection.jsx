@@ -240,7 +240,7 @@ export default function BookingSection({ station }) {
           <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl px-4 py-3 flex items-center justify-between border border-emerald-100">
             <div>
               <p className="text-xs text-gray-500">Estimated Amount</p>
-              <p className="text-xl font-black text-emerald-700">
+              <p className="text-xl font-black text-teal-600">
                 <FontAwesomeIcon icon={faIndianRupeeSign} className="text-base mr-0.5" />
                 {amount}
               </p>
@@ -336,16 +336,16 @@ export default function BookingSection({ station }) {
               ${isPaid ? "bg-emerald-100" : "bg-gray-50"}`}>
               <div>
                 <p className="text-[9px] uppercase font-semibold text-gray-400 tracking-wide">Amount</p>
-                <p className={`text-lg font-black ${isPaid ? "text-emerald-700" : "text-gray-800"}`}>
+                <p className={`text-lg font-black ${isPaid ? "text-teal-600" : "text-gray-800"}`}>
                   ₹{booking.amount}
                 </p>
               </div>
               {isPaid ? (
-                <div className="flex items-center gap-1.5 text-emerald-600">
+                <div className="flex items-center gap-1.5 text-teal-500">
                   <FontAwesomeIcon icon={faCheckCircle} className="text-xl" />
                   <div className="text-right">
                     <p className="text-xs font-bold">Payment Done</p>
-                    <p className="text-[10px] text-emerald-500">{booking.paymentMethod}</p>
+                    <p className="text-[10px] text-teal-500">{booking.paymentMethod}</p>
                   </div>
                 </div>
               ) : (
@@ -365,7 +365,7 @@ export default function BookingSection({ station }) {
             <div className="px-4 pb-4">
               <button
                 onClick={() => { setBooking(null); setPaid(false); setSlotDate(today()); }}
-                className="w-full mt-1 py-2.5 border-2 border-emerald-300 text-emerald-700 rounded-xl text-xs font-bold hover:bg-emerald-50 transition-all"
+                className="w-full mt-1 py-2.5 border-2 border-emerald-300 text-teal-600 rounded-xl text-xs font-bold hover:bg-emerald-50 transition-all"
               >
                 + Book Another Slot
               </button>
@@ -416,7 +416,7 @@ export default function BookingSection({ station }) {
                         <img src={pm.logo} alt={pm.label} width={24} height={24} className="flex-shrink-0" />
                         <span className="font-semibold text-sm text-gray-800">{pm.label}</span>
                         {selectedPay?.id === pm.id && (
-                          <FontAwesomeIcon icon={faCheckCircle} className="ml-auto text-emerald-500" />
+                          <FontAwesomeIcon icon={faCheckCircle} className="ml-auto ev-icon-gradient" />
                         )}
                       </button>
                     ))}

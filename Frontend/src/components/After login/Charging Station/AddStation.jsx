@@ -102,7 +102,7 @@ function AddStation() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-gray-900">
-            Add <span className="text-emerald-500">Charging Station</span>
+            Add <span className="ev-text-gradient">Charging Station</span>
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Your station will be reviewed by admin before going live.
@@ -131,7 +131,7 @@ function AddStation() {
           {/* ── Location ── */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
-              <FontAwesomeIcon icon={faLocationDot} className="text-emerald-500" />
+              <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient" />
               Location
             </h2>
 
@@ -160,11 +160,11 @@ function AddStation() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
-                <FontAwesomeIcon icon={faBolt} className="text-emerald-500" />
+                <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient" />
                 Chargers
               </h2>
               <button type="button" onClick={addCharger}
-                className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600
+                className="flex items-center gap-1.5 text-xs font-semibold text-teal-500
                            bg-emerald-50 px-3 py-1.5 rounded-lg hover:bg-emerald-100
                            transition-colors">
                 <FontAwesomeIcon icon={faPlus} />
@@ -224,7 +224,7 @@ function AddStation() {
           {/* ── Amenities ── */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-4 flex items-center gap-2">
-              <FontAwesomeIcon icon={faBuilding} className="text-emerald-500" />
+              <FontAwesomeIcon icon={faBuilding} className="ev-icon-gradient" />
               Amenities
             </h2>
             <div className="flex flex-wrap gap-2">

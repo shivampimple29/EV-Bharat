@@ -136,7 +136,7 @@ function ManageUsers() {
 
   const statusBadge = (status) => {
     const map = {
-      active:    "bg-emerald-50 text-emerald-600 border-emerald-200",
+      active:    "bg-emerald-50 text-teal-500 border-emerald-200",
       suspended: "bg-amber-50 text-amber-600 border-amber-200",
       banned:    "bg-red-50 text-red-500 border-red-200",
     };
@@ -154,7 +154,7 @@ function ManageUsers() {
           <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg border
             ${toast.type === "error"
               ? "bg-red-50 text-red-600 border-red-200"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : "bg-emerald-50 text-teal-600 border-emerald-200"
             } animate-[fadeInUp_0.3s_ease_forwards]`}>
             {toast.msg}
           </div>
@@ -338,7 +338,7 @@ function ManageUsers() {
                                 onClick={() => handleStatusChange(u._id, "active")}
                                 disabled={!!actionLoading}
                                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
-                                  bg-emerald-50 text-emerald-600 border border-emerald-200
+                                  bg-emerald-50 text-teal-500 border border-emerald-200
                                   hover:bg-emerald-500 hover:text-white hover:border-emerald-500
                                   transition-all duration-200 disabled:opacity-40"
                               >
@@ -405,7 +405,7 @@ function ManageUsers() {
                       ) : (
                         <button
                           onClick={() => handleStatusChange(u._id, "active")}
-                          className="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-all"
+                          className="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-teal-500 border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-all"
                         >
                           Activate
                         </button>

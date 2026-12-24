@@ -76,7 +76,7 @@ function Contact() {
 
   const colorMap = {
     emerald: {
-      icon: "bg-emerald-100 text-emerald-600",
+      icon: "bg-emerald-100 text-teal-500",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/60",
     },
     teal: {
@@ -109,7 +109,7 @@ function Contact() {
           <div
             className={`inline-flex items-center gap-2 px-4 py-1.5
                            rounded-full bg-emerald-50 border border-emerald-200
-                           text-emerald-600 text-xs font-bold uppercase tracking-widest mb-5
+                           text-teal-500 text-xs font-bold uppercase tracking-widest mb-5
                            transition-all duration-500
                            ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}
           >
@@ -146,7 +146,7 @@ function Contact() {
           >
             Have questions about EV charging stations, partnerships, or need
             technical support? Our team is{" "}
-            <span className="text-emerald-600 font-semibold">
+            <span className="ev-text-gradient font-semibold">
               always plugged in
             </span>
             .
@@ -183,7 +183,7 @@ function Contact() {
                 >
                   <FontAwesomeIcon
                     icon={faHeadset}
-                    className="text-emerald-500"
+                    className="ev-icon-gradient"
                   />
                 </div>
                 <div>
@@ -229,12 +229,17 @@ function Contact() {
                     />
 
                     <div
-                      className={`w-9 h-9 rounded-xl ${c.icon}
-                                     flex items-center justify-center mb-3
-                                     group-hover:scale-110
-                                     transition-transform duration-300`}
+                      className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100
+                                    group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                    group-hover:border-transparent
+                                    flex items-center justify-center mb-3
+                                    group-hover:scale-105
+                                    transition-all duration-300"
                     >
-                      <FontAwesomeIcon icon={item.icon} className="text-sm" />
+                      <FontAwesomeIcon
+                        icon={item.icon}
+                        className="text-sm ev-icon-gradient group-hover-ev-icon-white"
+                      />
                     </div>
 
                     <p
@@ -269,10 +274,10 @@ function Contact() {
               <div className="p-8">
                 <div className="flex items-center gap-3 mb-7">
                   <div
-                    className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600
+                    className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100
                                   flex items-center justify-center"
                   >
-                    <FontAwesomeIcon icon={faPaperPlane} className="text-sm" />
+                    <FontAwesomeIcon icon={faPaperPlane} className="ev-icon-gradient text-sm" />
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-gray-900 tracking-tight">
@@ -307,7 +312,7 @@ function Contact() {
                       >
                         <FontAwesomeIcon
                           icon={faBolt}
-                          className="text-emerald-500 text-xl"
+                          className="ev-icon-gradient text-xl"
                         />
                       </div>
                     </div>
@@ -322,7 +327,7 @@ function Contact() {
                       onClick={() => setSubmitted(false)}
                       className="mt-6 px-5 py-2.5 rounded-xl text-sm font-semibold
                                  bg-emerald-50 border border-emerald-200
-                                 text-emerald-600 hover:bg-emerald-100
+                                 text-teal-500 hover:bg-emerald-100
                                  hover:scale-105 active:scale-95
                                  transition-all duration-200"
                     >

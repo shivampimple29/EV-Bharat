@@ -26,8 +26,8 @@ const chargerTypeColors = {
   CCS2: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
   CHAdeMO: { bg: "bg-orange-50", border: "border-orange-200", text: "text-orange-700" },
   Type2: { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-700" },
-  AC: { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-700" },
-  DC: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700" },
+  AC: { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-600" },
+  DC: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-teal-600" },
 };
 
 function StationDetail() {
@@ -120,7 +120,7 @@ function StationDetail() {
 
         {/* Back button */}
         <button onClick={() => navigate(-1)}
-          className="group inline-flex items-center gap-2 mb-2 text-gray-400 hover:text-emerald-600 text-sm font-medium transition-all duration-200">
+          className="group inline-flex items-center gap-2 mb-2 text-gray-400 hover:text-teal-500 text-sm font-medium transition-all duration-200">
           <FontAwesomeIcon icon={faChevronLeft} className="text-xs transition-transform duration-200 group-hover:-translate-x-1" />
           Back to Stations
         </button>
@@ -155,7 +155,7 @@ function StationDetail() {
                 <div className="flex items-center justify-between mb-4">
 
                   {/* Operational */}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs font-bold group-hover:bg-emerald-100 transition-colors duration-200">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-teal-500 text-xs font-bold group-hover:bg-emerald-100 transition-colors duration-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Operational
                   </div>
@@ -171,21 +171,21 @@ function StationDetail() {
                 </div>
 
                 {/* Name */}
-                <h1 className="text-xl font-bold text-gray-900 leading-snug mb-1 group-hover:text-emerald-700 transition-colors duration-300">
+                <h1 className="text-xl font-bold text-gray-900 leading-snug mb-1 group-hover:text-teal-600 transition-colors duration-300">
                   {station.name}
                 </h1>
 
                 {/* Operator */}
                 {station.operator && (
-                  <p className="flex items-center gap-1.5 text-emerald-600 text-sm font-medium mb-3">
-                    <FontAwesomeIcon icon={faBuilding} className="text-xs text-emerald-400" />
+                  <p className="flex items-center gap-1.5 text-teal-500 text-sm font-medium mb-3">
+                    <FontAwesomeIcon icon={faBuilding} className="text-xs ev-icon-gradient" />
                     {station.operator}
                   </p>
                 )}
 
                 {/* Location */}
                 <p className="flex items-start gap-1.5 text-gray-400 text-sm mb-5">
-                  <FontAwesomeIcon icon={faLocationDot} className="text-emerald-400 mt-0.5 shrink-0" />
+                  <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient mt-0.5 shrink-0" />
                   <span>
                     {[station.address?.city, station.address?.state, station.address?.country]
                       .filter(Boolean).join(", ") || "Location not available"}
@@ -197,8 +197,8 @@ function StationDetail() {
                 {/* Stats grid */}
                 <div className="grid grid-cols-3 gap-2.5 mb-1">
                   {[
-                    { icon: faPlug, value: chargerTypes.length || chargers.length, label: "Types", iconColor: "text-emerald-500", bg: "bg-emerald-50 border-emerald-100" },
-                    { icon: faBolt, value: totalPorts, label: "Ports", iconColor: "text-teal-500", bg: "bg-teal-50 border-teal-100" },
+                    { icon: faPlug, value: chargerTypes.length || chargers.length, label: "Types", iconColor: "ev-icon-gradient", bg: "bg-emerald-50 border-emerald-100" },
+                    { icon: faBolt, value: totalPorts, label: "Ports", iconColor: "ev-icon-gradient", bg: "bg-teal-50 border-teal-100" },
                     { icon: faStar, value: station.averageRating ? `${station.averageRating.toFixed(1)}` : "N/A", label: "Rating", iconColor: "text-amber-400", bg: "bg-amber-50 border-amber-100" },
                   ].map(stat => (
                     <div key={stat.label}
@@ -214,10 +214,10 @@ function StationDetail() {
                 {station.pricePerUnit && (
                   <div className="flex items-center justify-between px-4 py-3 rounded-xl mb-3 bg-emerald-50 border border-emerald-100 hover:bg-emerald-100/60 hover:border-emerald-200 hover:shadow-sm transition-all duration-200">
                     <span className="flex items-center gap-2 text-gray-500 text-sm">
-                      <FontAwesomeIcon icon={faIndianRupeeSign} className="text-emerald-500 text-xs" />
+                      <FontAwesomeIcon icon={faIndianRupeeSign} className="ev-icon-gradient text-xs" />
                       Charging Rate
                     </span>
-                    <span className="text-emerald-600 font-bold text-sm">₹{station.pricePerUnit}/kWh</span>
+                    <span className="ev-text-gradient font-bold text-sm">₹{station.pricePerUnit}/kWh</span>
                   </div>
                 )}
 
@@ -241,8 +241,8 @@ function StationDetail() {
                         const icon = facilityIconMap[facility.toLowerCase()] || faCircleCheck;
                         return (
                           <div key={i}
-                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-gray-500 text-xs font-medium hover:bg-emerald-50 hover:border-emerald-100 hover:text-emerald-600 hover:scale-105 transition-all duration-200 cursor-default">
-                            <FontAwesomeIcon icon={icon} className="text-emerald-400 text-[9px]" />
+                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-gray-500 text-xs font-medium hover:bg-emerald-50 hover:border-emerald-100 hover:text-teal-500 hover:scale-105 transition-all duration-200 cursor-default">
+                            <FontAwesomeIcon icon={icon} className="ev-icon-gradient text-[9px]" />
                             <span className="capitalize">{facility}</span>
                           </div>
                         );
@@ -319,10 +319,10 @@ function StationDetail() {
                 ].map(tab => (
                   <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                     className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-semibold relative transition-all duration-200
-                      ${activeTab === tab.key ? "text-emerald-600 bg-white" : "text-gray-400 hover:text-gray-600 hover:bg-white/60"}`}>
+                      ${activeTab === tab.key ? "text-teal-500 bg-white" : "text-gray-400 hover:text-gray-600 hover:bg-white/60"}`}>
                     {tab.label}
                     <span className={`px-2 py-0.5 rounded-full text-xs font-bold transition-all duration-200
-                      ${activeTab === tab.key ? "bg-emerald-100 text-emerald-600" : "bg-gray-100 text-gray-400"}`}>
+                      ${activeTab === tab.key ? "bg-emerald-100 text-teal-500" : "bg-gray-100 text-gray-400"}`}>
                       {tab.count}
                     </span>
                     <span className={`absolute bottom-0 left-6 right-6 h-0.5 rounded-t-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-300 ease-in-out
@@ -344,7 +344,7 @@ function StationDetail() {
                             className="group/port flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-emerald-200 hover:shadow-md hover:shadow-emerald-50 hover:-translate-y-0.5 transition-all duration-200 opacity-0 animate-[fadeInUp_0.4s_ease_forwards]"
                             style={{ animationDelay: `${index * 60}ms` }}>
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 group-hover/port:border-emerald-200 group-hover/port:bg-emerald-50 group-hover/port:scale-110 flex items-center justify-center text-gray-400 group-hover/port:text-emerald-600 text-xs font-bold transition-all duration-200">
+                              <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 group-hover/port:border-emerald-200 group-hover/port:bg-emerald-50 group-hover/port:scale-110 flex items-center justify-center text-gray-400 group-hover/port:text-teal-500 text-xs font-bold transition-all duration-200">
                                 {String(index + 1).padStart(2, "0")}
                               </div>
                               <div>
@@ -369,7 +369,7 @@ function StationDetail() {
                                 </div>
                               </div>
                             </div>
-                            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-semibold group-hover/port:bg-emerald-100 transition-all duration-200">
+                            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-teal-500 text-xs font-semibold group-hover/port:bg-emerald-100 transition-all duration-200">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                               Available
                             </div>
