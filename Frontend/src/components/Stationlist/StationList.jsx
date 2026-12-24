@@ -4,7 +4,7 @@ import StationCard from "./StationCard";
 import EVLoader from "../EVLoader";
 
 const FALLBACK_CITIES = ["Mumbai", "Delhi", "Bengaluru", "Pune", "Chennai"];
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 function StationList() {
   const navigate = useNavigate();
@@ -25,6 +25,7 @@ function StationList() {
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
   const debounceRef = useRef(null);
+  const unpaginatedCacheRef = useRef(null); // Fallback slice if live Render backend hasn't deployed pagination yet
   const [chargerType, setChargerType] = useState("");
   const [minPower, setMinPower] = useState("");
   const [available, setAvailable] = useState(false);
@@ -177,8 +178,21 @@ function StationList() {
     // If filters/search/location changed while on page > 1, reset to page 1 immediately (no duplicate fetch!)
     const queryChanged = prevQueryKeyRef.current !== queryKey;
     prevQueryKeyRef.current = queryKey;
-    if (queryChanged && page !== 1) {
-      setPage(1);
+    if (queryChanged) {
+      unpaginatedCacheRef.current = null;
+      if (page !== 1) {
+        setPage(1);
+        return;
+      }
+    }
+
+    // If Render's older backend returned the full unpaginated array, slice next 10 instantly (no extra network call)
+    if (!queryChanged && page > 1 && unpaginatedCacheRef.current) {
+      const fullList = unpaginatedCacheRef.current;
+      const nextCount = page * PAGE_SIZE;
+      setFilteredStations(fullList.slice(0, nextCount));
+      setTotalStations(fullList.length);
+      setHasMore(nextCount < fullList.length);
       return;
     }
 
@@ -223,16 +237,25 @@ function StationList() {
         );
         const data = await response.json();
         if (data && Array.isArray(data.stations)) {
-          setFilteredStations((prev) =>
-            isLoadMore ? [...prev, ...data.stations] : data.stations
-          );
-          const total = typeof data.total === "number" ? data.total : data.stations.length;
-          setTotalStations(total);
-          setHasMore(
-            typeof data.hasMore === "boolean"
-              ? data.hasMore
-              : effectivePage * PAGE_SIZE < total
-          );
+          // Live backend hasn't deployed pagination yet (returned > PAGE_SIZE items in one shot): cache & slice cleanly
+          if (!isLoadMore && data.stations.length > PAGE_SIZE) {
+            unpaginatedCacheRef.current = data.stations;
+            setFilteredStations(data.stations.slice(0, PAGE_SIZE));
+            setTotalStations(data.stations.length);
+            setHasMore(data.stations.length > PAGE_SIZE);
+          } else {
+            unpaginatedCacheRef.current = null;
+            setFilteredStations((prev) =>
+              isLoadMore ? [...prev, ...data.stations] : data.stations
+            );
+            const total = typeof data.total === "number" ? data.total : data.stations.length;
+            setTotalStations(total);
+            setHasMore(
+              typeof data.hasMore === "boolean"
+                ? data.hasMore
+                : effectivePage * PAGE_SIZE < total
+            );
+          }
         }
       } catch (error) {
         console.error("Error fetching stations:", error);
@@ -617,21 +640,27 @@ function StationList() {
                 </div>
               ))}
 
-              {/* Temporary Load More pagination (ready to swap/upgrade per user's next prompt) */}
-              {hasMore && (
-                <div className="pt-4 flex justify-center">
-                  <button
-                    onClick={() => setPage((p) => p + 1)}
-                    disabled={loadingMore}
-                    className="px-6 py-3 rounded-xl text-sm font-semibold
-                               bg-white border border-gray-200 text-gray-700
-                               hover:border-emerald-400 hover:text-emerald-600 hover:shadow-md
-                               active:scale-95 transition-all duration-200 disabled:opacity-60 cursor-pointer"
-                  >
-                    {loadingMore ? "Loading more..." : "Load More Stations"}
-                  </button>
-                </div>
-              )}
+              {/* Show 10 more stations pagination */}
+              {hasMore && (() => {
+                const remaining = Math.max(totalStations - filteredStations.length, 0);
+                const nextBatch = remaining > 0 ? Math.min(PAGE_SIZE, remaining) : PAGE_SIZE;
+                return (
+                  <div className="pt-4 flex justify-center">
+                    <button
+                      onClick={() => setPage((p) => p + 1)}
+                      disabled={loadingMore}
+                      className="px-6 py-3 rounded-xl text-sm font-semibold
+                                 bg-white border border-gray-200 text-gray-700
+                                 hover:border-emerald-400 hover:text-emerald-600 hover:shadow-md
+                                 active:scale-95 transition-all duration-200 disabled:opacity-60 cursor-pointer"
+                    >
+                      {loadingMore
+                        ? "Loading more..."
+                        : `Show ${nextBatch} More Station${nextBatch !== 1 ? "s" : ""}`}
+                    </button>
+                  </div>
+                );
+              })()}
             </>
           ) : (
             <div
