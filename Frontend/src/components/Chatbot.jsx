@@ -51,6 +51,7 @@ function Chatbot() {
   const [loading, setLoading] = useState(false);
   const [online, setOnline] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [overFooter, setOverFooter] = useState(false);
   const [showChips, setShowChips] = useState(true);
   const [unread, setUnread] = useState(0);
   const bottomRef = useRef(null);
@@ -67,6 +68,42 @@ function Chatbot() {
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 800);
     return () => clearTimeout(t);
+  }, []);
+
+  // Hide Chatbot FAB whenever it collides with the footer (no overlap)
+  useEffect(() => {
+    let rafId = null;
+    const checkFooterCollision = () => {
+      rafId = null;
+      const footer = document.querySelector("footer");
+      if (!footer) {
+        setOverFooter(false);
+        return;
+      }
+      const bottomOffset = window.innerWidth <= 420 ? 16 : 24;
+      const fabBottomEdge = window.innerHeight - bottomOffset;
+      const footerTop = footer.getBoundingClientRect().top;
+      setOverFooter(footerTop < fabBottomEdge);
+    };
+
+    const scheduleCheck = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(checkFooterCollision);
+      }
+    };
+
+    checkFooterCollision();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck);
+    const mo = new MutationObserver(scheduleCheck);
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
+      mo.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Auto scroll
@@ -620,7 +657,8 @@ function Chatbot() {
 
         {/* FAB */}
         <button
-          className={`eva-fab ${visible ? "visible" : ""}`}
+          className={`eva-fab ${visible && (open || !overFooter) ? "visible" : ""}`}
+          style={!open && overFooter ? { pointerEvents: "none" } : undefined}
           onClick={() => setOpen((o) => !o)}
           title="Chat with EVA"
         >
