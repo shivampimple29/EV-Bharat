@@ -3,14 +3,25 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import StationCard from "./StationCard";
 import EVLoader from "../EVLoader";
 
+const FALLBACK_CITIES = ["Mumbai", "Delhi", "Bengaluru", "Pune", "Chennai"];
+const PAGE_SIZE = 20;
+
 function StationList() {
   const navigate = useNavigate();
 
   const [filteredStations, setFilteredStations] = useState([]);
+  const [totalStations, setTotalStations] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [searchFocused, setSearchFocused] = useState(false);
   const [userLoc, setUserLoc] = useState(null);
+  // "checking" | "prompt" | "requesting" | "granted" | "denied" | "city"
+  const [locationStatus, setLocationStatus] = useState("checking");
+  const [showLocationCard, setShowLocationCard] = useState(false);
+  const [gpsError, setGpsError] = useState("");
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
   const debounceRef = useRef(null);
@@ -63,23 +74,129 @@ function StationList() {
     }
   }, [query]);
 
-  // ── Get GPS once on mount ─────────────────────────────────────────
-  useEffect(() => {
-    navigator.geolocation?.getCurrentPosition(
-      (pos) => setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => setUserLoc(null)
+  const requestGPS = () => {
+    if (!navigator.geolocation) {
+      setLocationStatus("denied");
+      setShowLocationCard(false);
+      setGpsError("Location is not supported by your browser. Choose a city instead.");
+      return;
+    }
+    setGpsError("");
+    setLocationStatus("requesting");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setCity("");
+        setLocationStatus("granted");
+        setShowLocationCard(false);
+        setPage(1);
+      },
+      () => {
+        setUserLoc(null);
+        setLocationStatus("denied");
+        setShowLocationCard(false);
+        setGpsError("Location access was declined. Select a city below or search directly.");
+        setPage(1);
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
     );
+  };
+
+  const selectFallbackCity = (selectedCity) => {
+    setUserLoc(null);
+    setCity(selectedCity);
+    setSearch("");
+    setGpsError("");
+    setLocationStatus("city");
+    setShowLocationCard(false);
+    setPage(1);
+  };
+
+  // ── Check browser geolocation permission ONCE on mount (soft ask pattern) ──
+  useEffect(() => {
+    let active = true;
+
+    // If user arrived directly from Hero search (?q=...), skip the location gate
+    if (query.trim()) {
+      setLocationStatus("city");
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      setLocationStatus("denied");
+      return;
+    }
+
+    if (navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: "geolocation" })
+        .then((perm) => {
+          if (!active) return;
+          if (perm.state === "granted") {
+            requestGPS();
+          } else if (perm.state === "denied") {
+            setLocationStatus("denied");
+          } else {
+            // "prompt" — show our friendly pre-permission card before Chrome's native dialog
+            setLocationStatus("prompt");
+            setShowLocationCard(true);
+          }
+        })
+        .catch(() => {
+          if (!active) return;
+          setLocationStatus("prompt");
+          setShowLocationCard(true);
+        });
+    } else {
+      setLocationStatus("prompt");
+      setShowLocationCard(true);
+    }
+
+    return () => {
+      active = false;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const queryKey = JSON.stringify([search.trim(), userLoc?.lat, userLoc?.lng, chargerType, minPower, available, verified, minRating, city, state, sortBy]);
+  const prevQueryKeyRef = useRef(queryKey);
+
   useEffect(() => {
+    // Wait until permission check / user choice resolves (unless searching directly)
+    const waitingForChoice =
+      locationStatus === "checking" ||
+      locationStatus === "requesting" ||
+      (locationStatus === "prompt" && !search.trim() && !city.trim());
+
+    if (waitingForChoice) {
+      setLoading(false);
+      setHasLoadedOnce(true);
+      return;
+    }
+
+    // If filters/search/location changed while on page > 1, reset to page 1 immediately (no duplicate fetch!)
+    const queryChanged = prevQueryKeyRef.current !== queryKey;
+    prevQueryKeyRef.current = queryKey;
+    if (queryChanged && page !== 1) {
+      setPage(1);
+      return;
+    }
+
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     debounceRef.current = setTimeout(async () => {
-      setLoading(true);
+      const effectivePage = queryChanged ? 1 : page;
+      const isLoadMore = effectivePage > 1;
+      if (isLoadMore) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
+
       try {
         const token = localStorage.getItem("token");
 
-        // ── Build params — filters always sent regardless of mode ─────
+        // ── Build params — filters + pagination always sent ───────────
         const params = new URLSearchParams();
         if (search.trim()) params.set("search", search.trim());
         if (chargerType.trim()) params.set("chargerType", chargerType.trim());
@@ -90,9 +207,11 @@ function StationList() {
         if (city.trim()) params.set("city", city.trim());
         if (state.trim()) params.set("state", state.trim());
         params.set("sortBy", sortBy);
+        params.set("page", String(effectivePage));
+        params.set("limit", String(PAGE_SIZE));
 
-        // ── GPS coords injected into same endpoint ────────────────────
-        if (userLoc && !search.trim()) {
+        // ── GPS coords injected when available ────────────────────────
+        if (userLoc && !search.trim() && !city.trim()) {
           params.set("lat", userLoc.lat);
           params.set("lng", userLoc.lng);
           params.set("radius", "200000");
@@ -103,19 +222,29 @@ function StationList() {
           { headers: { Authorization: `Bearer ${token}` } }
         );
         const data = await response.json();
-        if (data && data.stations) {
-          setFilteredStations(data.stations);
+        if (data && Array.isArray(data.stations)) {
+          setFilteredStations((prev) =>
+            isLoadMore ? [...prev, ...data.stations] : data.stations
+          );
+          const total = typeof data.total === "number" ? data.total : data.stations.length;
+          setTotalStations(total);
+          setHasMore(
+            typeof data.hasMore === "boolean"
+              ? data.hasMore
+              : effectivePage * PAGE_SIZE < total
+          );
         }
       } catch (error) {
         console.error("Error fetching stations:", error);
       } finally {
         setLoading(false);
+        setLoadingMore(false);
         setHasLoadedOnce(true);
       }
     }, search.trim() ? 400 : 0);
 
     return () => clearTimeout(debounceRef.current);
-  }, [search, userLoc, chargerType, minPower, available, verified, minRating, city, state, sortBy]);
+  }, [queryKey, page, locationStatus]);
   if (loading && !hasLoadedOnce) {
     return <EVLoader fullScreen label="Loading Charging Stations..." />;
   }
@@ -218,11 +347,11 @@ function StationList() {
           </div>
         </div>
 
-        {/* ── Mobile Filter Trigger + Quick Chips (Airbnb/Zomato pattern — zero hidden filters!) ── */}
-        <div className="flex sm:hidden items-center flex-wrap gap-2 my-2">
+        {/* ── Mobile Toolbar: 3 balanced controls (Filters + Available Now + Location) ── */}
+        <div className="flex sm:hidden items-center justify-between flex-wrap gap-1.5 my-3">
           <button
             onClick={() => setShowMobileFilters(true)}
-            className={`text-xs px-3.5 h-9 rounded-full border font-semibold inline-flex items-center gap-2 shadow-sm transition-all duration-200 active:scale-95
+            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap cursor-pointer
               ${activeFilterCount > 0
                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
                 : "bg-white text-gray-700 border-gray-200"
@@ -239,37 +368,29 @@ function StationList() {
 
           <button
             onClick={() => setAvailable((p) => !p)}
-            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 leading-none
+            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap leading-none cursor-pointer
               ${available
                 ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                : "bg-white text-gray-500 border-gray-200"
+                : "bg-white text-gray-600 border-gray-200"
               }`}
           >
             <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
-            <span>Available</span>
+            <span>Available Now</span>
           </button>
 
           <button
-            onClick={() => setVerified((p) => !p)}
-            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 leading-none
-              ${verified
-                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
-                : "bg-white text-gray-500 border-gray-200"
-              }`}
+            onClick={() => setShowLocationCard(true)}
+            className="text-xs px-3 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-emerald-600 font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
           >
-            <i className={`fa-solid fa-shield-halved text-[11px] leading-none ${verified ? "text-white" : "text-teal-500"}`} />
-            <span>Verified</span>
+            <i className="fa-solid fa-location-crosshairs text-[11px] text-teal-500 leading-none" />
+            <span className="max-w-[96px] truncate">
+              {locationStatus === "granted" && userLoc
+                ? "Near You"
+                : city
+                  ? city
+                  : "Set Location"}
+            </span>
           </button>
-
-          {activeFilterCount > 0 && (
-            <button
-              onClick={resetFilters}
-              className="text-xs px-3 h-9 rounded-full border border-rose-200 text-rose-500 bg-white font-semibold inline-flex items-center gap-1 shadow-sm active:scale-95 transition-all"
-            >
-              <i className="fa-solid fa-xmark text-[11px] leading-none" />
-              <span>Reset</span>
-            </button>
-          )}
         </div>
 
         {/* ── Desktop & Tablet Filter Bar ───────────────────────────────────────────── */}
@@ -418,40 +539,100 @@ function StationList() {
         </div>
 
 
-        {/* Count */}
+        {/* Count + Desktop Location Indicator */}
         <div
-          className="flex items-center justify-between mb-6
+          className="flex items-center justify-between flex-wrap gap-2 mb-6
                         animate-[fadeInUp_0.5s_ease_forwards]"
         >
           <p className="text-gray-400 text-sm">
             Showing{" "}
             <span className="text-emerald-600 font-semibold">
               {filteredStations.length}
-            </span>{" "}
+            </span>
+            {totalStations > filteredStations.length && (
+              <>
+                {" "}of{" "}
+                <span className="text-gray-600 font-semibold">{totalStations}</span>
+              </>
+            )}{" "}
             stations
           </p>
+
+          {activeFilterCount > 0 && (
+            <button
+              onClick={resetFilters}
+              className="sm:hidden text-xs font-semibold text-rose-500 hover:text-rose-600 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <i className="fa-solid fa-xmark text-[11px] leading-none" />
+              Clear filters
+            </button>
+          )}
+
+          <button
+            onClick={() => setShowLocationCard(true)}
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-emerald-600 bg-white border border-gray-200 hover:border-emerald-300 px-3 py-1.5 rounded-full shadow-sm transition-all cursor-pointer"
+          >
+            <i className="fa-solid fa-location-crosshairs text-[10px] text-teal-500 leading-none" />
+            <span>
+              {locationStatus === "granted" && userLoc
+                ? "Near You"
+                : city
+                  ? city
+                  : "Set Location"}
+            </span>
+          </button>
         </div>
 
+        {/* Fallback notice if location was declined */}
+        {gpsError && (
+          <div className="mb-5 flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium px-4 py-2.5 rounded-xl">
+            <span>{gpsError}</span>
+            <button
+              onClick={() => setGpsError("")}
+              aria-label="Dismiss message"
+              className="text-amber-500 hover:text-amber-700 shrink-0"
+            >
+              <i className="fa-solid fa-xmark" />
+            </button>
+          </div>
+        )}
+
         {/* Station Cards */}
-        <div
-          className={`space-y-4 transition-all duration-300
-                     "opacity-100 translate-y-0"
-            }`}
-        >
-          {filteredStations.length > 0 ? (
-            filteredStations.map((station, index) => (
-              <div
-                key={station._id}
-                className="opacity-0 animate-[fadeInUp_0.4s_ease_forwards]
-                           hover:-translate-y-0.5 transition-transform duration-200"
-                style={{ animationDelay: `${index * 35}ms` }}
-              >
-                <StationCard
-                  station={station}
-                  onClick={() => navigate(`/stations/${station._id}`)}
-                />
-              </div>
-            ))
+        <div className="space-y-4 transition-opacity duration-200">
+          {locationStatus === "checking" || locationStatus === "requesting" || (loading && page === 1 && filteredStations.length === 0) ? (
+            <EVLoader label="Finding Nearby Stations..." className="py-20" />
+          ) : filteredStations.length > 0 ? (
+            <>
+              {filteredStations.map((station, index) => (
+                <div
+                  key={station._id}
+                  className="opacity-0 animate-[fadeInUp_0.4s_ease_forwards]
+                             hover:-translate-y-0.5 transition-transform duration-200"
+                  style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
+                >
+                  <StationCard
+                    station={station}
+                    onClick={() => navigate(`/stations/${station._id}`)}
+                  />
+                </div>
+              ))}
+
+              {/* Temporary Load More pagination (ready to swap/upgrade per user's next prompt) */}
+              {hasMore && (
+                <div className="pt-4 flex justify-center">
+                  <button
+                    onClick={() => setPage((p) => p + 1)}
+                    disabled={loadingMore}
+                    className="px-6 py-3 rounded-xl text-sm font-semibold
+                               bg-white border border-gray-200 text-gray-700
+                               hover:border-emerald-400 hover:text-emerald-600 hover:shadow-md
+                               active:scale-95 transition-all duration-200 disabled:opacity-60 cursor-pointer"
+                  >
+                    {loadingMore ? "Loading more..." : "Load More Stations"}
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <div
               className="flex flex-col items-center justify-center py-24 text-center
@@ -459,8 +640,7 @@ function StationList() {
             >
               <div
                 className="w-16 h-16 rounded-2xl bg-white border border-gray-200
-                              shadow-sm flex items-center justify-center mb-4
-                              animate-pulse"
+                              shadow-sm flex items-center justify-center mb-4"
               >
                 <svg
                   className="w-7 h-7 text-gray-300"
@@ -697,6 +877,77 @@ function StationList() {
                   : `Show ${filteredStations.length} station${filteredStations.length !== 1 ? "s" : ""}`}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* ── Soft GPS Pre-Permission Card (shown in-context on /stations before Chrome's native prompt) ── */}
+      {showLocationCard && (
+        <div className="fixed inset-0 z-[10002] flex items-center justify-center px-4">
+          <div
+            onClick={() => {
+              setShowLocationCard(false);
+              if (locationStatus === "prompt") setLocationStatus("denied");
+            }}
+            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Enable location for nearby charging stations"
+            className="relative w-full max-w-md bg-white rounded-3xl border border-gray-100 shadow-2xl p-6 sm:p-7 text-center animate-[fadeInUp_0.25s_ease_forwards]"
+          >
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-200/70">
+              <i className="fa-solid fa-location-crosshairs text-white text-xl leading-none" />
+            </div>
+
+            <h2 className="text-xl font-bold text-gray-900">
+              Find Chargers Near You
+            </h2>
+            <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+              Share your location to load nearby stations faster without fetching all 1,295+ listings across India.
+            </p>
+
+            <button
+              onClick={requestGPS}
+              className="mt-6 w-full py-3.5 rounded-xl text-sm font-semibold text-white
+                         bg-gradient-to-br from-teal-500 to-emerald-400
+                         shadow-md shadow-emerald-200/60
+                         hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              Use My Location
+            </button>
+
+            <div className="mt-5 pt-5 border-t border-gray-100">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-3">
+                Or pick a city instead
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {FALLBACK_CITIES.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => selectFallbackCity(c)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer active:scale-95
+                      ${city === c
+                        ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                        : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-emerald-600"
+                      }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                setShowLocationCard(false);
+                if (locationStatus === "prompt") setLocationStatus("denied");
+              }}
+              className="mt-5 text-xs font-medium text-gray-400 hover:text-gray-600 transition cursor-pointer"
+            >
+              Skip for now
+            </button>
           </div>
         </div>
       )}

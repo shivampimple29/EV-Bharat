@@ -13,7 +13,8 @@ module.exports.getStationById = async (req, res) => {
 // ── GET ALL STATIONS FOR MAP ──
 module.exports.getAllStationsForMap = async (req, res) => {
   const { lat, lng, radius = 200000 } = req.query;
-  const filter = lat && lng
+  const hasCoords = lat && lng && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng));
+  const filter = hasCoords
     ? {
         location: {
           $near: {
@@ -23,8 +24,13 @@ module.exports.getAllStationsForMap = async (req, res) => {
         },
       }
     : {};
-  const stations = await EVStation.find(filter)
+  let query = EVStation.find(filter)
     .select("name location address averageRating isVerified chargers operator");
+  // Prevent dumping all 1,295+ stations onto the map when no GPS location is supplied
+  if (!hasCoords) {
+    query = query.limit(150);
+  }
+  const stations = await query;
   res.status(200).json({ success: true, total: stations.length, stations });
 };
 
@@ -85,7 +91,7 @@ module.exports.getStationsAlongRoute = async (req, res) => {
   res.status(200).json({ success: true, total: unique.length, stations: unique });
 };
 
-// ── GET ALL STATIONS WITH SEARCH + FILTERS + OPTIONAL GPS ──
+// ── GET ALL STATIONS WITH SEARCH + FILTERS + OPTIONAL GPS + PAGINATION ──
 module.exports.getAllStations = async (req, res) => {
   const {
     search      = "",
@@ -100,24 +106,24 @@ module.exports.getAllStations = async (req, res) => {
     lat         = "",
     lng         = "",
     radius      = "200000",
+    page        = "1",
+    limit       = "20",
   } = req.query;
 
-  let filter = {};
+  const parsedPage  = Math.max(1, parseInt(page, 10) || 1);
+  const parsedLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+  const skip        = (parsedPage - 1) * parsedLimit;
 
-  if (lat && lng) {
-    filter.location = {
-      $near: {
-        $geometry: {
-          type: "Point",
-          coordinates: [parseFloat(lng), parseFloat(lat)],
-        },
-        $maxDistance: parseInt(radius),
-      },
-    };
-  }
+  const hasCoords =
+    lat !== "" &&
+    lng !== "" &&
+    !isNaN(parseFloat(lat)) &&
+    !isNaN(parseFloat(lng));
+
+  let baseFilter = {};
 
   if (search.trim()) {
-    filter.$or = [
+    baseFilter.$or = [
       { name:            { $regex: search.trim(), $options: "i" } },
       { operator:        { $regex: search.trim(), $options: "i" } },
       { "address.city":  { $regex: search.trim(), $options: "i" } },
@@ -136,34 +142,68 @@ module.exports.getAllStations = async (req, res) => {
     if (available === "true") {
       chargerMatch.availablePorts = { $gt: 0 };
     }
-    filter.chargers = { $elemMatch: chargerMatch };
+    baseFilter.chargers = { $elemMatch: chargerMatch };
   }
 
-  if (verified === "true") filter.isVerified = true;
+  if (verified === "true") baseFilter.isVerified = true;
 
   if (minRating && !isNaN(parseFloat(minRating))) {
-    filter.averageRating = { $gte: parseFloat(minRating) };
+    baseFilter.averageRating = { $gte: parseFloat(minRating) };
   }
 
   if (city.trim()) {
-    filter["address.city"] = { $regex: `^${city.trim()}$`, $options: "i" };
+    baseFilter["address.city"] = { $regex: `^${city.trim()}$`, $options: "i" };
   }
 
   if (state.trim()) {
-    filter["address.state"] = { $regex: `^${state.trim()}$`, $options: "i" };
+    baseFilter["address.state"] = { $regex: `^${state.trim()}$`, $options: "i" };
   }
 
-  const sortOption = lat && lng
+  const maxDistanceMeters = parseInt(radius, 10) || 200000;
+  const queryFilter = { ...baseFilter };
+  const countFilter = { ...baseFilter };
+
+  if (hasCoords) {
+    const parsedLng = parseFloat(lng);
+    const parsedLat = parseFloat(lat);
+    // $near sorts automatically by distance in find()
+    queryFilter.location = {
+      $near: {
+        $geometry: { type: "Point", coordinates: [parsedLng, parsedLat] },
+        $maxDistance: maxDistanceMeters,
+      },
+    };
+    // MongoDB disallows $near inside countDocuments(); use $geoWithin + $centerSphere instead
+    countFilter.location = {
+      $geoWithin: {
+        $centerSphere: [[parsedLng, parsedLat], maxDistanceMeters / 6378100],
+      },
+    };
+  }
+
+  const sortOption = hasCoords
     ? {}
     : sortBy === "newest"
       ? { createdAt: -1 }
       : { averageRating: -1 };
 
-  const stations = await EVStation.find(filter)
-    .select("name operator address location averageRating isVerified chargers status image")
-    .sort(sortOption);
+  const [total, stations] = await Promise.all([
+    EVStation.countDocuments(countFilter),
+    EVStation.find(queryFilter)
+      .select("name operator address location averageRating isVerified chargers status image")
+      .sort(sortOption)
+      .skip(skip)
+      .limit(parsedLimit),
+  ]);
 
-  res.status(200).json({ success: true, total: stations.length, stations });
+  res.status(200).json({
+    success: true,
+    total,
+    page: parsedPage,
+    limit: parsedLimit,
+    hasMore: skip + stations.length < total,
+    stations,
+  });
 };
 
 // ── CREATE STATION ──

@@ -477,117 +477,113 @@ function MapView({ destinationStation = null, mapHeight = "h-64", onBack = null 
     const map = mapRef.current;
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
 
-    navigator.geolocation?.getCurrentPosition(
-      (pos) => {
-        const userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setUserLocation(userLoc);
-        map.flyTo({ center: [userLoc.lng, userLoc.lat], zoom: 12 });
-        placeUserMarker(userLoc);
-      },
-      () => {}
-    );
-
     map.on("load", async () => {
       setMapLoaded(true);
-      try {
-        const res      = await fetch("https://ev-bharat-backend-j5s4.onrender.com/api/stations/map");
-        const data     = await res.json();
-        const stations = data.stations || [];
-        setStationCount(stations.length);
 
-        const addMarkers = (stationList) => {
-          stationList.forEach((station) => {
-            const [sLng, sLat]  = station.location.coordinates;
-            const chargerCount  = station.chargers?.length || 0;
-            const rating        = station.averageRating ? station.averageRating.toFixed(1) : null;
-            const isVerified    = station.isVerified;
-            const stars         = rating
-              ? "★".repeat(Math.round(rating)) + "☆".repeat(5 - Math.round(rating))
-              : null;
+      const addMarkers = (stationList) => {
+        stationList.forEach((station) => {
+          const [sLng, sLat]  = station.location.coordinates;
+          const chargerCount  = station.chargers?.length || 0;
+          const rating        = station.averageRating ? station.averageRating.toFixed(1) : null;
+          const isVerified    = station.isVerified;
+          const stars         = rating
+            ? "★".repeat(Math.round(rating)) + "☆".repeat(5 - Math.round(rating))
+            : null;
 
-            const popup = new mapboxgl.Popup({ offset: 28, maxWidth: "270px" }).setHTML(`
-              <div style="font-family:'Inter',sans-serif;padding:2px">
-                <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:10px 10px 0 0;padding:12px 14px;margin:-10px -10px 0">
-                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-                    <div style="flex:1;min-width:0">
-                      <p style="font-size:13px;font-weight:700;color:#ffffff;margin:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                        ${station.name}
-                      </p>
-                      <p style="font-size:10px;color:#94a3b8;margin:3px 0 0">
-                        ${station.operator || "Independent Operator"}
-                      </p>
-                    </div>
-                    ${isVerified ? `
-                      <div style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:2px 7px;display:flex;align-items:center;gap:3px;flex-shrink:0">
-                        <span style="color:#10b981;font-size:8px">✔</span>
-                        <span style="color:#10b981;font-size:9px;font-weight:600">Verified</span>
-                      </div>` : ""}
+          const popup = new mapboxgl.Popup({ offset: 28, maxWidth: "270px" }).setHTML(`
+            <div style="font-family:'Inter',sans-serif;padding:2px">
+              <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:10px 10px 0 0;padding:12px 14px;margin:-10px -10px 0">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                  <div style="flex:1;min-width:0">
+                    <p style="font-size:13px;font-weight:700;color:#ffffff;margin:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                      ${station.name}
+                    </p>
+                    <p style="font-size:10px;color:#94a3b8;margin:3px 0 0">
+                      ${station.operator || "Independent Operator"}
+                    </p>
                   </div>
-                </div>
-                <div style="padding:10px 4px 0">
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-                    <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
-                      <p style="font-size:18px;font-weight:800;color:#10b981;margin:0;line-height:1">${chargerCount}</p>
-                      <p style="font-size:9px;color:#64748b;margin:2px 0 0;font-weight:500">CHARGERS</p>
-                    </div>
-                    <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
-                      ${rating ? `
-                        <p style="font-size:18px;font-weight:800;color:#f59e0b;margin:0;line-height:1">${rating}</p>
-                        <p style="font-size:9px;color:#f59e0b;margin:2px 0 0;letter-spacing:1px">${stars}</p>
-                      ` : `
-                        <p style="font-size:11px;font-weight:600;color:#94a3b8;margin:8px 0 0">No rating</p>
-                      `}
-                    </div>
-                  </div>
-                  ${station.address?.city ? `
-                    <div style="display:flex;align-items:center;gap:5px;margin-bottom:10px">
-                      <span style="color:#64748b;font-size:11px">📍</span>
-                      <span style="font-size:11px;color:#475569">${[station.address.city, station.address.state].filter(Boolean).join(", ")}</span>
+                  ${isVerified ? `
+                    <div style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:2px 7px;display:flex;align-items:center;gap:3px;flex-shrink:0">
+                      <span style="color:#10b981;font-size:8px">✔</span>
+                      <span style="color:#10b981;font-size:9px;font-weight:600">Verified</span>
                     </div>` : ""}
-                  <button
-                    onclick="window.location.href='/stations/${station._id}'"
-                    style="width:100%;background:linear-gradient(135deg,#14b8a6,#34d399);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(20,184,166,0.35)"
-                    onmouseover="this.style.opacity='0.9'"
-                    onmouseout="this.style.opacity='1'">
-                    View Station Details
-                  </button>
                 </div>
               </div>
-            `);
+              <div style="padding:10px 4px 0">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                  <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
+                    <p style="font-size:18px;font-weight:800;color:#10b981;margin:0;line-height:1">${chargerCount}</p>
+                    <p style="font-size:9px;color:#64748b;margin:2px 0 0;font-weight:500">CHARGERS</p>
+                  </div>
+                  <div style="background:#f8fafc;border-radius:8px;padding:7px 10px;text-align:center">
+                    ${rating ? `
+                      <p style="font-size:18px;font-weight:800;color:#f59e0b;margin:0;line-height:1">${rating}</p>
+                      <p style="font-size:9px;color:#f59e0b;margin:2px 0 0;letter-spacing:1px">${stars}</p>
+                    ` : `
+                      <p style="font-size:11px;font-weight:600;color:#94a3b8;margin:8px 0 0">No rating</p>
+                    `}
+                  </div>
+                </div>
+                ${station.address?.city ? `
+                  <div style="display:flex;align-items:center;gap:5px;margin-bottom:10px">
+                    <span style="color:#64748b;font-size:11px">📍</span>
+                    <span style="font-size:11px;color:#475569">${[station.address.city, station.address.state].filter(Boolean).join(", ")}</span>
+                  </div>` : ""}
+                <button
+                  onclick="window.location.href='/stations/${station._id}'"
+                  style="width:100%;background:linear-gradient(135deg,#14b8a6,#34d399);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(20,184,166,0.35)"
+                  onmouseover="this.style.opacity='0.9'"
+                  onmouseout="this.style.opacity='1'">
+                  View Station Details
+                </button>
+              </div>
+            </div>
+          `);
 
-            const marker = new mapboxgl.Marker({ element: mkStationDot() })
-              .setLngLat([sLng, sLat])
-              .setPopup(popup)
-              .addTo(map);
-            stationMarkersRef.current.push(marker);
-          });
-        };
+          const marker = new mapboxgl.Marker({ element: mkStationDot() })
+            .setLngLat([sLng, sLat])
+            .setPopup(popup)
+            .addTo(map);
+          stationMarkersRef.current.push(marker);
+        });
+      };
 
-        addMarkers(stations);
+      const fetchAndPlotStations = async (loc = null) => {
+        try {
+          const url = loc
+            ? `https://ev-bharat-backend-j5s4.onrender.com/api/stations/map?lat=${loc.lat}&lng=${loc.lng}&radius=200000`
+            : "https://ev-bharat-backend-j5s4.onrender.com/api/stations/map";
+          const res  = await fetch(url);
+          const data = await res.json();
+          stationMarkersRef.current.forEach((m) => m.remove());
+          stationMarkersRef.current = [];
+          const list = data.stations || [];
+          setStationCount(list.length);
+          addMarkers(list);
+        } catch (err) {
+          console.error("Stations load failed:", err);
+        }
+      };
 
-        navigator.geolocation?.getCurrentPosition(
-          async (pos) => {
-            const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            setUserLocation(loc);
-            map.flyTo({ center: [loc.lng, loc.lat], zoom: 12 });
-            placeUserMarker(loc);
-            try {
-              const nearbyRes  = await fetch(`https://ev-bharat-backend-j5s4.onrender.com/api/stations/map?lat=${loc.lat}&lng=${loc.lng}&radius=200000`);
-              const nearbyData = await nearbyRes.json();
-              stationMarkersRef.current.forEach(m => m.remove());
-              stationMarkersRef.current = [];
-              const nearbyStations = nearbyData.stations || [];
-              setStationCount(nearbyStations.length);
-              addMarkers(nearbyStations);
-            } catch (err) {
-              console.error("Nearby stations fetch failed:", err);
-            }
-          },
-          () => {}
-        );
-      } catch (err) {
-        console.error("Stations load failed:", err);
+      // Resolve GPS FIRST (single fetch — avoids loading 1,295 markers then deleting them)
+      if (!navigator.geolocation) {
+        await fetchAndPlotStations(null);
+        return;
       }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          setUserLocation(loc);
+          map.flyTo({ center: [loc.lng, loc.lat], zoom: 12 });
+          placeUserMarker(loc);
+          await fetchAndPlotStations(loc);
+        },
+        async () => {
+          await fetchAndPlotStations(null);
+        },
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+      );
     });
 
     return () => map.remove();
