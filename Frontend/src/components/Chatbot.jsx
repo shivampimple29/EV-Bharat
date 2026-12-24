@@ -190,7 +190,7 @@ function Chatbot() {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* FAB button */
+        /* FAB button — 58px on desktop/tablet, 44px on phone screens */
         .eva-fab {
           width: 58px;
           height: 58px;
@@ -527,6 +527,18 @@ function Chatbot() {
           flex-shrink: 0;
         }
         .eva-footer span { color: #14b8a6; }
+
+        /* Phone screens only: match ScrollToTop 44px size */
+        @media (max-width: 767px) {
+          .eva-fab {
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+          }
+          .eva-window {
+            bottom: 58px;
+          }
+        }
 
         /* Mobile responsive */
         @media (max-width: 420px) {

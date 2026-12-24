@@ -5,29 +5,68 @@ import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
 
 function ScrollToTop() {
   const [showTop, setShowTop] = useState(false);
+  const [hideOverFooterMobile, setHideOverFooterMobile] = useState(false);
   const { pathname } = useLocation();
   const isStationList = pathname === "/stations";
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 400);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    let rafId = null;
+
+    const evaluate = () => {
+      rafId = null;
+      setShowTop(window.scrollY > 400);
+
+      // On mobile screens (< 768px), hide scroll-to-top once it collides with the footer
+      const isMobile = window.innerWidth < 768;
+      if (!isMobile) {
+        setHideOverFooterMobile(false);
+        return;
+      }
+      const footer = document.querySelector("footer");
+      if (!footer) {
+        setHideOverFooterMobile(false);
+        return;
+      }
+      const bottomOffset = window.innerWidth <= 420 ? 16 : 24;
+      const buttonBottomEdge = window.innerHeight - bottomOffset;
+      setHideOverFooterMobile(footer.getBoundingClientRect().top < buttonBottomEdge);
+    };
+
+    const scheduleEvaluate = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(evaluate);
+      }
+    };
+
+    evaluate();
+    window.addEventListener("scroll", scheduleEvaluate, { passive: true });
+    window.addEventListener("resize", scheduleEvaluate);
+    const mo = new MutationObserver(scheduleEvaluate);
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleEvaluate);
+      window.removeEventListener("resize", scheduleEvaluate);
+      mo.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [pathname]);
+
+  const isVisible = showTop && !hideOverFooterMobile;
 
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Scroll to top"
-      className={`fixed bottom-8 left-8 z-50
+      className={`fixed bottom-4 left-4 min-[421px]:bottom-6 min-[421px]:left-6 z-50
                   w-11 h-11 rounded-full
                   bg-gradient-to-br from-teal-500 to-emerald-400
-                  text-white
+                  text-white shadow-lg shadow-emerald-200/60
                   ${isStationList ? "flex" : "hidden md:flex"}
                   items-center justify-center
                   hover:scale-110 active:scale-95
-                  transition-all duration-300
-                  ${showTop
+                  transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.34,1.56,.64,1)]
+                  ${isVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-4 pointer-events-none"
                   }`}
