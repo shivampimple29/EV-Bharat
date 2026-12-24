@@ -22,6 +22,40 @@ function StationList() {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [sortBy, setSortBy] = useState("rating");
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+
+  const activeFilterCount =
+    (chargerType ? 1 : 0) +
+    (minPower ? 1 : 0) +
+    (minRating ? 1 : 0) +
+    (available ? 1 : 0) +
+    (verified ? 1 : 0) +
+    (sortBy !== "rating" ? 1 : 0);
+
+  const resetFilters = () => {
+    setChargerType("");
+    setMinPower("");
+    setMinRating("");
+    setAvailable(false);
+    setVerified(false);
+    setSortBy("rating");
+  };
+
+  // Lock body scroll & support Escape while mobile filter sheet is open
+  useEffect(() => {
+    if (!showMobileFilters) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setShowMobileFilters(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showMobileFilters]);
 
   useEffect(() => {
     if (query) {
@@ -76,21 +110,22 @@ function StationList() {
         console.error("Error fetching stations:", error);
       } finally {
         setLoading(false);
+        setHasLoadedOnce(true);
       }
     }, search.trim() ? 400 : 0);
 
     return () => clearTimeout(debounceRef.current);
   }, [search, userLoc, chargerType, minPower, available, verified, minRating, city, state, sortBy]);
-  if (loading) {
+  if (loading && !hasLoadedOnce) {
     return <EVLoader fullScreen label="Loading Charging Stations..." />;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 py-14 px-6">
       <div className="max-w-5xl mx-auto">
-        {/* Heading */}
+        {/* Heading — stays on a single line across every screen size (including narrow phones) */}
         <div className="mb-8 animate-[fadeInUp_0.4s_ease_forwards]">
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-[clamp(1.3rem,6.2vw,1.875rem)] sm:text-3xl font-bold text-gray-900 whitespace-nowrap leading-tight">
             EV Charging{" "}
             <span
               className="bg-gradient-to-br from-teal-500 to-emerald-400
@@ -183,8 +218,62 @@ function StationList() {
           </div>
         </div>
 
-        {/* ── Filter Bar ───────────────────────────────────────────── */}
-        <div className="flex items-center gap-2 my-2 overflow-x-auto pb-1 scrollbar-hide sm:flex-wrap sm:overflow-visible">
+        {/* ── Mobile Filter Trigger + Quick Chips (Airbnb/Zomato pattern — zero hidden filters!) ── */}
+        <div className="flex sm:hidden items-center flex-wrap gap-2 my-2">
+          <button
+            onClick={() => setShowMobileFilters(true)}
+            className={`text-xs px-3.5 h-9 rounded-full border font-semibold inline-flex items-center gap-2 shadow-sm transition-all duration-200 active:scale-95
+              ${activeFilterCount > 0
+                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                : "bg-white text-gray-700 border-gray-200"
+              }`}
+          >
+            <i className={`fa-solid fa-sliders text-[11px] leading-none ${activeFilterCount > 0 ? "text-white" : "text-teal-500"}`} />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-emerald-600 text-[10px] font-bold inline-flex items-center justify-center leading-none">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setAvailable((p) => !p)}
+            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 leading-none
+              ${available
+                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                : "bg-white text-gray-500 border-gray-200"
+              }`}
+          >
+            <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
+            <span>Available</span>
+          </button>
+
+          <button
+            onClick={() => setVerified((p) => !p)}
+            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 leading-none
+              ${verified
+                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                : "bg-white text-gray-500 border-gray-200"
+              }`}
+          >
+            <i className={`fa-solid fa-shield-halved text-[11px] leading-none ${verified ? "text-white" : "text-teal-500"}`} />
+            <span>Verified</span>
+          </button>
+
+          {activeFilterCount > 0 && (
+            <button
+              onClick={resetFilters}
+              className="text-xs px-3 h-9 rounded-full border border-rose-200 text-rose-500 bg-white font-semibold inline-flex items-center gap-1 shadow-sm active:scale-95 transition-all"
+            >
+              <i className="fa-solid fa-xmark text-[11px] leading-none" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
+        {/* ── Desktop & Tablet Filter Bar ───────────────────────────────────────────── */}
+        <div className="hidden sm:flex items-center flex-wrap gap-2 my-2">
 
           {/* Charger Type */}
           <div className="relative inline-flex items-center h-9">
@@ -314,22 +403,15 @@ function StationList() {
           </button>
 
           {/* Reset — only visible when any filter is active */}
-          {(chargerType || minPower || minRating || available || verified || sortBy !== "rating") && (
+          {activeFilterCount > 0 && (
             <button
-              onClick={() => {
-                setChargerType("");
-                setMinPower("");
-                setMinRating("");
-                setAvailable(false);
-                setVerified(false);
-                setSortBy("rating");
-              }}
-              className="text-xs px-3.5 py-2 rounded-full border border-rose-300 text-rose-400
+              onClick={resetFilters}
+              className="text-xs px-3.5 h-9 rounded-full border border-rose-300 text-rose-400
         bg-white hover:bg-rose-50 hover:text-rose-500 font-semibold
-        transition-all duration-200 flex items-center gap-1.5 shadow-sm"
+        transition-all duration-200 inline-flex items-center gap-1.5 shadow-sm"
             >
-              <i className="fa-solid fa-xmark text-[11px]" />
-              Reset
+              <i className="fa-solid fa-xmark text-[11px] leading-none" />
+              <span>Reset</span>
             </button>
           )}
 
@@ -412,6 +494,212 @@ function StationList() {
           )}
         </div>
       </div>
+
+      {/* ── Mobile Filter Bottom Sheet (all 6 filters visible & thumb-friendly) ── */}
+      {showMobileFilters && (
+        <div className="sm:hidden fixed inset-0 z-[10001] flex items-end">
+          {/* Backdrop */}
+          <div
+            onClick={() => setShowMobileFilters(false)}
+            className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]"
+          />
+
+          {/* Sheet */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter charging stations"
+            className="sheet-slide-up relative w-full max-h-[85vh] bg-white rounded-t-3xl shadow-2xl flex flex-col overflow-hidden"
+          >
+            {/* Drag handle + header */}
+            <div className="pt-3 pb-3 px-5 border-b border-gray-100 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-gray-200 mx-auto mb-3" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-bold text-gray-900">Filters</h2>
+                  {activeFilterCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">
+                      {activeFilterCount} active
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={() => setShowMobileFilters(false)}
+                  aria-label="Close filters"
+                  className="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center active:scale-95 transition"
+                >
+                  <i className="fa-solid fa-xmark text-sm leading-none" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable filter sections */}
+            <div className="overflow-y-auto px-5 py-5 space-y-6 flex-1">
+              {/* Charger Type */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">
+                  Charger Type
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: "", label: "All Types" },
+                    { value: "CCS", label: "CCS" },
+                    { value: "CHAdeMO", label: "CHAdeMO" },
+                    { value: "Type 2", label: "Type 2" },
+                    { value: "AC", label: "AC" },
+                    { value: "DC", label: "DC" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value || "all"}
+                      onClick={() => setChargerType(opt.value)}
+                      className={`px-3.5 h-9 rounded-full text-xs font-semibold border transition-all active:scale-95
+                        ${chargerType === opt.value
+                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          : "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Minimum Power */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">
+                  Minimum Power
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: "", label: "Any Power" },
+                    { value: "7.4", label: "7.4 kW+" },
+                    { value: "22", label: "22 kW+" },
+                    { value: "50", label: "50 kW+" },
+                    { value: "100", label: "100 kW+" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value || "any"}
+                      onClick={() => setMinPower(opt.value)}
+                      className={`px-3.5 h-9 rounded-full text-xs font-semibold border transition-all active:scale-95
+                        ${minPower === opt.value
+                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          : "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Minimum Rating */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">
+                  Minimum Rating
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: "", label: "Any Rating" },
+                    { value: "3", label: "3+" },
+                    { value: "4", label: "4+" },
+                    { value: "4.5", label: "4.5+" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value || "any"}
+                      onClick={() => setMinRating(opt.value)}
+                      className={`px-3.5 h-9 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all active:scale-95
+                        ${minRating === opt.value
+                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          : "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                    >
+                      {opt.value && (
+                        <i className={`fa-solid fa-star text-[10px] leading-none ${minRating === opt.value ? "text-white" : "text-amber-400"}`} />
+                      )}
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sort By */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">
+                  Sort By
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: "rating", label: "Top Rated" },
+                    { value: "newest", label: "Newest First" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setSortBy(opt.value)}
+                      className={`px-3.5 h-9 rounded-full text-xs font-semibold border transition-all active:scale-95
+                        ${sortBy === opt.value
+                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          : "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Quick Toggles */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">
+                  Station Status
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setAvailable((p) => !p)}
+                    className={`px-3.5 h-9 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all active:scale-95
+                      ${available
+                        ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                        : "bg-gray-50 text-gray-600 border-gray-200"
+                      }`}
+                  >
+                    <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "text-white" : "text-teal-500"}`} />
+                    Available Now
+                  </button>
+                  <button
+                    onClick={() => setVerified((p) => !p)}
+                    className={`px-3.5 h-9 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all active:scale-95
+                      ${verified
+                        ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                        : "bg-gray-50 text-gray-600 border-gray-200"
+                      }`}
+                  >
+                    <i className={`fa-solid fa-shield-halved text-[11px] leading-none ${verified ? "text-white" : "text-teal-500"}`} />
+                    Verified Only
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Sticky Footer CTA (Airbnb pattern: Reset All + live result count) */}
+            <div className="px-5 py-4 border-t border-gray-100 bg-white flex items-center gap-3 shrink-0">
+              <button
+                onClick={resetFilters}
+                disabled={activeFilterCount === 0}
+                className="px-4 py-3 rounded-xl text-sm font-semibold text-gray-600 border border-gray-200 disabled:opacity-40 active:scale-95 transition"
+              >
+                Reset All
+              </button>
+              <button
+                onClick={() => setShowMobileFilters(false)}
+                className="flex-1 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-br from-teal-500 to-emerald-400 shadow-md active:scale-95 transition"
+              >
+                {loading
+                  ? "Updating..."
+                  : `Show ${filteredStations.length} station${filteredStations.length !== 1 ? "s" : ""}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

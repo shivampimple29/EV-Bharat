@@ -151,6 +151,20 @@ body.ev-map-fullscreen .eva-widget {
   animation: introHaloBreathe 2.2s ease-in-out infinite;
 }
 
+/* ── Mobile filter bottom sheet slide-up entrance ── */
+@keyframes sheetSlideUp {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.sheet-slide-up {
+  animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Hide scrollbar — still scrollable via mouse/touch */
 * {
   scrollbar-width: none;        /* Firefox */
