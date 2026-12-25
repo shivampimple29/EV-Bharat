@@ -1,8 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useNavigate , useLocation } from "react-router-dom";
 import { useEffect, useState, useContext } from "react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { evToast } from "./EVToast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
@@ -45,7 +44,7 @@ function Auth() {
 
   const onSubmit = async (data) => {
     if (!data.email || !data.password || !data.role) {
-      toast.error("Please fill all fields");
+      evToast.error("Please fill all fields");
       return;
     }
 
@@ -67,12 +66,12 @@ function Auth() {
       const result = await res.json();
 
       if (!res.ok) {
-        toast.error(result.error || "Something went wrong");
+        evToast.error(result.error || "Something went wrong");
         return;
       }
 
       login(result.user, result.token);
-      toast.success(isLogin ? "Login Successful!" : "Registration Successful!");
+      evToast.success(isLogin ? "Login Successful!" : "Registration Successful!");
 
       setTimeout(() => {
         const from = location.state?.from?.pathname;
@@ -83,7 +82,7 @@ function Auth() {
       }, 1200);
 
     } catch (err) {
-      toast.error("Server error. Please try again.");
+      evToast.error("Server error. Please try again.");
       console.log(err);
     } finally {
       setLoading(false);
@@ -110,9 +109,6 @@ function Auth() {
                     [background-image:linear-gradient(to_right,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)]
                     [background-size:72px_72px]"
     >
-      <ToastContainer position="top-center" theme="colored" />
-
-      {/* Glows */}
       <div
         className="absolute inset-0 
                       bg-[radial-gradient(circle_at_50%_40%,rgba(16,185,129,0.12),transparent_60%)]

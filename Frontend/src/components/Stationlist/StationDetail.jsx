@@ -21,6 +21,7 @@ import MapView from "./MapView";
 import MapPanelContent from "./MapPanelContent";
 import MobileBottomSheet from "./MobileBottomSheet";
 import EVLoader from "../EVLoader";
+import { evToast } from "../EVToast";
 
 function StationDetail() {
   const navigate = useNavigate();
@@ -209,10 +210,12 @@ function StationDetail() {
   }, []);
 
   const handleDirectionsUpdate = useCallback((patch) => {
+    if (patch.error) evToast.error(patch.error);
     setDirectionsState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const handlePlannerUpdate = useCallback((patch) => {
+    if (patch.error) evToast.error(patch.error);
     setPlannerState((prev) => ({ ...prev, ...patch }));
   }, []);
 

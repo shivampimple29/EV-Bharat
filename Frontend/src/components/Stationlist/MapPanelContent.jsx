@@ -150,12 +150,6 @@ function MapPanelContent({
             />
           </div>
 
-          {plannerState.error && (
-            <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
-              {plannerState.error}
-            </p>
-          )}
-
           <button
             type="button"
             onClick={plannerState.onSearch}
@@ -250,12 +244,6 @@ function MapPanelContent({
             <FontAwesomeIcon icon={faSpinner} className="animate-spin text-teal-500" />
             {directionsState.gpsLoading ? "Getting your GPS location..." : "Calculating route..."}
           </div>
-        )}
-
-        {directionsState.error && (
-          <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
-            {directionsState.error}
-          </p>
         )}
 
         {directionsState.routeInfo && !directionsState.loading && (

@@ -21,9 +21,34 @@
   display: none;
 }
 
-.Toastify__toast--success {
-  background: linear-gradient(135deg, #14b8a6, #34d399) !important;
-  color: white !important;
+@keyframes evToastIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes evToastOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+  }
+}
+
+.ev-toast-enter {
+  animation: evToastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ev-toast-exit {
+  animation: evToastOut 0.26s ease-in forwards;
 }
 
 html {

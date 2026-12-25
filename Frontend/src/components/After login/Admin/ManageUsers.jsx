@@ -8,6 +8,7 @@ import {
   faCircleCheck, faCircleXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import EVLoader from "../../EVLoader";
+import { evToast } from "../../EVToast";
 
 function ManageUsers() {
   const navigate = useNavigate();
@@ -22,7 +23,6 @@ function ManageUsers() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [actionLoading, setActionLoading] = useState(null);
-  const [toast, setToast] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null); // user id to confirm
 
   useEffect(() => {
@@ -52,8 +52,8 @@ function ManageUsers() {
   };
 
   const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
+    if (type === "error") evToast.error(msg);
+    else evToast.success(msg);
   };
 
   const handleRoleChange = async (id, role) => {
@@ -148,17 +148,6 @@ function ManageUsers() {
   return (
     <div className="min-h-screen bg-gray-50/50 pt-24 pb-16 px-4">
       <div className="max-w-6xl mx-auto">
-
-        {/* ── Toast ── */}
-        {toast && (
-          <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg border
-            ${toast.type === "error"
-              ? "bg-red-50 text-red-600 border-red-200"
-              : "bg-emerald-50 text-teal-600 border-emerald-200"
-            } animate-[fadeInUp_0.3s_ease_forwards]`}>
-            {toast.msg}
-          </div>
-        )}
 
         {/* ── Delete Confirm Modal ── */}
         {confirmDelete && (

@@ -7,6 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { AuthContext } from "../../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { evToast } from "../../EVToast";
 
 function UserProfile() {
 
@@ -27,13 +28,12 @@ function UserProfile() {
     phone: user?.phone || "",
   });
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState(null);
 
   const token = localStorage.getItem("token");
 
   const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
+    if (type === "error") evToast.error(msg);
+    else evToast.success(msg);
   };
 
   const handleSave = async () => {
@@ -73,17 +73,6 @@ function UserProfile() {
   return (
     <div className="min-h-screen bg-gray-50/50 pt-10 pb-16 px-4">
       <div className="max-w-xl mx-auto">
-
-        {/* ── Toast ── */}
-        {toast && (
-          <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg border
-            ${toast.type === "error"
-              ? "bg-red-50 text-red-600 border-red-200"
-              : "bg-emerald-50 text-teal-600 border-emerald-200"
-            } animate-[fadeInUp_0.3s_ease_forwards]`}>
-            {toast.msg}
-          </div>
-        )}
 
         {/* ── Avatar Card ── */}
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 mb-4 flex flex-col items-center gap-3">

@@ -1,8 +1,7 @@
 import { useState, useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { evToast } from "../../EVToast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt, faLocationDot, faBuilding,
@@ -44,7 +43,7 @@ function AddStation() {
   // ── Submit ──
   const onSubmit = async (data) => {
     if (chargers.length === 0) {
-      toast.error("Add at least one charger");
+      evToast.error("Add at least one charger");
       return;
     }
     setLoading(true);
@@ -75,15 +74,15 @@ function AddStation() {
       });
 
       const result = await res.json();
-      if (!res.ok) { toast.error("Submission failed"); 
+      if (!res.ok) { evToast.error("Submission failed"); 
         console.log(result.error);
         return; }
 
-      toast.success("Station submitted for review! ✅");
+      evToast.success("Station submitted for review.");
       setTimeout(() => navigate("/verification"), 1500);
 
     } catch {
-      toast.error("Server error. Try again.");
+      evToast.error("Server error. Try again.");
     } finally {
       setLoading(false);
     }
@@ -96,8 +95,6 @@ function AddStation() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
-      <ToastContainer position="top-right" autoClose={2000} theme="colored"/>
-
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">

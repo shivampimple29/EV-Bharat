@@ -7,6 +7,8 @@ import {
   faTicket, faXmark, faCheckCircle, faQrcode, faSpinner,
   faChevronRight, faChevronLeft, faCircleCheck, faLock, faCopy, faCheck, faRoute,
 } from "@fortawesome/free-solid-svg-icons";
+import { evToast } from "../EVToast";
+import { PaymentMethodMiniBadge, TicketBarcodeStrip } from "./EVPassPrimitives";
 import {
   GPayLogo, PhonePeLogo, PaytmLogo, BhimLogo, AmazonPayLogo,
   VisaLogo, MastercardLogo, RuPayLogo, CardGroupLogo, RuPayBadgeLogo, NetBankingLogo,
@@ -77,67 +79,6 @@ function QRCode({ upiHandle, amount, ticketId }) {
         Scan with any UPI app · <span className="font-semibold text-slate-800">₹{amount}</span>
       </p>
       <p className="text-[11px] font-mono text-slate-400">{upiHandle}</p>
-    </div>
-  );
-}
-
-function PaymentMethodMiniBadge({ method }) {
-  const m = (method || "").toLowerCase();
-  if (m.includes("google pay")) return <GPayLogo className="h-6 px-1.5" />;
-  if (m.includes("phonepe")) return <PhonePeLogo className="h-6 px-1.5" />;
-  if (m.includes("paytm")) return <PaytmLogo className="h-6 px-1.5" />;
-  if (m.includes("bhim")) return <BhimLogo className="h-6 px-1.5" />;
-  if (m.includes("amazon")) return <AmazonPayLogo className="h-6 px-1.5" />;
-  if (m.includes("rupay")) return <RuPayLogo className="h-6 px-2" />;
-  if (m.includes("visa")) return <VisaLogo className="h-6 px-2" />;
-  if (m.includes("mastercard")) return <MastercardLogo className="h-6 px-2" />;
-  if (m.includes("hdfc")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><HdfcLogo /></span>;
-  if (m.includes("icici")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><IciciLogo /></span>;
-  if (m.includes("state bank") || m.includes("sbi")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><SbiLogo /></span>;
-  if (m.includes("axis")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><AxisLogo /></span>;
-  if (m.includes("kotak")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><KotakLogo /></span>;
-  if (m.includes("pnb")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><PnbLogo /></span>;
-  return (
-    <span className="text-[11px] font-medium text-slate-600 truncate max-w-[110px]">
-      {method || "Paid"}
-    </span>
-  );
-}
-
-function TicketBarcodeStrip({ ticketId = "" }) {
-  // Deterministic decorative boarding-pass barcode derived from ticketId
-  const bars = useMemo(() => {
-    const seedStr = ticketId || "EV-BHARAT";
-    const result = [];
-    for (let i = 0; i < 42; i++) {
-      const ch = seedStr.charCodeAt(i % seedStr.length);
-      const val = (ch * (i + 3) + i * 7) % 10;
-      const width = val > 7 ? 3 : val > 4 ? 2 : 1;
-      const gap = val % 3 === 0 ? 3 : 2;
-      result.push({ width, gap, tall: i % 9 === 0 || i === 0 || i === 41 });
-    }
-    return result;
-  }, [ticketId]);
-
-  return (
-    <div className="pt-3.5 mt-3.5 border-t border-dashed border-slate-200/80 flex flex-col items-center gap-1.5">
-      <div className="flex items-stretch justify-center h-7 w-full overflow-hidden opacity-75" aria-hidden="true">
-        {bars.map((bar, idx) => (
-          <span
-            key={idx}
-            className="bg-slate-900 rounded-[0.5px] shrink-0"
-            style={{
-              width: `${bar.width}px`,
-              marginRight: idx === bars.length - 1 ? 0 : `${bar.gap}px`,
-              height: bar.tall ? "100%" : "82%",
-              alignSelf: "center",
-            }}
-          />
-        ))}
-      </div>
-      <p className="font-mono text-[9px] font-medium tracking-[0.26em] text-slate-400 uppercase">
-        {ticketId}
-      </p>
     </div>
   );
 }
@@ -240,7 +181,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   const [charger, setCharger] = useState(station?.chargers?.[0]?.type || "AC");
   const [duration, setDuration] = useState(1);
   const [booking, setBooking] = useState(null);
-  const [formError, setFormError] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
 
   // Single unified modal flow: "ticket" | "methods" | "upi_qr" | "card_form" | "netbanking"
@@ -255,26 +195,16 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
   const [cardFlipped, setCardFlipped] = useState(false);
-  const [cardError, setCardError] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
 
   const [payLoading, setPayLoading] = useState(false);
-  const [payError, setPayError] = useState(null);
   const [paid, setPaid] = useState(false);
 
   // Interactive post-payment ticket pass state
   const [ticketView, setTicketView] = useState("details"); // "details" | "qr"
   const [copiedTicketId, setCopiedTicketId] = useState(false);
 
-  // Cancel confirmation banner
-  const [cancelNotice, setCancelNotice] = useState(null);
   const [cancelLoading, setCancelLoading] = useState(false);
-
-  useEffect(() => {
-    if (!cancelNotice) return;
-    const t = setTimeout(() => setCancelNotice(null), 4000);
-    return () => clearTimeout(t);
-  }, [cancelNotice]);
 
   const chargerTypes = station?.chargers?.length
     ? [...new Set(station.chargers.map((c) => c.type))]
@@ -307,9 +237,10 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     try {
       await navigator.clipboard.writeText(upiId);
       setCopiedUpi(true);
+      evToast.copied("UPI ID");
       setTimeout(() => setCopiedUpi(false), 2000);
     } catch {
-      // Clipboard API unavailable — ignore silently
+      evToast.error("Could not copy UPI ID.");
     }
   };
 
@@ -317,16 +248,15 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     try {
       await navigator.clipboard.writeText(ticketId);
       setCopiedTicketId(true);
+      evToast.copied("Ticket ID");
       setTimeout(() => setCopiedTicketId(false), 2000);
     } catch {
-      // Clipboard API unavailable — ignore silently
+      evToast.error("Could not copy Ticket ID.");
     }
   };
 
   // ── Submit booking ──────────────────────────────────────────────────────────
   const handleBook = async () => {
-    setFormError(null);
-
     const freshNow = new Date();
     const freshToday = formatLocalDate(freshNow);
     const freshTomorrowDate = new Date(freshNow);
@@ -339,7 +269,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       (slotDate === freshToday && chosenSlot.hour <= freshNow.getHours())
     ) {
       setNow(freshNow);
-      setFormError("You can only book upcoming slots for today or tomorrow.");
+      evToast.error("You can only book upcoming slots for today or tomorrow.");
       return;
     }
 
@@ -347,7 +277,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     try {
       const token = localStorage.getItem("token");
       if (!token) {
-        setFormError("Please log in to book a slot.");
+        evToast.error("Please log in to book a slot.");
         return;
       }
 
@@ -368,17 +298,15 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       });
       const data = await res.json();
       if (!res.ok) {
-        setFormError(data.message || "Booking failed.");
+        evToast.error(data.message || "Booking failed.");
         return;
       }
-      setCancelNotice(null);
-      setPayError(null);
       setTicketView("details");
       setCopiedTicketId(false);
       setModalStep("ticket");
       setBooking(data.booking);
     } catch {
-      setFormError("Network error. Please try again.");
+      evToast.error("Network error. Please try again.");
     } finally {
       setBookingLoading(false);
     }
@@ -404,7 +332,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       } finally {
         setCancelLoading(false);
       }
-      setCancelNotice("Your booking has been cancelled.");
+      evToast.error("Your booking has been cancelled.");
     }
 
     setBooking(null);
@@ -419,8 +347,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     setCardExpiry("");
     setCardCvv("");
     setCardFlipped(false);
-    setCardError(null);
-    setPayError(null);
     setNow(new Date());
   }, [booking, paid]);
 
@@ -437,7 +363,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   // ── Complete payment via backend ────────────────────────────────────────────
   const submitPayment = async (methodLabel) => {
     if (!booking?._id) return;
-    setPayError(null);
     setPayLoading(true);
     try {
       const token = localStorage.getItem("token");
@@ -448,14 +373,15 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       });
       const data = await res.json();
       if (!res.ok) {
-        setPayError(data.message || "Payment failed. Please try again.");
+        evToast.error(data.message || "Payment failed. Please try again.");
         return;
       }
       setBooking(data.booking);
       setPaid(true);
       setModalStep("ticket");
+      evToast.success("Payment successful. Your slot is confirmed.");
     } catch {
-      setPayError("Network error during payment. Please try again.");
+      evToast.error("Network error during payment. Please try again.");
     } finally {
       setPayLoading(false);
     }
@@ -464,22 +390,21 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   // ── Validate & submit Card payment ──────────────────────────────────────────
   const handleCardPay = async (e) => {
     e.preventDefault();
-    setCardError(null);
 
     if (!luhnCheck(rawCardDigits)) {
-      setCardError("Please enter a valid card number.");
+      evToast.error("Please enter a valid card number.");
       return;
     }
     if (cardName.trim().length < 2) {
-      setCardError("Please enter the name printed on the card.");
+      evToast.error("Please enter the name printed on the card.");
       return;
     }
     if (!isExpiryValid(cardExpiry)) {
-      setCardError("Please enter a valid future expiry date (MM/YY).");
+      evToast.error("Please enter a valid future expiry date (MM/YY).");
       return;
     }
     if (!/^\d{3}$/.test(cardCvv)) {
-      setCardError("Please enter a valid 3-digit CVV.");
+      evToast.error("Please enter a valid 3-digit CVV.");
       return;
     }
 
@@ -501,8 +426,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     setCardExpiry("");
     setCardCvv("");
     setCardFlipped(false);
-    setCardError(null);
-    setPayError(null);
     setSlotDate(getDefaultBookingDate(new Date()));
     setNow(new Date());
   };
@@ -520,8 +443,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     setCardExpiry("");
     setCardCvv("");
     setCardFlipped(false);
-    setCardError(null);
-    setPayError(null);
     onGetDirections?.();
   };
 
@@ -724,13 +645,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
             <p className="text-sm font-semibold text-gray-600">₹{rate}/hr · {charger}</p>
           </div>
         </div>
-
-        {formError && (
-          <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl px-3.5 py-2.5 text-xs flex items-center gap-2">
-            <FontAwesomeIcon icon={faXmark} />
-            {formError}
-          </div>
-        )}
 
         <button
           type="button"
@@ -994,10 +908,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
 
                         <button
                           type="button"
-                          onClick={() => {
-                            setPayError(null);
-                            setModalStep("methods");
-                          }}
+                          onClick={() => setModalStep("methods")}
                           className="flex items-center gap-1.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all shrink-0 cursor-pointer"
                         >
                           <FontAwesomeIcon icon={faQrcode} /> Pay Now
@@ -1113,7 +1024,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                           type="button"
                           onClick={() => {
                             setSelectedUpi(app);
-                            setPayError(null);
                             setModalStep("upi_qr");
                           }}
                           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl border border-slate-200/80 bg-white hover:border-teal-300 hover:bg-emerald-50/30 active:scale-[0.99] transition-all cursor-pointer"
@@ -1140,8 +1050,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                       type="button"
                       onClick={() => {
                         setCardPreset("card");
-                        setCardError(null);
-                        setPayError(null);
                         setModalStep("card_form");
                       }}
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl border border-slate-200/80 bg-white hover:border-teal-300 hover:bg-emerald-50/30 active:scale-[0.99] transition-all cursor-pointer"
@@ -1161,8 +1069,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                       type="button"
                       onClick={() => {
                         setCardPreset("rupay");
-                        setCardError(null);
-                        setPayError(null);
                         setModalStep("card_form");
                       }}
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl border border-slate-200/80 bg-white hover:border-teal-300 hover:bg-emerald-50/30 active:scale-[0.99] transition-all cursor-pointer"
@@ -1187,10 +1093,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setPayError(null);
-                      setModalStep("netbanking");
-                    }}
+                    onClick={() => setModalStep("netbanking")}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl border border-slate-200/80 bg-white hover:border-teal-300 hover:bg-emerald-50/30 active:scale-[0.99] transition-all cursor-pointer"
                   >
                     <NetBankingLogo />
@@ -1259,12 +1162,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                     {copiedUpi ? "UPI ID Copied" : "Copy UPI ID"}
                   </button>
                 </div>
-
-                {payError && (
-                  <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2 mb-3">
-                    {payError}
-                  </p>
-                )}
 
                 <button
                   type="button"
@@ -1475,12 +1372,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   </div>
                 </div>
 
-                {(cardError || payError) && (
-                  <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
-                    {cardError || payError}
-                  </p>
-                )}
-
                 <button
                   type="submit"
                   disabled={payLoading}
@@ -1558,12 +1449,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   })}
                 </div>
 
-                {payError && (
-                  <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
-                    {payError}
-                  </p>
-                )}
-
                 <button
                   type="button"
                   disabled={!selectedBank || payLoading}
@@ -1582,28 +1467,6 @@ export default function BookingSection({ station, embedded = false, onClose = nu
               </div>
             </div>
           )}
-        </div>,
-        document.body
-      )}
-
-      {/* ── TOP CANCELLATION NOTICE BANNER (matches colored Toastify gradient style) ── */}
-      {cancelNotice && createPortal(
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-6 inset-x-0 sm:inset-x-auto sm:right-6 z-[10003] flex justify-center sm:block px-4 sm:px-0 pointer-events-none"
-        >
-          <div className="pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl bg-gradient-to-br from-red-400 to-rose-500 text-white text-sm font-medium shadow-lg shadow-rose-500/25 max-w-sm w-full sm:w-auto sm:min-w-[280px] animate-[fadeInUp_0.3s_ease_forwards]">
-            <span className="flex-1 leading-snug">{cancelNotice}</span>
-            <button
-              type="button"
-              onClick={() => setCancelNotice(null)}
-              aria-label="Dismiss notification"
-              className="text-white/75 hover:text-white transition-colors shrink-0 cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-sm" />
-            </button>
-          </div>
         </div>,
         document.body
       )}

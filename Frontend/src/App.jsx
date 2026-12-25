@@ -5,7 +5,8 @@ import Footer from "./components/Footer";
 import Chatbot from "./components/Chatbot";
 import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Analytics from "./components/Analytics"; 
+import Analytics from "./components/Analytics";
+import EVToastContainer from "./components/EVToast";
 
 /* Landing */
 import Hero from "./components/landing_page/Hero";
@@ -73,6 +74,7 @@ function App() {
         </defs>
       </svg>
       <Analytics />
+      <EVToastContainer />
       <ScrollToTop />
       <ConditionalNavbar />
       <Chatbot />
