@@ -38,9 +38,6 @@ function StationDetail() {
   const [mobileSnap, setMobileSnap] = useState("collapsed");
   const [mobileSheetOffset, setMobileSheetOffset] = useState(160);
 
-  // Nearby station count surfaced on mobile quick chips
-  const [nearbyCount, setNearbyCount] = useState(0);
-
   // Navigation / directions state owned here so MapPanelContent stays pure
   const [directionsState, setDirectionsState] = useState({
     loading: false,
@@ -309,57 +306,60 @@ function StationDetail() {
       <MapView
         ref={mapRef}
         selectedStation={station}
-        activeMode={activeMode}
         mobileSheetOffset={mobileSheetOffset}
         mobileSheetSnap={mobileSnap}
         onSelectStation={handleSelectStation}
-        onStationCountChange={setNearbyCount}
         onDirectionsUpdate={handleDirectionsUpdate}
         onPlannerUpdate={handlePlannerUpdate}
-        onQuickDirections={handleStartDirections}
       />
 
       {/* ── MOBILE Top Floating Pill Bar + Quick Action Chips (GMap style) ── */}
       <div className="lg:hidden fixed inset-x-0 top-3 z-20 px-3 pointer-events-none">
-        {/* Top search/back pill */}
-        <div className="pointer-events-auto flex items-center gap-2 h-12 px-2 rounded-full bg-white/95 backdrop-blur-md shadow-[0_6px_20px_rgba(15,23,42,0.14)] border border-slate-200/70">
-          <button
-            type="button"
-            onClick={() => navigate("/stations")}
-            aria-label="Back to stations"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 transition shrink-0"
-          >
-            <FontAwesomeIcon icon={faChevronLeft} className="text-sm" />
-          </button>
+        {/* Top search/back pill — landing-page emerald glow shadow on click/focus */}
+        <div className="pointer-events-auto relative group">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-1 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 blur opacity-0 group-focus-within:opacity-55 group-active:opacity-50 transition-all duration-500 ease-in-out pointer-events-none"
+          />
+          <div className="relative flex items-center gap-2 h-12 px-2 rounded-full bg-white/95 backdrop-blur-md shadow-[0_6px_20px_rgba(15,23,42,0.14)] group-focus-within:shadow-2xl group-focus-within:shadow-emerald-900/20 border border-slate-200/70 transition-shadow duration-300">
+            <button
+              type="button"
+              onClick={() => navigate("/stations")}
+              aria-label="Back to stations"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 transition shrink-0"
+            >
+              <FontAwesomeIcon icon={faChevronLeft} className="text-sm" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMode("station");
-              setMobileSnap("collapsed");
-              mapRef.current?.flyToStation(station);
-            }}
-            className="flex-1 min-w-0 text-left text-sm font-medium text-slate-700 truncate pr-1"
-          >
-            {station.name}
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMode("station");
+                setMobileSnap("collapsed");
+                mapRef.current?.flyToStation(station);
+              }}
+              className="flex-1 min-w-0 text-left text-sm font-medium text-slate-700 truncate pr-1"
+            >
+              {station.name}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => handleSetMode("planner")}
-            aria-label="Plan route"
-            className="w-8 h-8 flex items-center justify-center shrink-0 active:scale-95 transition"
-          >
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="ev-icon-gradient text-sm" />
-          </button>
+            <button
+              type="button"
+              onClick={() => handleSetMode("planner")}
+              aria-label="Plan route"
+              className="w-8 h-8 flex items-center justify-center shrink-0 active:scale-95 transition"
+            >
+              <FontAwesomeIcon icon={faMagnifyingGlass} className="ev-icon-gradient text-sm" />
+            </button>
+          </div>
         </div>
 
-        {/* Horizontal quick-action chip strip */}
-        <div className="pointer-events-auto flex items-center gap-2 mt-2 overflow-x-auto pb-1">
+        {/* Evenly spaced full-width 3-pill action bar */}
+        <div className="pointer-events-auto grid grid-cols-3 gap-2 mt-2">
           <button
             type="button"
             onClick={handleStartDirections}
-            className={`shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95
+            className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
               ${
                 activeMode === "directions"
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
@@ -368,15 +368,15 @@ function StationDetail() {
           >
             <FontAwesomeIcon
               icon={faRoute}
-              className={`text-[10px] ${activeMode === "directions" ? "text-white" : "ev-icon-gradient"}`}
+              className={`text-[10px] shrink-0 ${activeMode === "directions" ? "text-white" : "ev-icon-gradient"}`}
             />
-            Directions
+            <span>Directions</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleSetMode("planner")}
-            className={`shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95
+            className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
               ${
                 activeMode === "planner"
                   ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
@@ -385,25 +385,18 @@ function StationDetail() {
           >
             <FontAwesomeIcon
               icon={faMagnifyingGlass}
-              className={`text-[10px] ${activeMode === "planner" ? "text-white" : "ev-icon-gradient"}`}
+              className={`text-[10px] shrink-0 ${activeMode === "planner" ? "text-white" : "ev-icon-gradient"}`}
             />
-            Plan Route
+            <span>Plan Route</span>
           </button>
 
           <Link
             to={`/stations/${station._id}/book`}
-            className="shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-slate-700 border border-slate-200/70 shadow-[0_3px_10px_rgba(15,23,42,0.12)] active:scale-95 transition"
+            className="h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/95 backdrop-blur-md text-slate-700 border border-slate-200/70 shadow-[0_3px_10px_rgba(15,23,42,0.12)] active:scale-95 transition whitespace-nowrap"
           >
-            <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-[10px]" />
-            Book Slot
+            <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-[10px] shrink-0" />
+            <span>Book Slot</span>
           </Link>
-
-          {nearbyCount > 0 && (
-            <span className="shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-slate-600 border border-slate-200/70 shadow-[0_3px_10px_rgba(15,23,42,0.12)]">
-              <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient text-[10px]" />
-              {nearbyCount} Nearby
-            </span>
-          )}
         </div>
       </div>
 

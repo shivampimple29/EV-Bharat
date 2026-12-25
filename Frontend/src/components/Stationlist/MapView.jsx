@@ -12,7 +12,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
   faLayerGroup,
-  faRoute,
   faLocationCrosshairs,
   faPlus,
   faMinus,
@@ -87,14 +86,11 @@ const geocode = async (query) => {
 const MapView = forwardRef(function MapView(
   {
     selectedStation = null,
-    activeMode = "station",
     mobileSheetOffset = 0,
     mobileSheetSnap = "half",
     onSelectStation,
-    onStationCountChange,
     onDirectionsUpdate,
     onPlannerUpdate,
-    onQuickDirections,
   },
   ref
 ) {
@@ -104,7 +100,6 @@ const MapView = forwardRef(function MapView(
   const [mapLoaded, setMapLoaded] = useState(false);
   const [activeStyle, setActiveStyle] = useState("streets");
   const [showStylePicker, setShowStylePicker] = useState(false);
-  const [stationCount, setStationCount] = useState(0);
   const [userLocation, setUserLocation] = useState(null);
   const [routeStationCount, setRouteStationCount] = useState(null);
 
@@ -119,7 +114,6 @@ const MapView = forwardRef(function MapView(
   const userLocationRef = useRef(null);
   const selectedStationRef = useRef(selectedStation);
   const onSelectStationRef = useRef(onSelectStation);
-  const onStationCountChangeRef = useRef(onStationCountChange);
   const onDirectionsUpdateRef = useRef(onDirectionsUpdate);
   const onPlannerUpdateRef = useRef(onPlannerUpdate);
   const lastCenteredIdRef = useRef(null);
@@ -130,9 +124,6 @@ const MapView = forwardRef(function MapView(
   useEffect(() => {
     onSelectStationRef.current = onSelectStation;
   }, [onSelectStation]);
-  useEffect(() => {
-    onStationCountChangeRef.current = onStationCountChange;
-  }, [onStationCountChange]);
   useEffect(() => {
     onDirectionsUpdateRef.current = onDirectionsUpdate;
   }, [onDirectionsUpdate]);
@@ -646,8 +637,6 @@ const MapView = forwardRef(function MapView(
           const res = await fetch(url);
           const data = await res.json();
           const list = data.stations || [];
-          setStationCount(list.length);
-          onStationCountChangeRef.current?.(list.length);
           addMarkers(list);
         } catch (err) {
           console.error("Stations load failed:", err);
@@ -746,23 +735,14 @@ const MapView = forwardRef(function MapView(
         </div>
       )}
 
-      {/* ── DESKTOP Top-Right Floating Pill Cluster (Style + Nearby Count) ── */}
+      {/* ── DESKTOP Top-Right Floating Pill Cluster (Style + Route Stops) ── */}
       {mapLoaded && (
         <div className="hidden lg:flex items-start gap-2 absolute top-4 right-4 z-20">
-          {routeStationCount !== null ? (
+          {routeStationCount !== null && (
             <div className="h-10 px-3.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700">
               <FontAwesomeIcon icon={faBolt} className="text-purple-500 text-[11px]" />
               <span>{routeStationCount} stops along route</span>
             </div>
-          ) : (
-            stationCount > 0 && (
-              <div className="h-10 pl-2 pr-3.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                <span className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shrink-0">
-                  <FontAwesomeIcon icon={faBolt} className="text-white text-[10px]" />
-                </span>
-                <span>{stationCount} nearby stations</span>
-              </div>
-            )
           )}
 
           <div className="relative">
@@ -797,77 +777,76 @@ const MapView = forwardRef(function MapView(
         </div>
       )}
 
-      {/* ── DESKTOP Bottom-Right Utility Stack (Recenter + Zoom + / -) ── */}
+      {/* ── DESKTOP Bottom-Right Utility Stack (Recenter + Zoom + / -) with hover tooltips ── */}
       {mapLoaded && (
         <div className="hidden lg:flex flex-col items-center gap-2 absolute bottom-8 right-4 z-20">
-          <button
-            type="button"
-            onClick={recenter}
-            title="My location"
-            aria-label="Center map on my location"
-            className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center justify-center hover:bg-white active:scale-95 transition cursor-pointer"
-          >
-            <FontAwesomeIcon
-              icon={faLocationCrosshairs}
-              className={`text-sm ${userLocation ? "ev-icon-gradient" : "text-slate-600"}`}
-            />
-          </button>
+          <div className="relative group">
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap
+                         rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-md
+                         opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+            >
+              My location
+            </span>
+            <button
+              type="button"
+              onClick={recenter}
+              title="My location"
+              aria-label="Center map on my location"
+              className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center justify-center hover:bg-white active:scale-95 transition cursor-pointer"
+            >
+              <FontAwesomeIcon
+                icon={faLocationCrosshairs}
+                className={`text-sm ${userLocation ? "ev-icon-gradient" : "text-slate-600"}`}
+              />
+            </button>
+          </div>
 
-          <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 overflow-hidden divide-y divide-slate-100">
-            <button
-              type="button"
-              onClick={() => mapRef.current?.zoomIn()}
-              aria-label="Zoom in"
-              className="w-10 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faPlus} className="text-xs" />
-            </button>
-            <button
-              type="button"
-              onClick={() => mapRef.current?.zoomOut()}
-              aria-label="Zoom out"
-              className="w-10 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faMinus} className="text-xs" />
-            </button>
+          <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 divide-y divide-slate-100">
+            <div className="relative group">
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap
+                           rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-md
+                           opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+              >
+                Zoom in
+              </span>
+              <button
+                type="button"
+                onClick={() => mapRef.current?.zoomIn()}
+                title="Zoom in"
+                aria-label="Zoom in"
+                className="w-10 h-10 rounded-t-2xl flex items-center justify-center text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faPlus} className="text-xs" />
+              </button>
+            </div>
+            <div className="relative group">
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap
+                           rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-md
+                           opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+              >
+                Zoom out
+              </span>
+              <button
+                type="button"
+                onClick={() => mapRef.current?.zoomOut()}
+                title="Zoom out"
+                aria-label="Zoom out"
+                className="w-10 h-10 rounded-b-2xl flex items-center justify-center text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faMinus} className="text-xs" />
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ── MOBILE Right-Side Layers Circle (GMap style, below top chips) ── */}
-      {mapLoaded && !hideMobileControls && (
-        <div className="lg:hidden absolute top-[112px] right-3 z-20">
-          <button
-            type="button"
-            onClick={() => setShowStylePicker((p) => !p)}
-            aria-label="Map layers"
-            className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60 flex items-center justify-center active:scale-95 transition"
-          >
-            <FontAwesomeIcon icon={faLayerGroup} className="ev-icon-gradient text-sm" />
-          </button>
-          {showStylePicker && (
-            <div className="absolute right-0 mt-2 w-32 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-30">
-              {MAP_STYLES.map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => handleStyleChange(s)}
-                  className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold transition
-                    ${
-                      activeStyle === s.key
-                        ? "bg-emerald-50 text-teal-600"
-                        : "text-slate-600 hover:bg-slate-50"
-                    }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ── MOBILE Bottom-Right Floating Stack (Recenter + Primary Directions FAB) ── */}
+      {/* ── MOBILE Bottom-Right Floating Stack (My Location + Map Style/Layers) ── */}
       {mapLoaded && !hideMobileControls && (
         <div
           style={{
@@ -876,28 +855,68 @@ const MapView = forwardRef(function MapView(
           }}
           className="lg:hidden fixed right-3 z-20 flex flex-col items-center gap-2.5"
         >
-          <button
-            type="button"
-            onClick={recenter}
-            aria-label="Center map on my location"
-            className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60 flex items-center justify-center active:scale-95 transition"
-          >
-            <FontAwesomeIcon
-              icon={faLocationCrosshairs}
-              className={`text-sm ${userLocation ? "ev-icon-gradient" : "text-slate-600"}`}
-            />
-          </button>
-
-          {activeMode !== "directions" && (
+          <div className="relative group">
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap
+                         rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-md
+                         opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+            >
+              My location
+            </span>
             <button
               type="button"
-              onClick={onQuickDirections}
-              aria-label="Get directions"
-              className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-[0_6px_18px_rgba(20,184,166,0.45)] flex items-center justify-center active:scale-95 transition"
+              onClick={recenter}
+              title="My location"
+              aria-label="Center map on my location"
+              className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60 flex items-center justify-center active:scale-95 transition"
             >
-              <FontAwesomeIcon icon={faRoute} className="text-base" />
+              <FontAwesomeIcon
+                icon={faLocationCrosshairs}
+                className={`text-sm ${userLocation ? "ev-icon-gradient" : "text-slate-600"}`}
+              />
             </button>
-          )}
+          </div>
+
+          <div className="relative group">
+            <span
+              role="tooltip"
+              className={`pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap
+                         rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-md
+                         transition-opacity duration-150
+                         ${showStylePicker ? "opacity-0" : "opacity-0 group-hover:opacity-100"}`}
+            >
+              Map style
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowStylePicker((p) => !p)}
+              title="Map style"
+              aria-label="Map style"
+              className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60 flex items-center justify-center active:scale-95 transition"
+            >
+              <FontAwesomeIcon icon={faLayerGroup} className="ev-icon-gradient text-sm" />
+            </button>
+            {showStylePicker && (
+              <div className="absolute right-12 bottom-0 w-32 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-30">
+                {MAP_STYLES.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => handleStyleChange(s)}
+                    className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold transition
+                      ${
+                        activeStyle === s.key
+                          ? "bg-emerald-50 text-teal-600"
+                          : "text-slate-600 hover:bg-slate-50"
+                      }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

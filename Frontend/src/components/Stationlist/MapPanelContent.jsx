@@ -98,7 +98,7 @@ function MapPanelContent({
               placeholder="Starting point (e.g. Mumbai)"
               className="w-full pl-9 pr-20 py-2.5 text-sm bg-white border border-slate-200 rounded-xl
                          text-slate-800 placeholder:text-slate-400
-                         outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all"
+                         outline-none focus:border-teal-400 focus:shadow-2xl focus:shadow-emerald-900/20 transition-all duration-300"
             />
             <button
               type="button"
@@ -128,7 +128,7 @@ function MapPanelContent({
               placeholder="Destination (e.g. Pune)"
               className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl
                          text-slate-800 placeholder:text-slate-400
-                         outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all"
+                         outline-none focus:border-teal-400 focus:shadow-2xl focus:shadow-emerald-900/20 transition-all duration-300"
             />
           </div>
 
