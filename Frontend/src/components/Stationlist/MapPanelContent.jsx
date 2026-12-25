@@ -57,6 +57,11 @@ function MapPanelContent({
         station={station}
         embedded
         onClose={() => onSetMode("station")}
+        onGetDirections={() =>
+          directionsState?.onStart
+            ? directionsState.onStart()
+            : onSetMode("directions")
+        }
       />
     );
   }

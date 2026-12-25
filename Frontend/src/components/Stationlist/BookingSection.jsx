@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCalendarDays, faClock, faBolt, faIndianRupeeSign,
   faTicket, faXmark, faCheckCircle, faQrcode, faSpinner,
-  faChevronRight, faChevronLeft, faCircleCheck, faLock, faCopy, faCheck,
+  faChevronRight, faChevronLeft, faCircleCheck, faLock, faCopy, faCheck, faRoute,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   GPayLogo, PhonePeLogo, PaytmLogo, BhimLogo, AmazonPayLogo,
@@ -80,8 +81,70 @@ function QRCode({ upiHandle, amount, ticketId }) {
   );
 }
 
+function PaymentMethodMiniBadge({ method }) {
+  const m = (method || "").toLowerCase();
+  if (m.includes("google pay")) return <GPayLogo className="h-6 px-1.5" />;
+  if (m.includes("phonepe")) return <PhonePeLogo className="h-6 px-1.5" />;
+  if (m.includes("paytm")) return <PaytmLogo className="h-6 px-1.5" />;
+  if (m.includes("bhim")) return <BhimLogo className="h-6 px-1.5" />;
+  if (m.includes("amazon")) return <AmazonPayLogo className="h-6 px-1.5" />;
+  if (m.includes("rupay")) return <RuPayLogo className="h-6 px-2" />;
+  if (m.includes("visa")) return <VisaLogo className="h-6 px-2" />;
+  if (m.includes("mastercard")) return <MastercardLogo className="h-6 px-2" />;
+  if (m.includes("hdfc")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><HdfcLogo /></span>;
+  if (m.includes("icici")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><IciciLogo /></span>;
+  if (m.includes("state bank") || m.includes("sbi")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><SbiLogo /></span>;
+  if (m.includes("axis")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><AxisLogo /></span>;
+  if (m.includes("kotak")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><KotakLogo /></span>;
+  if (m.includes("pnb")) return <span className="inline-flex items-center h-6 px-1.5 rounded bg-white border border-slate-200/80"><PnbLogo /></span>;
+  return (
+    <span className="text-[11px] font-medium text-slate-600 truncate max-w-[110px]">
+      {method || "Paid"}
+    </span>
+  );
+}
+
+function TicketBarcodeStrip({ ticketId = "" }) {
+  // Deterministic decorative boarding-pass barcode derived from ticketId
+  const bars = useMemo(() => {
+    const seedStr = ticketId || "EV-BHARAT";
+    const result = [];
+    for (let i = 0; i < 42; i++) {
+      const ch = seedStr.charCodeAt(i % seedStr.length);
+      const val = (ch * (i + 3) + i * 7) % 10;
+      const width = val > 7 ? 3 : val > 4 ? 2 : 1;
+      const gap = val % 3 === 0 ? 3 : 2;
+      result.push({ width, gap, tall: i % 9 === 0 || i === 0 || i === 41 });
+    }
+    return result;
+  }, [ticketId]);
+
+  return (
+    <div className="pt-3.5 mt-3.5 border-t border-dashed border-slate-200/80 flex flex-col items-center gap-1.5">
+      <div className="flex items-stretch justify-center h-7 w-full overflow-hidden opacity-75" aria-hidden="true">
+        {bars.map((bar, idx) => (
+          <span
+            key={idx}
+            className="bg-slate-900 rounded-[0.5px] shrink-0"
+            style={{
+              width: `${bar.width}px`,
+              marginRight: idx === bars.length - 1 ? 0 : `${bar.gap}px`,
+              height: bar.tall ? "100%" : "82%",
+              alignSelf: "center",
+            }}
+          />
+        ))}
+      </div>
+      <p className="font-mono text-[9px] font-medium tracking-[0.26em] text-slate-400 uppercase">
+        {ticketId}
+      </p>
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-export default function BookingSection({ station, embedded = false, onClose = null }) {
+export default function BookingSection({ station, embedded = false, onClose = null, onGetDirections = null }) {
+  const navigate = useNavigate();
   // Live clock — ticks every 30s so past slots disappear automatically
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -199,6 +262,10 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   const [payError, setPayError] = useState(null);
   const [paid, setPaid] = useState(false);
 
+  // Interactive post-payment ticket pass state
+  const [ticketView, setTicketView] = useState("details"); // "details" | "qr"
+  const [copiedTicketId, setCopiedTicketId] = useState(false);
+
   // Cancel confirmation banner
   const [cancelNotice, setCancelNotice] = useState(null);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -241,6 +308,16 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       await navigator.clipboard.writeText(upiId);
       setCopiedUpi(true);
       setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      // Clipboard API unavailable — ignore silently
+    }
+  };
+
+  const handleCopyTicketId = async (ticketId) => {
+    try {
+      await navigator.clipboard.writeText(ticketId);
+      setCopiedTicketId(true);
+      setTimeout(() => setCopiedTicketId(false), 2000);
     } catch {
       // Clipboard API unavailable — ignore silently
     }
@@ -296,6 +373,8 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       }
       setCancelNotice(null);
       setPayError(null);
+      setTicketView("details");
+      setCopiedTicketId(false);
       setModalStep("ticket");
       setBooking(data.booking);
     } catch {
@@ -330,6 +409,8 @@ export default function BookingSection({ station, embedded = false, onClose = nu
 
     setBooking(null);
     setPaid(false);
+    setTicketView("details");
+    setCopiedTicketId(false);
     setModalStep("ticket");
     setSelectedUpi(null);
     setSelectedBank(null);
@@ -410,6 +491,8 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   const resetForNewBooking = () => {
     setBooking(null);
     setPaid(false);
+    setTicketView("details");
+    setCopiedTicketId(false);
     setModalStep("ticket");
     setSelectedUpi(null);
     setSelectedBank(null);
@@ -422,6 +505,33 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     setPayError(null);
     setSlotDate(getDefaultBookingDate(new Date()));
     setNow(new Date());
+  };
+
+  const handleOpenDirectionsFromTicket = () => {
+    setBooking(null);
+    setPaid(false);
+    setTicketView("details");
+    setCopiedTicketId(false);
+    setModalStep("ticket");
+    setSelectedUpi(null);
+    setSelectedBank(null);
+    setCardNumber("");
+    setCardName("");
+    setCardExpiry("");
+    setCardCvv("");
+    setCardFlipped(false);
+    setCardError(null);
+    setPayError(null);
+    onGetDirections?.();
+  };
+
+  const handleViewMyTickets = () => {
+    setBooking(null);
+    setPaid(false);
+    setTicketView("details");
+    setCopiedTicketId(false);
+    setModalStep("ticket");
+    navigate("/my-tickets");
   };
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -643,125 +753,311 @@ export default function BookingSection({ station, embedded = false, onClose = nu
           aria-modal="true"
           className="fixed inset-0 z-[10002] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
-          {/* ── STEP 1: BOOKING TICKET CARD (genuine transparent radial cutout notches — blurred map shows right through!) ── */}
+          {/* ── STEP 1: OBSIDIAN EV BOARDING PASS (seamless split-seam notches!) ── */}
           {modalStep === "ticket" && (
-            <div className="w-full max-w-sm drop-shadow-2xl">
-              {/* Ticket top stub (no white background bleeding behind corners) */}
-              <div className={`rounded-t-3xl px-5 py-4 flex items-center justify-between gap-2
-                ${isPaid
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400"
-                  : "bg-gradient-to-r from-slate-900 to-slate-800"
-                }`}>
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <FontAwesomeIcon icon={isPaid ? faCircleCheck : faTicket} className="text-white text-lg shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-white font-bold text-sm tracking-wide leading-tight">
-                      {isPaid ? "Booking Confirmed" : "Booking Pending"}
-                    </p>
-                    <p className="text-white/70 text-[10px] font-mono mt-0.5 truncate">{booking.ticketId}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full
-                    ${isPaid ? "bg-white/20 text-white" : "bg-yellow-400 text-yellow-900"}`}>
-                    {isPaid ? "PAID" : "PENDING"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCloseModal}
-                    disabled={cancelLoading}
-                    aria-label={isPaid ? "Close ticket" : "Cancel booking and close"}
-                    className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    {cancelLoading
-                      ? <FontAwesomeIcon icon={faSpinner} className="animate-spin text-xs" />
-                      : <FontAwesomeIcon icon={faXmark} className="text-sm" />
-                    }
-                  </button>
-                </div>
-              </div>
-
-              {/* Perforated ticket seam with genuine transparent semicircular side notches */}
+            <div className="w-full max-w-sm drop-shadow-2xl animate-[fadeInUp_0.3s_ease_forwards] my-auto">
+              {/* Top Obsidian stub — bottom edge carries top half of the radial cutout */}
               <div
-                className={`relative h-[22px] flex items-center ${isPaid ? "bg-[#f2fbf8]" : "bg-white"}`}
+                className="relative rounded-t-3xl px-5 pt-4 pb-5 text-white overflow-hidden"
                 style={{
+                  background: isPaid
+                    ? "radial-gradient(circle at 88% 8%, rgba(20, 184, 166, 0.28), transparent 54%), linear-gradient(160deg, #0b1220 0%, #162033 100%)"
+                    : "radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.16), transparent 52%), linear-gradient(160deg, #0b1220 0%, #1a2436 100%)",
                   WebkitMaskImage:
-                    "radial-gradient(circle 11px at 0 50%, transparent 10.5px, black 11px), radial-gradient(circle 11px at 100% 50%, transparent 10.5px, black 11px)",
+                    "radial-gradient(circle 10px at 0 100%, transparent 9.5px, black 10px), radial-gradient(circle 10px at 100% 100%, transparent 9.5px, black 10px)",
                   WebkitMaskComposite: "source-in",
                   maskImage:
-                    "radial-gradient(circle 11px at 0 50%, transparent 10.5px, black 11px), radial-gradient(circle 11px at 100% 50%, transparent 10.5px, black 11px)",
+                    "radial-gradient(circle 10px at 0 100%, transparent 9.5px, black 10px), radial-gradient(circle 10px at 100% 100%, transparent 9.5px, black 10px)",
                   maskComposite: "intersect",
                 }}
               >
-                <div className="w-full mx-4 border-t-2 border-dashed border-slate-200" />
-              </div>
+                {/* Thin crown accent bar */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-0 inset-x-0 h-[3px]
+                    ${isPaid
+                      ? "bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500"
+                      : "bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400"
+                    }`}
+                />
+                {/* Micro brand row */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shrink-0">
+                      <FontAwesomeIcon icon={faBolt} className="text-white text-[10px]" />
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 truncate">
+                      EV Bharat Pass
+                    </span>
+                  </div>
 
-              {/* Ticket body */}
-              <div className={`rounded-b-3xl px-5 pt-2 pb-5 ${isPaid ? "bg-[#f2fbf8]" : "bg-white"}`}>
-                <p className="font-bold text-slate-900 text-base leading-tight mb-0.5">{booking.stationName}</p>
-                <p className="text-xs text-slate-400 mb-4">
-                  {[booking.stationCity, booking.stationState].filter(Boolean).join(", ")}
-                </p>
-
-                <div className="grid grid-cols-2 gap-y-3 gap-x-4 text-xs mb-4">
-                  <div>
-                    <p className="text-slate-400 uppercase tracking-wide text-[9px] font-semibold">Date</p>
-                    <p className="font-semibold text-slate-700 mt-0.5">{formatDate(booking.slotDate)}</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400 uppercase tracking-wide text-[9px] font-semibold">Time</p>
-                    <p className="font-semibold text-slate-700 mt-0.5">{booking.slotTime}</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400 uppercase tracking-wide text-[9px] font-semibold">Charger</p>
-                    <p className="font-semibold text-slate-700 mt-0.5">{booking.chargerType}</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400 uppercase tracking-wide text-[9px] font-semibold">Duration</p>
-                    <p className="font-semibold text-slate-700 mt-0.5">{booking.duration} hr{booking.duration > 1 ? "s" : ""}</p>
-                  </div>
-                </div>
-
-                <div className={`flex items-center justify-between rounded-2xl px-4 py-3
-                  ${isPaid ? "bg-emerald-100/80" : "bg-slate-50 border border-slate-100"}`}>
-                  <div>
-                    <p className="text-[9px] uppercase font-semibold text-slate-400 tracking-wide">Amount</p>
-                    <p className={`text-lg font-bold ${isPaid ? "text-teal-600" : "text-slate-900"}`}>
-                      ₹{booking.amount}
-                    </p>
-                  </div>
-                  {isPaid ? (
-                    <div className="flex items-center gap-1.5 text-teal-600">
-                      <FontAwesomeIcon icon={faCheckCircle} className="text-xl" />
-                      <div className="text-right">
-                        <p className="text-xs font-bold">Payment Done</p>
-                        <p className="text-[10px] text-teal-600/80 truncate max-w-[120px]">{booking.paymentMethod}</p>
-                      </div>
-                    </div>
-                  ) : (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className={`text-[10px] font-bold tracking-[0.06em] px-2.5 py-0.5 rounded-full border
+                      ${isPaid
+                        ? "bg-emerald-400/15 text-emerald-300 border-emerald-400/25"
+                        : "bg-amber-400/15 text-amber-300 border-amber-400/25"
+                      }`}>
+                      {isPaid ? "CONFIRMED" : "PENDING"}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setPayError(null);
-                        setModalStep("methods");
-                      }}
-                      className="flex items-center gap-1.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all cursor-pointer"
+                      onClick={handleCloseModal}
+                      disabled={cancelLoading}
+                      aria-label={isPaid ? "Close ticket" : "Cancel booking and close"}
+                      className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
                     >
-                      <FontAwesomeIcon icon={faQrcode} /> Pay Now
-                      <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
+                      {cancelLoading
+                        ? <FontAwesomeIcon icon={faSpinner} className="animate-spin text-[11px]" />
+                        : <FontAwesomeIcon icon={faXmark} className="text-xs" />
+                      }
                     </button>
-                  )}
+                  </div>
                 </div>
 
+                {/* Hero station identity */}
+                <div className="mt-4">
+                  <h4 className="text-[22px] font-bold text-white leading-tight tracking-tight truncate">
+                    {booking.stationName}
+                  </h4>
+                  <p className="text-xs text-slate-400 mt-0.5 truncate">
+                    {[booking.stationCity, booking.stationState].filter(Boolean).join(", ")}
+                  </p>
+                </div>
+              </div>
+
+              {/* Crisp pure-white boarding pass body — top edge carries bottom half of the radial cutout */}
+              <div
+                className="bg-white rounded-b-3xl px-5 pt-4 pb-5"
+                style={{
+                  WebkitMaskImage:
+                    "radial-gradient(circle 10px at 0 0, transparent 9.5px, black 10px), radial-gradient(circle 10px at 100% 0, transparent 9.5px, black 10px)",
+                  WebkitMaskComposite: "source-in",
+                  maskImage:
+                    "radial-gradient(circle 10px at 0 0, transparent 9.5px, black 10px), radial-gradient(circle 10px at 100% 0, transparent 9.5px, black 10px)",
+                  maskComposite: "intersect",
+                }}
+              >
+                {/* Minimal neutral segmented toggle (only once confirmed & paid) */}
                 {isPaid && (
-                  <button
-                    type="button"
-                    onClick={resetForNewBooking}
-                    className="w-full mt-4 py-2.5 border border-emerald-300 text-teal-600 rounded-xl text-xs font-bold hover:bg-emerald-50 transition-all cursor-pointer"
-                  >
-                    + Book Another Slot
-                  </button>
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-4">
+                    <button
+                      type="button"
+                      onClick={() => setTicketView("details")}
+                      aria-pressed={ticketView === "details"}
+                      className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
+                        ${ticketView === "details"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-500 hover:text-slate-700"
+                        }`}
+                    >
+                      Pass Details
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTicketView("qr")}
+                      aria-pressed={ticketView === "qr"}
+                      className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer
+                        ${ticketView === "qr"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-500 hover:text-slate-700"
+                        }`}
+                    >
+                      <FontAwesomeIcon
+                        icon={faQrcode}
+                        className={`text-[11px] ${ticketView === "qr" ? "ev-icon-gradient" : ""}`}
+                      />
+                      Entry QR
+                    </button>
+                  </div>
+                )}
+
+                {isPaid && ticketView === "qr" ? (
+                  <div className="flex flex-col items-center text-center py-2 animate-[fadeInUp_0.2s_ease_forwards]">
+                    <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                      <img
+                        src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+                          JSON.stringify({
+                            ticketId: booking.ticketId,
+                            station: booking.stationName,
+                            date: booking.slotDate,
+                            time: booking.slotTime,
+                            charger: booking.chargerType,
+                            duration: booking.duration,
+                          })
+                        )}`}
+                        alt="Booking check-in QR code"
+                        width={160}
+                        height={160}
+                        className="rounded-lg"
+                      />
+                    </div>
+                    <p className="text-xs font-semibold text-slate-900 mt-3 leading-tight tabular-nums">
+                      {formatDate(booking.slotDate)} · {booking.slotTime}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Show this QR pass at the charger on arrival
+                    </p>
+                  </div>
+                ) : (
+                  <div className={isPaid ? "animate-[fadeInUp_0.2s_ease_forwards] space-y-3" : "space-y-3"}>
+                    {/* Unified 2x2 Boarding-Pass Spec Grid */}
+                    <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50/70 overflow-hidden divide-y divide-slate-100">
+                      <div className="grid grid-cols-2 divide-x divide-slate-100">
+                        <div className="px-3.5 py-2.5 min-w-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Date
+                          </p>
+                          <p className="text-[13px] font-bold text-slate-900 mt-0.5 tabular-nums leading-snug">
+                            {formatDate(booking.slotDate)}
+                          </p>
+                        </div>
+                        <div className="px-3.5 py-2.5 min-w-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Slot Time
+                          </p>
+                          <p className="text-[15px] font-bold text-slate-900 mt-0.5 tabular-nums leading-tight">
+                            {booking.slotTime}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 divide-x divide-slate-100 bg-slate-50/50">
+                        <div className="px-3.5 py-2.5 min-w-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Charger
+                          </p>
+                          <p className="text-xs font-semibold text-slate-800 mt-0.5 flex items-center gap-1.5 min-w-0">
+                            <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient text-[10px] shrink-0" />
+                            <span className="truncate">{booking.chargerType}</span>
+                          </p>
+                        </div>
+                        <div className="px-3.5 py-2.5 min-w-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Duration
+                          </p>
+                          <p className="text-xs font-semibold text-slate-800 mt-0.5 flex items-center gap-1.5 tabular-nums">
+                            <FontAwesomeIcon icon={faClock} className="ev-icon-gradient text-[10px] shrink-0" />
+                            <span>{booking.duration} {booking.duration === 1 ? "Hour" : "Hours"}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Connected Receipt Strip (stacked Ticket ID on left | Amount + Payment badge on right) */}
+                    {isPaid ? (
+                      <div className="rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-slate-50 via-white to-emerald-50/60 px-3.5 py-3 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Ticket ID
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                            <span className="font-mono text-xs font-bold text-slate-800 truncate">
+                              {booking.ticketId}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyTicketId(booking.ticketId)}
+                              aria-label="Copy ticket ID"
+                              title="Copy ticket ID"
+                              className="text-slate-400 hover:text-teal-600 transition-colors shrink-0 cursor-pointer"
+                            >
+                              <FontAwesomeIcon
+                                icon={copiedTicketId ? faCheck : faCopy}
+                                className={`text-[11px] ${copiedTicketId ? "text-teal-500" : ""}`}
+                              />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="pl-3 border-l border-emerald-200/60 text-right shrink-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-teal-600">
+                            Paid
+                          </p>
+                          <div className="flex items-center justify-end gap-2 mt-0.5">
+                            <PaymentMethodMiniBadge method={booking.paymentMethod} />
+                            <span className="text-base font-bold text-slate-900 leading-none tabular-nums">
+                              ₹{booking.amount}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Total Due · <span className="font-mono text-slate-500 normal-case tracking-normal">{booking.ticketId}</span>
+                          </p>
+                          <p className="text-lg font-bold text-slate-900 leading-tight tabular-nums mt-0.5">
+                            ₹{booking.amount}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPayError(null);
+                            setModalStep("methods");
+                          }}
+                          className="flex items-center gap-1.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all shrink-0 cursor-pointer"
+                        >
+                          <FontAwesomeIcon icon={faQrcode} /> Pay Now
+                          <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Single brand-gradient hero CTA + calm neutral secondary choices */}
+                {isPaid && (
+                  <>
+                    <div className="mt-4 space-y-2">
+                      <button
+                        type="button"
+                        onClick={handleViewMyTickets}
+                        className="group w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-200/60 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                      >
+                        <FontAwesomeIcon icon={faTicket} className="text-xs" />
+                        <span>View My Tickets</span>
+                        <FontAwesomeIcon
+                          icon={faChevronRight}
+                          className="text-[10px] transition-transform duration-200 group-hover:translate-x-0.5"
+                        />
+                      </button>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {onGetDirections ? (
+                          <button
+                            type="button"
+                            onClick={handleOpenDirectionsFromTicket}
+                            className="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all cursor-pointer"
+                          >
+                            <FontAwesomeIcon icon={faRoute} className="ev-icon-gradient text-[11px]" />
+                            Directions
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleCloseModal}
+                            className="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all cursor-pointer"
+                          >
+                            Done
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={resetForNewBooking}
+                          className="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          + Book Another
+                        </button>
+                      </div>
+                    </div>
+
+                    {ticketView === "details" && (
+                      <TicketBarcodeStrip ticketId={booking.ticketId} />
+                    )}
+                  </>
                 )}
               </div>
             </div>
