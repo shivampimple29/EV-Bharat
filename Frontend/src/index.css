@@ -145,12 +145,16 @@ body.ev-map-page .ev-scroll-top {
 /* ── Google Maps-style clean Mapbox controls on /stations/:id ── */
 .ev-map-page .mapboxgl-ctrl-bottom-left,
 .ev-map-page .mapboxgl-ctrl-bottom-right {
-  opacity: 0.72;
-  transition: opacity 0.2s ease;
+  opacity: 0.9;
+  transition: opacity 0.2s ease, bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1), left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (max-width: 1023px) {
-  .ev-map-page .mapboxgl-ctrl-bottom-left,
+  .ev-map-page .mapboxgl-ctrl-bottom-left {
+    display: block;
+    left: 6px;
+    bottom: calc(var(--ev-sheet-offset, 0px) + 6px);
+  }
   .ev-map-page .mapboxgl-ctrl-bottom-right {
     display: none;
   }

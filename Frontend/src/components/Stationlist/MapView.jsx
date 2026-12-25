@@ -89,6 +89,7 @@ const MapView = forwardRef(function MapView(
     mobileSheetOffset = 0,
     mobileSheetSnap = "half",
     onSelectStation,
+    onStationsLoaded,
     onDirectionsUpdate,
     onPlannerUpdate,
   },
@@ -114,6 +115,7 @@ const MapView = forwardRef(function MapView(
   const userLocationRef = useRef(null);
   const selectedStationRef = useRef(selectedStation);
   const onSelectStationRef = useRef(onSelectStation);
+  const onStationsLoadedRef = useRef(onStationsLoaded);
   const onDirectionsUpdateRef = useRef(onDirectionsUpdate);
   const onPlannerUpdateRef = useRef(onPlannerUpdate);
   const lastCenteredIdRef = useRef(null);
@@ -124,6 +126,9 @@ const MapView = forwardRef(function MapView(
   useEffect(() => {
     onSelectStationRef.current = onSelectStation;
   }, [onSelectStation]);
+  useEffect(() => {
+    onStationsLoadedRef.current = onStationsLoaded;
+  }, [onStationsLoaded]);
   useEffect(() => {
     onDirectionsUpdateRef.current = onDirectionsUpdate;
   }, [onDirectionsUpdate]);
@@ -637,6 +642,7 @@ const MapView = forwardRef(function MapView(
           const res = await fetch(url);
           const data = await res.json();
           const list = data.stations || [];
+          onStationsLoadedRef.current?.(list);
           addMarkers(list);
         } catch (err) {
           console.error("Stations load failed:", err);
@@ -724,7 +730,12 @@ const MapView = forwardRef(function MapView(
   const mobileBottomPx = Math.max(118, mobileSheetOffset + 14);
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-slate-100">
+    <div
+      className="relative w-full h-full overflow-hidden bg-slate-100"
+      style={{
+        "--ev-sheet-offset": `${hideMobileControls ? 0 : mobileSheetOffset}px`,
+      }}
+    >
       {/* Live full-bleed map canvas */}
       <div ref={mapContainer} className="w-full h-full" />
 

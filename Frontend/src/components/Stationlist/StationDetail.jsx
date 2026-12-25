@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -14,6 +14,7 @@ import {
   faBuilding,
   faLocationDot,
   faPlug,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import MapView from "./MapView";
 import MapPanelContent from "./MapPanelContent";
@@ -37,6 +38,29 @@ function StationDetail() {
   // Mobile draggable sheet state ("collapsed" shows compact summary; "expanded" shows stats, hours, ports & reviews)
   const [mobileSnap, setMobileSnap] = useState("collapsed");
   const [mobileSheetOffset, setMobileSheetOffset] = useState(160);
+
+  // In-memory stations cache from MapView for instant token-free search autocomplete
+  const [loadedStations, setLoadedStations] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchInputRef = useRef(null);
+  const searchBoxRef = useRef(null);
+
+  // Close search dropdown on outside click
+  useEffect(() => {
+    const onOutsideClick = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setSearchFocused(false);
+        setSearchQuery("");
+      }
+    };
+    document.addEventListener("mousedown", onOutsideClick);
+    document.addEventListener("touchstart", onOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", onOutsideClick);
+      document.removeEventListener("touchstart", onOutsideClick);
+    };
+  }, []);
 
   // Navigation / directions state owned here so MapPanelContent stays pure
   const [directionsState, setDirectionsState] = useState({
@@ -120,10 +144,28 @@ function StationDetail() {
       setActiveTab("ports");
       setDesktopCollapsed(false);
       setMobileSnap("collapsed");
+      setSearchFocused(false);
+      setSearchQuery("");
+      searchInputRef.current?.blur();
       navigate(`/stations/${clickedStation._id}`, { replace: false });
     },
     [navigate]
   );
+
+  // Instant token-free station recommendations matched locally from already-loaded map stations
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return loadedStations
+      .filter((s) => {
+        const name = (s.name || "").toLowerCase();
+        const op = (s.operator || "").toLowerCase();
+        const city = (s.address?.city || "").toLowerCase();
+        const state = (s.address?.state || "").toLowerCase();
+        return name.includes(q) || op.includes(q) || city.includes(q) || state.includes(q);
+      })
+      .slice(0, 6);
+  }, [loadedStations, searchQuery]);
 
   const handleSetMode = useCallback((mode) => {
     setActiveMode(mode);
@@ -309,14 +351,15 @@ function StationDetail() {
         mobileSheetOffset={mobileSheetOffset}
         mobileSheetSnap={mobileSnap}
         onSelectStation={handleSelectStation}
+        onStationsLoaded={setLoadedStations}
         onDirectionsUpdate={handleDirectionsUpdate}
         onPlannerUpdate={handlePlannerUpdate}
       />
 
       {/* ── MOBILE Top Floating Pill Bar + Quick Action Chips (GMap style) ── */}
       <div className="lg:hidden fixed inset-x-0 top-3 z-20 px-3 pointer-events-none">
-        {/* Top search/back pill — landing-page emerald glow shadow on click/focus */}
-        <div className="pointer-events-auto relative group">
+        {/* Top interactive search bar — station name acts as temporary placeholder until tapped */}
+        <div ref={searchBoxRef} className="pointer-events-auto relative group">
           <div
             aria-hidden="true"
             className="absolute -inset-1 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 blur opacity-0 group-focus-within:opacity-55 group-active:opacity-50 transition-all duration-500 ease-in-out pointer-events-none"
@@ -331,27 +374,85 @@ function StationDetail() {
               <FontAwesomeIcon icon={faChevronLeft} className="text-sm" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMode("station");
-                setMobileSnap("collapsed");
-                mapRef.current?.flyToStation(station);
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchFocused ? searchQuery : station.name}
+              onFocus={() => {
+                setSearchFocused(true);
+                setSearchQuery("");
               }}
-              className="flex-1 min-w-0 text-left text-sm font-medium text-slate-700 truncate pr-1"
-            >
-              {station.name}
-            </button>
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && searchResults.length > 0) {
+                  handleSelectStation(searchResults[0]);
+                } else if (e.key === "Escape") {
+                  setSearchFocused(false);
+                  setSearchQuery("");
+                  searchInputRef.current?.blur();
+                }
+              }}
+              placeholder={station.name}
+              aria-label="Search stations"
+              autoComplete="off"
+              className="flex-1 min-w-0 bg-transparent outline-none text-sm font-medium text-slate-800 placeholder:text-slate-400 truncate pr-1"
+            />
 
-            <button
-              type="button"
-              onClick={() => handleSetMode("planner")}
-              aria-label="Plan route"
-              className="w-8 h-8 flex items-center justify-center shrink-0 active:scale-95 transition"
-            >
-              <FontAwesomeIcon icon={faMagnifyingGlass} className="ev-icon-gradient text-sm" />
-            </button>
+            {searchFocused && searchQuery ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 shrink-0 active:scale-95 transition"
+              >
+                <FontAwesomeIcon icon={faXmark} className="text-xs" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => searchInputRef.current?.focus()}
+                aria-label="Focus search"
+                className="w-8 h-8 flex items-center justify-center shrink-0 active:scale-95 transition"
+              >
+                <FontAwesomeIcon icon={faMagnifyingGlass} className="ev-icon-gradient text-sm" />
+              </button>
+            )}
           </div>
+
+          {/* Instant token-free station recommendations dropdown */}
+          {searchFocused && searchQuery.trim().length > 0 && (
+            <div className="absolute inset-x-0 top-[calc(100%+8px)] z-40 rounded-2xl bg-white border border-slate-200/80 shadow-[0_12px_32px_rgba(15,23,42,0.16)] overflow-hidden divide-y divide-slate-100 max-h-72 overflow-y-auto">
+              {searchResults.length > 0 ? (
+                searchResults.map((s) => (
+                  <button
+                    key={s._id}
+                    type="button"
+                    onClick={() => handleSelectStation(s)}
+                    className="w-full px-3.5 py-2.5 flex items-center gap-3 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                  >
+                    <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient text-sm shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900 truncate leading-tight">
+                        {s.name}
+                      </p>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
+                        {[s.operator, s.address?.city, s.address?.state]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <p className="px-4 py-3 text-xs text-slate-500 text-center">
+                  No matching stations found nearby
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Evenly spaced full-width 3-pill action bar */}
