@@ -1,85 +1,182 @@
+import { useEffect, useState, useRef, useCallback } from "react";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faLocationDot, faStar, faBolt, faPlug, faBuilding,
-  faWifi, faParking, faUtensils, faShield, faRestroom,
-  faCircleCheck, faClock, faIndianRupeeSign, faChevronLeft,
-  faImage, faRoute, faTicket, faChevronRight,
+  faBolt,
+  faChevronLeft,
+  faChevronRight,
+  faRoute,
+  faTicket,
+  faMagnifyingGlass,
+  faStar,
 } from "@fortawesome/free-solid-svg-icons";
-
-import { useEffect, useState } from "react";
-import { useNavigate, useParams, Link  } from "react-router-dom";
 import MapView from "./MapView";
+import MapPanelContent from "./MapPanelContent";
+import MobileBottomSheet from "./MobileBottomSheet";
 import EVLoader from "../EVLoader";
-
-const facilityIconMap = {
-  wifi: faWifi,
-  parking: faParking,
-  cafe: faUtensils,
-  food: faUtensils,
-  security: faShield,
-  restroom: faRestroom,
-  toilet: faRestroom,
-};
-
-const chargerTypeColors = {
-  CCS: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
-  CCS2: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
-  CHAdeMO: { bg: "bg-orange-50", border: "border-orange-200", text: "text-orange-700" },
-  Type2: { bg: "bg-purple-50", border: "border-purple-200", text: "text-purple-700" },
-  AC: { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-600" },
-  DC: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-teal-600" },
-};
 
 function StationDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const mapRef = useRef(null);
 
   const [station, setStation] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("ports");
-  const [imgError, setImgError] = useState(false);
-  const [visible, setVisible] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
-  const [navMode, setNavMode] = useState(false);   // ← NEW
 
+  const [activeTab, setActiveTab] = useState("ports");
+  const [activeMode, setActiveMode] = useState("station"); // "station" | "directions" | "planner"
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+
+  // Mobile draggable sheet state
+  const [mobileSnap, setMobileSnap] = useState("half"); // "collapsed" | "half" | "expanded"
+  const [mobileSheetOffset, setMobileSheetOffset] = useState(320);
+
+  // Nearby station count surfaced on mobile quick chips
+  const [nearbyCount, setNearbyCount] = useState(0);
+
+  // Navigation / directions state owned here so MapPanelContent stays pure
+  const [directionsState, setDirectionsState] = useState({
+    loading: false,
+    gpsLoading: false,
+    error: null,
+    routeInfo: null,
+    userLocation: null,
+    navActive: false,
+  });
+
+  // Route planner state owned here
+  const [plannerState, setPlannerState] = useState({
+    sourceInput: "",
+    destInput: "",
+    loading: false,
+    error: null,
+    routeInfo: null,
+  });
+
+  // Mark body so Footer/Chatbot/ScrollToTop stay cleanly hidden on full-viewport map page
   useEffect(() => {
-    window.scrollTo(0, 0);
-    setVisible(false);
-    setNavMode(false);   // reset nav when station changes
+    document.body.classList.add("ev-map-page");
+    return () => {
+      document.body.classList.remove("ev-map-page");
+    };
+  }, []);
 
-    const fetchStation = async () => {
-      setLoading(true);
+  // Fetch station + reviews whenever route `:id` changes (keeps MapView mounted!)
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadStation = async () => {
+      // Only show fullscreen loader on initial entry (not when tapping another pin on live map!)
+      if (!station) setLoading(true);
       try {
-        const response = await fetch(`https://ev-bharat-backend-j5s4.onrender.com/api/stations/${id}`);
-        const result = await response.json();
-        setStation(result.station || null);
+        const res = await fetch(`https://ev-bharat-backend-j5s4.onrender.com/api/stations/${id}`);
+        const result = await res.json();
+        if (!cancelled && result.station) {
+          setStation(result.station);
+        } else if (!cancelled && !result.station) {
+          setStation(null);
+        }
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
-        setTimeout(() => setVisible(true), 50);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    const fetchReviews = async () => {
+    const loadReviews = async () => {
+      setReviewsLoading(true);
       try {
-        const res = await fetch(`https://ev-bharat-backend-j5s4.onrender.com/api/stations/${id}/reviews`);
+        const res = await fetch(
+          `https://ev-bharat-backend-j5s4.onrender.com/api/stations/${id}/reviews`
+        );
         const data = await res.json();
-        setReviews(data.reviews || []);
+        if (!cancelled) setReviews(data.reviews || []);
       } catch (err) {
         console.error("Reviews fetch error:", err);
       } finally {
-        setReviewsLoading(false);
+        if (!cancelled) setReviewsLoading(false);
       }
     };
 
-    fetchStation();
-    fetchReviews();
+    loadStation();
+    loadReviews();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  // ── Loading ──────────────────────────────────────────────────────────────
-  if (loading) {
+  // Smooth marker click handler — swaps station IN PLACE with ZERO Mapbox reload!
+  const handleSelectStation = useCallback(
+    (clickedStation) => {
+      if (!clickedStation?._id) return;
+      setStation(clickedStation);
+      setActiveMode("station");
+      setActiveTab("ports");
+      setDesktopCollapsed(false);
+      setMobileSnap("half");
+      navigate(`/stations/${clickedStation._id}`, { replace: false });
+    },
+    [navigate]
+  );
+
+  const handleSetMode = useCallback((mode) => {
+    setActiveMode(mode);
+    setDesktopCollapsed(false);
+    if (mode === "directions") {
+      setMobileSnap("half");
+    } else if (mode === "planner") {
+      setMobileSnap("half");
+    }
+  }, []);
+
+  const handleStartDirections = useCallback(() => {
+    setActiveMode("directions");
+    setDesktopCollapsed(false);
+    setMobileSnap("half");
+    mapRef.current?.startNavigation(station);
+  }, [station]);
+
+  const handleClearDirections = useCallback(() => {
+    mapRef.current?.clearNavigation();
+  }, []);
+
+  const handleUseGPSForSource = useCallback(() => {
+    mapRef.current?.useGPSForSource();
+  }, []);
+
+  const handleSearchRoute = useCallback(() => {
+    mapRef.current?.searchAlongRoute(plannerState.sourceInput, plannerState.destInput);
+  }, [plannerState.sourceInput, plannerState.destInput]);
+
+  const handleClearPlanner = useCallback(() => {
+    mapRef.current?.clearRoutePlanner();
+    setPlannerState({
+      sourceInput: "",
+      destInput: "",
+      loading: false,
+      error: null,
+      routeInfo: null,
+    });
+  }, []);
+
+  const handleDirectionsUpdate = useCallback((patch) => {
+    setDirectionsState((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handlePlannerUpdate = useCallback((patch) => {
+    setPlannerState((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleSheetVisibleHeight = useCallback((visiblePx) => {
+    setMobileSheetOffset(visiblePx);
+  }, []);
+
+  // ── Loading (initial entry only) ───────────────────────────────────────────
+  if (loading && !station) {
     return (
       <EVLoader
         fullScreen
@@ -89,19 +186,22 @@ function StationDetail() {
     );
   }
 
-  // ── Not found ─────────────────────────────────────────────────────────────
+  // ── Not found ──────────────────────────────────────────────────────────────
   if (!station) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-center justify-center mx-auto mb-4">
-            <FontAwesomeIcon icon={faBolt} className="text-gray-300 text-xl" />
+      <div className="fixed inset-0 flex items-center justify-center bg-slate-50 px-6">
+        <div className="text-center max-w-xs">
+          <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center mx-auto mb-4">
+            <FontAwesomeIcon icon={faBolt} className="text-slate-300 text-xl" />
           </div>
-          <p className="text-gray-700 font-semibold">Station not found</p>
-          <p className="text-gray-400 text-sm mt-1">This station may have been removed.</p>
-          <button onClick={() => navigate(-1)}
-            className="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-sm hover:shadow-lg hover:shadow-emerald-100 hover:scale-105 active:scale-95 transition-all duration-200">
-            ← Go Back
+          <p className="text-slate-900 font-bold text-base">Station not found</p>
+          <p className="text-slate-500 text-sm mt-1">This station may have been removed.</p>
+          <button
+            type="button"
+            onClick={() => navigate("/stations")}
+            className="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-sm active:scale-95 transition-all cursor-pointer"
+          >
+            Back to Stations
           </button>
         </div>
       </div>
@@ -110,340 +210,217 @@ function StationDetail() {
 
   const chargers = station.chargers || [];
   const totalPorts = chargers.reduce((sum, c) => sum + (c.totalPorts || 1), 0);
-  const coverImage = !imgError && station.mediaItems?.[0]?.itemURL;
-  const chargerTypes = [...new Set(chargers.map(c => c.type).filter(Boolean))];
-  const maxPower = chargers.length ? Math.max(...chargers.map(c => c.power || 0)) : null;
+  const maxPower = chargers.length ? Math.max(...chargers.map((c) => c.power || 0)) : null;
 
-  return (
-    <div className="min-h-screen bg-gray-50 py-4 px-4 md:px-8">
-      <div className="max-w-6xl mx-auto">
+  const directionsApi = {
+    ...directionsState,
+    onStart: handleStartDirections,
+    onClear: handleClearDirections,
+  };
 
-        {/* Back button */}
-        <button onClick={() => navigate(-1)}
-          className="group inline-flex items-center gap-2 mb-2 text-gray-400 hover:text-teal-500 text-sm font-medium transition-all duration-200">
-          <FontAwesomeIcon icon={faChevronLeft} className="text-xs transition-transform duration-200 group-hover:-translate-x-1" />
-          Back to Stations
-        </button>
+  const plannerApi = {
+    ...plannerState,
+    setSourceInput: (v) => setPlannerState((p) => ({ ...p, sourceInput: v })),
+    setDestInput: (v) => setPlannerState((p) => ({ ...p, destInput: v })),
+    onUseGPS: handleUseGPSForSource,
+    onSearch: handleSearchRoute,
+    onClear: handleClearPlanner,
+  };
 
-        {/* Main grid — no transform once visible so fullscreen map inside isn't trapped */}
-        <div className={`flex flex-col lg:flex-row gap-6 items-start transition-opacity duration-700 ease-out
-          ${visible ? "opacity-100" : "opacity-0 translate-y-4"}`}>
-
-          {/* ── LEFT PANEL 30% ──────────────────────────────────────────── */}
-          <div className="w-full lg:w-[30%] flex flex-col gap-5">
-            <div className="group bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-xl hover:shadow-emerald-50/80 hover:border-emerald-100 transition-all duration-300">
-
-              {/* Accent bar */}
-              <div className="h-1 w-full bg-gradient-to-br from-teal-500 to-emerald-400 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-out" />
-
-              {/* Cover image */}
-              {coverImage ? (
-                <div className="relative w-full h-44 overflow-hidden">
-                  <img src={coverImage} alt={station.name} onError={() => setImgError(true)}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-in-out" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-                </div>
-              ) : (
-                <div className="w-full h-28 bg-gradient-to-br from-emerald-50 to-teal-50 flex items-center justify-center border-b border-gray-100 group-hover:from-emerald-100 group-hover:to-teal-100 transition-all duration-500">
-                  <FontAwesomeIcon icon={faImage} className="text-emerald-200 text-3xl group-hover:text-emerald-300 group-hover:scale-110 transition-all duration-300" />
-                </div>
-              )}
-
-              <div className="px-5 py-2">
-
-                {/* Status + rating */}
-                <div className="flex items-center justify-between mb-4">
-
-                  {/* Operational */}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-teal-500 text-xs font-bold group-hover:bg-emerald-100 transition-colors duration-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Operational
-                  </div>
-
-                  {/* Max power badge */}
-                  {maxPower > 0 && (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-100 text-amber-600 text-xs font-bold hover:bg-amber-100 transition-colors duration-200">
-                      <FontAwesomeIcon icon={faBolt} className="text-[10px] leading-none" />
-                      Up to {maxPower} kW
-                    </div>
-                  )}
-
-                </div>
-
-                {/* Name */}
-                <h1 className="text-xl font-bold text-gray-900 leading-snug mb-1 group-hover:text-teal-600 transition-colors duration-300">
-                  {station.name}
-                </h1>
-
-                {/* Operator */}
-                {station.operator && (
-                  <p className="flex items-center gap-1.5 text-teal-500 text-sm font-medium mb-3">
-                    <FontAwesomeIcon icon={faBuilding} className="text-xs ev-icon-gradient" />
-                    {station.operator}
-                  </p>
-                )}
-
-                {/* Location */}
-                <p className="flex items-start gap-1.5 text-gray-400 text-sm mb-5">
-                  <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient mt-0.5 shrink-0" />
-                  <span>
-                    {[station.address?.city, station.address?.state, station.address?.country]
-                      .filter(Boolean).join(", ") || "Location not available"}
-                  </span>
-                </p>
-
-                <div className="h-px bg-gradient-to-r from-emerald-100/60 via-gray-100 to-teal-100/60 mb-2" />
-
-                {/* Stats grid */}
-                <div className="grid grid-cols-3 gap-2.5 mb-1">
-                  {[
-                    { icon: faPlug, value: chargerTypes.length || chargers.length, label: "Types", iconColor: "ev-icon-gradient", bg: "bg-emerald-50 border-emerald-100" },
-                    { icon: faBolt, value: totalPorts, label: "Ports", iconColor: "ev-icon-gradient", bg: "bg-teal-50 border-teal-100" },
-                    { icon: faStar, value: station.averageRating ? `${station.averageRating.toFixed(1)}` : "N/A", label: "Rating", iconColor: "text-amber-400", bg: "bg-amber-50 border-amber-100" },
-                  ].map(stat => (
-                    <div key={stat.label}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border ${stat.bg} hover:scale-105 hover:shadow-sm transition-all duration-200 cursor-default`}>
-                      <FontAwesomeIcon icon={stat.icon} className={`${stat.iconColor} mb-1.5 text-sm`} />
-                      <span className="text-gray-800 font-bold text-base leading-none">{stat.value}</span>
-                      <span className="text-gray-400 text-[9px] font-semibold mt-1 uppercase tracking-wider">{stat.label}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Price */}
-                {station.pricePerUnit && (
-                  <div className="flex items-center justify-between px-4 py-3 rounded-xl mb-3 bg-emerald-50 border border-emerald-100 hover:bg-emerald-100/60 hover:border-emerald-200 hover:shadow-sm transition-all duration-200">
-                    <span className="flex items-center gap-2 text-gray-500 text-sm">
-                      <FontAwesomeIcon icon={faIndianRupeeSign} className="ev-icon-gradient text-xs" />
-                      Charging Rate
-                    </span>
-                    <span className="ev-text-gradient font-bold text-sm">₹{station.pricePerUnit}/kWh</span>
-                  </div>
-                )}
-
-                {/* Opening Hours */}
-                {station.openingHours && (
-                  <div className="flex items-center justify-between px-4 py-3 rounded-xl mb-5 bg-gray-50 border border-gray-100 hover:bg-gray-100/60 hover:border-gray-200 transition-all duration-200">
-                    <span className="flex items-center gap-2 text-gray-500 text-sm">
-                      <FontAwesomeIcon icon={faClock} className="text-gray-400 text-xs" />
-                      Hours
-                    </span>
-                    <span className="text-gray-700 font-semibold text-sm">{station.openingHours}</span>
-                  </div>
-                )}
-
-                {/* Facilities */}
-                {station.facilities?.length > 0 && (
-                  <div>
-                    <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-3">Facilities</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {station.facilities.map((facility, i) => {
-                        const icon = facilityIconMap[facility.toLowerCase()] || faCircleCheck;
-                        return (
-                          <div key={i}
-                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-gray-500 text-xs font-medium hover:bg-emerald-50 hover:border-emerald-100 hover:text-teal-500 hover:scale-105 transition-all duration-200 cursor-default">
-                            <FontAwesomeIcon icon={icon} className="ev-icon-gradient text-[9px]" />
-                            <span className="capitalize">{facility}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-              </div>
-            </div>
-            <div className="mt-2 pt-2 border-t border-gray-100">
-              <p className="text-xs text-gray-400 text-center mb-3 font-medium">
-                Ready to charge? Reserve your slot in advance.
-              </p>
-              <Link to={`/stations/${id}/book`}
-                className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-2xl
-               font-bold text-sm bg-gradient-to-br from-teal-500 to-emerald-400
-               text-white shadow-lg shadow-emerald-100 active:scale-95 transition-all">
-                <FontAwesomeIcon icon={faTicket} /> Book a Charging Slot →
-              </Link>
-            </div>
-          </div>
-
-          {/* ── RIGHT PANEL 70% ─────────────────────────────────────────── */}
-          <div className="w-full lg:w-[70%] flex flex-col gap-5">
-
-            {/* ── MAP + NAVIGATION SECTION ── */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md hover:border-gray-300 transition-all duration-300">
-
-              {/* Map header row with Get Directions button */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
-                <div>
-                  <p className="text-sm font-semibold text-gray-800">
-                    {navMode ? "Navigation" : "Station Location"}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {navMode
-                      ? "Route from your location to this station"
-                      : `${[station.address?.city, station.address?.state].filter(Boolean).join(", ")}`}
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => setNavMode(prev => !prev)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-95
-                    ${navMode
-                      ? "bg-red-50 text-red-500 border border-red-100 hover:bg-red-100"
-                      : "bg-gradient-to-br from-teal-500 to-emerald-400 text-white hover: shadow-sm hover:shadow-blue-200 cursor-pointer"
-                    }`}
-                >
-                  <FontAwesomeIcon icon={faRoute} />
-                  {navMode ? "Cancel" : "Get Directions"}
-                </button>
-              </div>
-
-              {/* Map — expands when in nav mode */}
-              <div className="w-full">
-                <MapView
-                  mapHeight={navMode ? "h-[325px]" : "h-75"}
-                  destinationStation={navMode ? station : null}
-                  onBack={() => navigate(-1)}
-                />
-              </div>
-
-            </div>
-
-            {/* ── TABS ── */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md hover:border-gray-300 transition-all duration-300">
-
-              <div className="flex border-b border-gray-100 bg-gray-50/50">
-                {[
-                  { key: "ports", label: "Charging Ports", count: chargers.length },
-                  { key: "reviews", label: "Reviews", count: reviews.length },
-                ].map(tab => (
-                  <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                    className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-semibold relative transition-all duration-200
-                      ${activeTab === tab.key ? "text-teal-500 bg-white" : "text-gray-400 hover:text-gray-600 hover:bg-white/60"}`}>
-                    {tab.label}
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold transition-all duration-200
-                      ${activeTab === tab.key ? "bg-emerald-100 text-teal-500" : "bg-gray-100 text-gray-400"}`}>
-                      {tab.count}
-                    </span>
-                    <span className={`absolute bottom-0 left-6 right-6 h-0.5 rounded-t-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-300 ease-in-out
-                      ${activeTab === tab.key ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"}`} />
-                  </button>
-                ))}
-              </div>
-
-              <div className="p-5">
-
-                {/* ── Charging Ports ── */}
-                {activeTab === "ports" && (
-                  <div className="space-y-2.5">
-                    {chargers.length > 0 ? (
-                      chargers.map((charger, index) => {
-                        const colors = chargerTypeColors[charger.type] || { bg: "bg-gray-50", border: "border-gray-200", text: "text-gray-600" };
-                        return (
-                          <div key={index}
-                            className="group/port flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-emerald-200 hover:shadow-md hover:shadow-emerald-50 hover:-translate-y-0.5 transition-all duration-200 opacity-0 animate-[fadeInUp_0.4s_ease_forwards]"
-                            style={{ animationDelay: `${index * 60}ms` }}>
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 group-hover/port:border-emerald-200 group-hover/port:bg-emerald-50 group-hover/port:scale-110 flex items-center justify-center text-gray-400 group-hover/port:text-teal-500 text-xs font-bold transition-all duration-200">
-                                {String(index + 1).padStart(2, "0")}
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-2 mb-0.5">
-                                  <span className="text-gray-800 text-sm font-semibold">Port {index + 1}</span>
-                                  {charger.type && (
-                                    <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold tracking-wide ${colors.bg} ${colors.border} ${colors.text}`}>
-                                      {charger.type}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="flex items-center gap-2 text-gray-400 text-xs">
-                                  {charger.power && (
-                                    <span className="flex items-center gap-1">
-                                      <FontAwesomeIcon icon={faBolt} className="text-amber-400 text-[9px]" />
-                                      {charger.power} kW
-                                    </span>
-                                  )}
-                                  {charger.totalPorts && (
-                                    <span>· {charger.totalPorts} port{charger.totalPorts !== 1 ? "s" : ""}</span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-teal-500 text-xs font-semibold group-hover/port:bg-emerald-100 transition-all duration-200">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                              Available
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div className="flex flex-col items-center justify-center py-10 text-center">
-                        <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center mb-3">
-                          <FontAwesomeIcon icon={faPlug} className="text-gray-300 text-lg" />
-                        </div>
-                        <p className="text-gray-500 text-sm font-medium">No charger data available</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* ── Reviews ── */}
-                {activeTab === "reviews" && (
-                  <div className="space-y-3">
-                    {reviewsLoading ? (
-                      <div className="flex justify-center py-10">
-                        <p className="text-gray-400 text-sm animate-pulse">Loading reviews...</p>
-                      </div>
-                    ) : reviews.length > 0 ? (
-                      reviews.map((review, index) => (
-                        <div key={index}
-                          className="p-4 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-gray-200 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 opacity-0 animate-[fadeInUp_0.4s_ease_forwards]"
-                          style={{ animationDelay: `${index * 60}ms` }}>
-                          <div className="flex items-center justify-between mb-2.5">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-emerald-100">
-                                {review.userName?.[0]?.toUpperCase() || "U"}
-                              </div>
-                              <div>
-                                <p className="text-gray-800 text-sm font-semibold">{review.userName || "Anonymous"}</p>
-                                {review.createdAt && (
-                                  <p className="text-gray-400 text-xs">
-                                    {new Date(review.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-0.5">
-                              {[1, 2, 3, 4, 5].map(s => (
-                                <FontAwesomeIcon key={s} icon={faStar}
-                                  className={`text-xs transition-colors duration-200 ${s <= Math.round(review.rating) ? "text-amber-400" : "text-gray-200"}`} />
-                              ))}
-                            </div>
-                          </div>
-                          {review.comment && (
-                            <p className="text-gray-500 text-sm leading-relaxed border-t border-gray-100 pt-2.5 mt-0.5">
-                              {review.comment}
-                            </p>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="flex flex-col items-center justify-center py-10 text-center">
-                        <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center mb-3 animate-pulse">
-                          <FontAwesomeIcon icon={faStar} className="text-gray-200 text-lg" />
-                        </div>
-                        <p className="text-gray-500 text-sm font-medium">No reviews yet</p>
-                        <p className="text-gray-400 text-xs mt-1">Be the first to review this station</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-              </div>
-            </div>
-
+  // Compact header shown inside the mobile sheet drag handle (ONLY in station mode — no duplicate title in planner/directions!)
+  const mobileSheetHeader =
+    activeMode === "station" ? (
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[16px] font-bold text-slate-900 leading-tight truncate">
+            {station.name}
+          </p>
+          <div className="flex items-center flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-slate-500 mt-1">
+            {station.averageRating ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                {station.averageRating.toFixed(1)}
+                <FontAwesomeIcon icon={faStar} className="text-amber-400 text-[10px]" />
+              </span>
+            ) : null}
+            {maxPower > 0 && <span>Up to {maxPower} kW</span>}
+            {station.pricePerUnit && (
+              <span className="ev-text-gradient font-semibold">₹{station.pricePerUnit}/kWh</span>
+            )}
+            <span>
+              {totalPorts} port{totalPorts !== 1 ? "s" : ""}
+            </span>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setMobileSnap((s) => (s === "expanded" ? "half" : "expanded"))}
+          className="shrink-0 text-[11px] font-semibold ev-text-gradient py-1 px-1"
+        >
+          {mobileSnap === "expanded" ? "Less" : "Details"}
+        </button>
+      </div>
+    ) : null;
+
+  return (
+    <div className="fixed inset-0 z-10 overflow-hidden bg-slate-100">
+      {/* ── PERMANENT FULL-BLEED MAP CANVAS (both mobile & desktop) ── */}
+      <MapView
+        ref={mapRef}
+        selectedStation={station}
+        activeMode={activeMode}
+        mobileSheetOffset={mobileSheetOffset}
+        mobileSheetSnap={mobileSnap}
+        onSelectStation={handleSelectStation}
+        onStationCountChange={setNearbyCount}
+        onDirectionsUpdate={handleDirectionsUpdate}
+        onPlannerUpdate={handlePlannerUpdate}
+        onQuickDirections={handleStartDirections}
+      />
+
+      {/* ── MOBILE Top Floating Pill Bar + Quick Action Chips (GMap style) ── */}
+      <div className="lg:hidden fixed inset-x-0 top-3 z-20 px-3 pointer-events-none">
+        {/* Top search/back pill */}
+        <div className="pointer-events-auto flex items-center gap-2 h-12 px-2 rounded-full bg-white/95 backdrop-blur-md shadow-[0_6px_20px_rgba(15,23,42,0.14)] border border-slate-200/70">
+          <button
+            type="button"
+            onClick={() => navigate("/stations")}
+            aria-label="Back to stations"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 transition shrink-0"
+          >
+            <FontAwesomeIcon icon={faChevronLeft} className="text-sm" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveMode("station");
+              setMobileSnap("half");
+              mapRef.current?.flyToStation(station);
+            }}
+            className="flex-1 min-w-0 text-left text-sm font-medium text-slate-700 truncate pr-1"
+          >
+            {station.name}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSetMode("planner")}
+            aria-label="Plan route"
+            className="w-8 h-8 flex items-center justify-center shrink-0 active:scale-95 transition"
+          >
+            <FontAwesomeIcon icon={faMagnifyingGlass} className="ev-icon-gradient text-sm" />
+          </button>
+        </div>
+
+        {/* Horizontal quick-action chip strip */}
+        <div className="pointer-events-auto flex items-center gap-2 mt-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={handleStartDirections}
+            className={`shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95
+              ${
+                activeMode === "directions"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                  : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/70"
+              }`}
+          >
+            <FontAwesomeIcon
+              icon={faRoute}
+              className={`text-[10px] ${activeMode === "directions" ? "text-white" : "ev-icon-gradient"}`}
+            />
+            Directions
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSetMode("planner")}
+            className={`shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95
+              ${
+                activeMode === "planner"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                  : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/70"
+              }`}
+          >
+            <FontAwesomeIcon
+              icon={faMagnifyingGlass}
+              className={`text-[10px] ${activeMode === "planner" ? "text-white" : "ev-icon-gradient"}`}
+            />
+            Plan Route
+          </button>
+
+          <Link
+            to={`/stations/${station._id}/book`}
+            className="shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-slate-700 border border-slate-200/70 shadow-[0_3px_10px_rgba(15,23,42,0.12)] active:scale-95 transition"
+          >
+            <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-[10px]" />
+            Book Slot
+          </Link>
+
+          {nearbyCount > 0 && (
+            <span className="shrink-0 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-slate-600 border border-slate-200/70 shadow-[0_3px_10px_rgba(15,23,42,0.12)]">
+              <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient text-[10px]" />
+              {nearbyCount} Nearby
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ── MOBILE Draggable 3-State Bottom Sheet ── */}
+      <MobileBottomSheet
+        snap={mobileSnap}
+        onSnapChange={setMobileSnap}
+        collapsedHeight={98}
+        headerContent={mobileSheetHeader}
+        onVisibleHeightChange={handleSheetVisibleHeight}
+      >
+        <MapPanelContent
+          station={station}
+          reviews={reviews}
+          reviewsLoading={reviewsLoading}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          activeMode={activeMode}
+          onSetMode={handleSetMode}
+          directionsState={directionsApi}
+          plannerState={plannerApi}
+          variant="mobile"
+        />
+      </MobileBottomSheet>
+
+      {/* ── DESKTOP Collapsible Floating Left Card Panel ── */}
+      <div
+        className={`hidden lg:flex fixed top-4 bottom-4 left-4 z-20 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+          ${desktopCollapsed ? "-translate-x-[calc(100%-8px)]" : "translate-x-0"}`}
+      >
+        <div className="w-[390px] xl:w-[410px] h-full bg-white/98 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-[0_12px_40px_rgba(15,23,42,0.16)] overflow-y-auto p-5">
+          <MapPanelContent
+            station={station}
+            reviews={reviews}
+            reviewsLoading={reviewsLoading}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            activeMode={activeMode}
+            onSetMode={handleSetMode}
+            onBack={() => navigate("/stations")}
+            directionsState={directionsApi}
+            plannerState={plannerApi}
+            variant="desktop"
+          />
+        </div>
+
+        {/* Edge collapse/expand tab (classic Google Maps desktop) */}
+        <button
+          type="button"
+          onClick={() => setDesktopCollapsed((c) => !c)}
+          aria-label={desktopCollapsed ? "Show station panel" : "Hide station panel"}
+          title={desktopCollapsed ? "Show station details" : "Collapse panel"}
+          className="self-center -ml-px w-6 h-12 rounded-r-xl bg-white/95 backdrop-blur-md border border-l-0 border-slate-200/80 shadow-[4px_0_14px_rgba(15,23,42,0.1)] flex items-center justify-center text-slate-500 hover:text-teal-600 hover:bg-white transition cursor-pointer"
+        >
+          <FontAwesomeIcon
+            icon={desktopCollapsed ? faChevronRight : faChevronLeft}
+            className="text-[10px]"
+          />
+        </button>
       </div>
     </div>
   );

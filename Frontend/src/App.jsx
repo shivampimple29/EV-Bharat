@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useMatch } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -48,6 +48,18 @@ import HelpCenter from "./components/Footer link/HelpCenter";
 /* Misc */
 import NotFound from "./components/NotFound";
 
+function ConditionalNavbar() {
+  const isStationMapPage = Boolean(useMatch("/stations/:id"));
+  if (isStationMapPage) return null;
+  return <Navbar />;
+}
+
+function ConditionalFooter() {
+  const isStationMapPage = Boolean(useMatch("/stations/:id"));
+  if (isStationMapPage) return null;
+  return <Footer />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -62,7 +74,7 @@ function App() {
       </svg>
       <Analytics />
       <ScrollToTop />
-      <Navbar />
+      <ConditionalNavbar />
       <Chatbot />
 
       <Routes>
@@ -153,7 +165,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      <Footer />
+      <ConditionalFooter />
     </BrowserRouter>
   );
 }
