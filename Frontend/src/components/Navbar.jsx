@@ -1,4 +1,5 @@
 import { useState, useContext, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -6,14 +7,19 @@ import {
   faChevronDown, faGauge, faPlus, faTicket
 } from "@fortawesome/free-solid-svg-icons";
 import { AuthContext } from "../context/AuthContext";
+import navStationsImg from "../assets/nav-stations.png";
+import navAboutImg from "../assets/nav-about.png";
+import navFaqImg from "../assets/nav-faq.png";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [revealOrigin, setRevealOrigin] = useState({ x: "calc(100% - 36px)", y: "32px" });
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useContext(AuthContext);
   const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
 
   const handleNavClick = (e, link) => {
     if (link.href.startsWith("/#")) {
@@ -43,11 +49,82 @@ function Navbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  // Lock body scroll, hide floating widgets, and handle Escape/resize for mobile radial menu
+  useEffect(() => {
+    document.body.classList.toggle("ev-menu-open", isMenuOpen);
+    if (!isMenuOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setIsMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove("ev-menu-open");
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [isMenuOpen]);
+
+  // Close mobile menu automatically on route navigation
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname]);
+
+  const toggleMobileMenu = () => {
+    if (!isMenuOpen && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setRevealOrigin({
+        x: `${Math.round(rect.left + rect.width / 2)}px`,
+        y: `${Math.round(rect.top + rect.height / 2)}px`,
+      });
+    }
+    setIsMenuOpen((prev) => !prev);
+  };
+
   const navLinks = [
     { label: "Find Stations", href: "/stations" },
     { label: "About", href: "/#about" },
     { label: "FAQ", href: "/#faq" },
   ];
+
+  const visualNavCards = [
+    {
+      label: "Find Stations",
+      subtitle: "Chargers nearby across India",
+      href: "/stations",
+      image: navStationsImg,
+      position: "object-[78%_60%]",
+    },
+    {
+      label: "About",
+      subtitle: "Powering India's electric future",
+      href: "/#about",
+      image: navAboutImg,
+      position: "object-[72%_66%]",
+    },
+    {
+      label: "FAQ",
+      subtitle: "Everything you need to know",
+      href: "/#faq",
+      image: navFaqImg,
+      position: "object-[76%_32%]",
+    },
+  ];
+
+  const roleLabel = user?.role === "station_owner"
+    ? "Station Owner"
+    : user?.role
+      ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
+      : "";
 
   const handleLogout = () => {
     logout();
@@ -217,8 +294,10 @@ function Navbar() {
 
           {/* ── Mobile hamburger ── */}
           <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
+            ref={triggerRef}
+            onClick={toggleMobileMenu}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
             className="md:hidden w-10 h-10 flex items-center justify-center
                        hover:scale-105 active:scale-95
                        transition-transform duration-200"
@@ -233,99 +312,296 @@ function Navbar() {
             </div>
           </button>
         </div>
+      </div>
 
-        {/* ── Mobile Dropdown ── */}
-        {isMenuOpen && (
-          <div className="md:hidden pb-4 pt-2 border-t border-gray-100 space-y-1">
-            {navLinks.map((link, i) => (
-              <Link
-                key={link.label}
-                to={link.href}
-                onClick={(e) => { handleNavClick(e, link); setIsMenuOpen(false); }}
-                className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-                           text-gray-600 hover:bg-emerald-50 hover:text-teal-500
-                           transition-all duration-200
-                           opacity-0 animate-[fadeInUp_0.3s_ease_forwards]"
-                style={{ animationDelay: `${i * 60}ms` }}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            <div className="border-t border-gray-100 my-2" />
-
-            {user ? (
-              <>
-                {/* Mobile — user info */}
-                <div className="flex items-center justify-center gap-3 px-4 py-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400
-                                  flex items-center justify-center text-white text-sm font-bold">
-                    {avatar}
+      {/* ── Mobile Full-Screen Circular Radial Reveal Menu ── */}
+      {createPortal(
+        <div
+          aria-hidden={!isMenuOpen}
+          style={{ "--ev-rx": revealOrigin.x, "--ev-ry": revealOrigin.y }}
+          className={`ev-radial-menu md:hidden fixed inset-0 z-[10001]
+                      h-[100dvh] flex flex-col bg-white
+                      overflow-y-auto
+                      ${isMenuOpen ? "is-open pointer-events-auto" : "pointer-events-none"}`}
+        >
+          {/* Top bar mirrored to navbar exact coordinates */}
+          <div className="bg-white border-b border-gray-100 shrink-0">
+            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6">
+              <div className="flex items-center justify-end h-16">
+                <button
+                  onClick={() => setIsMenuOpen(false)}
+                  aria-label="Close menu"
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  className="w-10 h-10 flex items-center justify-center
+                             hover:scale-105 active:scale-95
+                             transition-transform duration-200"
+                >
+                  <div className="space-y-1.5">
+                    <span className={`block w-5 h-[3px] rounded-full bg-[#064E3B] transition-transform duration-300
+                                      ${isMenuOpen ? "rotate-45 translate-y-[9px]" : ""}`} />
+                    <span className={`block w-5 h-[3px] rounded-full bg-[#064E3B] transition-opacity duration-200
+                                      ${isMenuOpen ? "opacity-0" : ""}`} />
+                    <span className={`block w-5 h-[3px] rounded-full bg-[#064E3B] transition-transform duration-300
+                                      ${isMenuOpen ? "-rotate-45 -translate-y-[9px]" : ""}`} />
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-800">{user.name}</p>
-                    <p className="text-xs text-teal-500">{user.role}</p>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Main visual menu canvas */}
+          <div className="flex-1 flex flex-col gap-3.5 px-4 pt-4 pb-5 min-h-0">
+            {/* 1. Three HD Image-Backed Navigation Cards */}
+            <div className="flex-1 grid grid-rows-3 gap-3 min-h-[340px]">
+              {visualNavCards.map((card, i) => {
+                const isActive = location.pathname === card.href;
+                return (
+                  <Link
+                    key={card.label}
+                    to={card.href}
+                    tabIndex={isMenuOpen ? 0 : -1}
+                    onClick={(e) => { handleNavClick(e, card); setIsMenuOpen(false); }}
+                    style={{ "--ev-delay": `${90 + i * 65}ms` }}
+                    className={`ev-radial-item group relative overflow-hidden rounded-2xl
+                                bg-white flex items-end p-5
+                                active:scale-[0.985] transition-transform duration-200
+                                shadow-[0_8px_24px_-14px_rgba(20,184,166,0.28)]
+                                ${isActive
+                                  ? "border border-transparent ring-2 ring-[#064E3B]/75 ring-offset-2 ring-offset-white"
+                                  : "border border-slate-200/80"
+                                }`}
+                  >
+                    <img
+                      src={card.image}
+                      alt=""
+                      aria-hidden="true"
+                      className={`absolute inset-0 w-full h-full object-cover ${card.position}
+                                  transition-transform duration-700 ease-out group-hover:scale-105`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(to right, rgba(235, 249, 244, 0.88) 0%, rgba(235, 249, 244, 0.45) 35%, transparent 65%)",
+                      }}
+                    />
+                    {isActive && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[3px] bg-[#064E3B]"
+                      />
+                    )}
+                    <div className="relative z-10 max-w-[66%]">
+                      <p className="text-[21px] font-bold tracking-tight leading-tight text-[#064E3B]">
+                        {card.label}
+                      </p>
+                      <p className="text-xs font-medium text-[#334155] mt-1 leading-snug">
+                        {card.subtitle}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* 2. Single Unified Account Block */}
+            <div
+              className="ev-radial-item shrink-0"
+              style={{ "--ev-delay": "300ms" }}
+            >
+              {user ? (
+                <div
+                  className="rounded-[14px] px-[12px] py-[10px] box-border"
+                  style={{
+                    background: "linear-gradient(135deg, #E5F8F2 0%, #F3FCF9 100%)",
+                    border: "1px solid rgba(0, 155, 133, 0.10)",
+                  }}
+                >
+                  {/* Top row — user identity and logout */}
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div
+                        className="w-9 h-9 rounded-full flex items-center justify-center
+                                   text-white text-[15px] font-semibold ring-[1.5px] ring-white shrink-0"
+                        style={{
+                          background: "#064E3B",
+                          boxShadow: "0 3px 8px rgba(6, 78, 59, 0.22)",
+                        }}
+                      >
+                        {avatar}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[14px] font-semibold text-[#064E3B] truncate leading-tight">
+                          {user.name}
+                        </p>
+                        <p className="text-[11px] font-medium text-[#52766F] mt-0.5 leading-tight truncate">
+                          {roleLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      tabIndex={isMenuOpen ? 0 : -1}
+                      className="flex items-center gap-1.5 px-1.5 py-2 -mr-1.5 rounded-lg
+                                 bg-transparent border-0 text-[12px] font-medium text-[#C94B50]
+                                 active:scale-[0.98] transition-all duration-[180ms]
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94B50]/35
+                                 shrink-0 cursor-pointer"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-[14px] h-[14px] shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 2v10" />
+                        <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                      </svg>
+                      <span>Logout</span>
+                    </button>
                   </div>
-                </div>
 
-                {user.role === "admin" && (
-                  <Link to="/admin" onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-                               text-gray-600 hover:bg-purple-50 hover:text-purple-600 transition-colors">
-                    <FontAwesomeIcon icon={faGauge} className="text-xs" />
-                    Admin Dashboard
-                  </Link>
-                )}
+                  {/* Role-specific quick action (Admin / Station Owner) */}
+                  {user.role === "admin" && (
+                    <Link
+                      to="/admin"
+                      tabIndex={isMenuOpen ? 0 : -1}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="mt-2 flex items-center justify-center gap-1.5 w-full h-[36px] px-2
+                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
+                                 active:scale-[0.98] transition-all duration-[180ms]
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40"
+                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#064E3B"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="m12 14 4-4" />
+                        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                      </svg>
+                      <span>Admin Dashboard</span>
+                    </Link>
+                  )}
 
-                {user.role === "station_owner" && (
-                  <Link to="/add-station" onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-                               text-gray-600 hover:bg-blue-50 hover:text-blue-600 transition-colors">
-                    <FontAwesomeIcon icon={faPlus} className="text-xs" />
-                    Add Station
-                  </Link>
-                )}
+                  {user.role === "station_owner" && (
+                    <Link
+                      to="/add-station"
+                      tabIndex={isMenuOpen ? 0 : -1}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="mt-2 flex items-center justify-center gap-1.5 w-full h-[36px] px-2
+                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
+                                 active:scale-[0.98] transition-all duration-[180ms]
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40"
+                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#064E3B"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 5v14" />
+                        <path d="M5 12h14" />
+                      </svg>
+                      <span>Add Station</span>
+                    </Link>
+                  )}
 
-                <Link to="/profile" onClick={() => setIsMenuOpen(false)}
-                  className="flex items-center justify-center gap-3 px-4 py-3 rounded-xl text-sm font-medium
-             text-gray-600 hover:bg-emerald-50 hover:text-teal-500 transition-colors">
-                  <FontAwesomeIcon icon={faUser} className="text-xs" />
-                  My Profile
-                </Link>
-
-                {/* My-tickets */}
-
-                    <Link to="/my-tickets" onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm text-gray-600
-             hover:bg-emerald-50 hover:text-teal-500 transition-colors">
-                      <FontAwesomeIcon icon={faTicket} className="text-xs w-3" />
-                      My Tickets
+                  {/* Bottom row — two independent quick action buttons */}
+                  <div className="mt-2.5 grid grid-cols-2 gap-[8px]">
+                    <Link
+                      to="/profile"
+                      tabIndex={isMenuOpen ? 0 : -1}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="flex items-center justify-center gap-1.5 h-[36px] px-2
+                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
+                                 active:scale-[0.98] transition-all duration-[180ms]
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40
+                                 whitespace-nowrap"
+                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#064E3B"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                      </svg>
+                      <span>My Profile</span>
                     </Link>
 
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl text-sm
-                             font-medium text-red-500 hover:bg-red-50 transition-colors"
-                >
-                  <FontAwesomeIcon icon={faRightFromBracket} className="text-xs" />
-                  Logout
-                </button>
-              </>
-            ) : (
-              <Link
-                to="/auth"
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl
-                           text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
-                           text-white shadow-sm shadow-emerald-200 active:scale-95
-                           transition-all duration-200"
-              >
-                Login / Register
-              </Link>
-            )}
+                    <Link
+                      to="/my-tickets"
+                      tabIndex={isMenuOpen ? 0 : -1}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="flex items-center justify-center gap-1.5 h-[36px] px-2
+                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
+                                 active:scale-[0.98] transition-all duration-[180ms]
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40
+                                 whitespace-nowrap"
+                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#064E3B"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4V9z" />
+                        <path d="M13 7v10" strokeDasharray="2 2.2" />
+                      </svg>
+                      <span>My Tickets</span>
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                  <Link
+                    to="/auth"
+                    tabIndex={isMenuOpen ? 0 : -1}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center justify-center w-full py-3.5 rounded-xl
+                               text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
+                               text-white shadow-md shadow-emerald-200/60
+                               active:scale-[0.98] transition-transform"
+                  >
+                    Login / Register
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>,
+        document.body
+      )}
     </nav>
   );
 }
