@@ -276,6 +276,11 @@ body.ev-map-page .ev-scroll-top {
   fill: url(#ev-brand-gradient);
 }
 
+/* Profile page signature smooth Teal -> Emerald -> Deep Navy icon gradient */
+.ev-profile-icon-gradient path {
+  fill: url(#ev-profile-gradient);
+}
+
 .ev-icon-white path,
 .group:hover .group-hover-ev-icon-white path {
   fill: #ffffff;
