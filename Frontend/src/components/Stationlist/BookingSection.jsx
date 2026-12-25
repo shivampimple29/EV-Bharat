@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCalendarDays, faClock, faBolt, faIndianRupeeSign,
@@ -58,7 +59,7 @@ function QRCode({ upiHandle, amount, ticketId }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-export default function BookingSection({ station }) {
+export default function BookingSection({ station, embedded = false, onClose = null }) {
   // Form state
   const [slotDate,   setSlotDate]   = useState(today());
   const [slotTime,   setSlotTime]   = useState(TIME_SLOTS[2]);
@@ -139,48 +140,60 @@ export default function BookingSection({ station }) {
 
   // ─────────────────────────────────────────────────────────────────────────────
   return (
-    <div className="mt-6 border-t border-gray-100 pt-6">
+    <div className={embedded ? "" : "mt-6 border-t border-gray-100 pt-6"}>
 
       {/* ── Section header ── */}
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center flex-shrink-0">
-          <FontAwesomeIcon icon={faTicket} className="text-white text-sm" />
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center flex-shrink-0">
+            <FontAwesomeIcon icon={faTicket} className="text-white text-sm" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-bold text-gray-900 text-[15px] leading-tight">Book a Charging Slot</h3>
+            <p className="text-xs text-gray-400">Reserve your spot in advance</p>
+          </div>
         </div>
-        <div>
-          <h3 className="font-bold text-gray-900 text-[15px]">Book a Charging Slot</h3>
-          <p className="text-xs text-gray-400">Reserve your spot in advance</p>
-        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close booking"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faXmark} className="text-xs" />
+          </button>
+        )}
       </div>
 
       {/* ── BOOKING FORM (shown until a booking is created) ── */}
       {!booking && (
-        <div className="space-y-3">
+        <div className="space-y-5">
 
           {/* Date */}
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1">
-              <FontAwesomeIcon icon={faCalendarDays} className="mr-1.5" />Date
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+              <FontAwesomeIcon icon={faCalendarDays} className="mr-1.5 ev-icon-gradient" />Date
             </label>
             <input
               type="date"
               value={slotDate}
               min={today()}
               onChange={(e) => setSlotDate(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 transition-all"
+              className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm text-gray-800 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 transition-all"
             />
           </div>
 
           {/* Time */}
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1">
-              <FontAwesomeIcon icon={faClock} className="mr-1.5" />Time Slot
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+              <FontAwesomeIcon icon={faClock} className="mr-1.5 ev-icon-gradient" />Time Slot
             </label>
-            <div className="grid grid-cols-4 gap-1.5 max-h-32 overflow-y-auto pr-0.5">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
               {TIME_SLOTS.map((t) => (
                 <button
                   key={t}
                   onClick={() => setSlotTime(t)}
-                  className={`py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition-all
+                  className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all
                     ${slotTime === t
                       ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:bg-emerald-50"
@@ -194,15 +207,15 @@ export default function BookingSection({ station }) {
 
           {/* Charger type */}
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1">
-              <FontAwesomeIcon icon={faBolt} className="mr-1.5" />Charger Type
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
+              <FontAwesomeIcon icon={faBolt} className="mr-1.5 ev-icon-gradient" />Charger Type
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {chargerTypes.map((ct) => (
                 <button
                   key={ct}
                   onClick={() => setCharger(ct)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all
+                  className={`px-4 py-2 rounded-full text-xs font-bold border transition-all
                     ${charger === ct
                       ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300"
@@ -216,15 +229,15 @@ export default function BookingSection({ station }) {
 
           {/* Duration */}
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1">
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
               Duration
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               {[1, 2, 3, 4].map((h) => (
                 <button
                   key={h}
                   onClick={() => setDuration(h)}
-                  className={`flex-1 py-2 rounded-xl text-sm font-bold border transition-all
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-all
                     ${duration === h
                       ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300"
@@ -237,10 +250,10 @@ export default function BookingSection({ station }) {
           </div>
 
           {/* Amount preview */}
-          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl px-4 py-3 flex items-center justify-between border border-emerald-100">
+          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl px-4 py-4 flex items-center justify-between border border-emerald-100">
             <div>
               <p className="text-xs text-gray-500">Estimated Amount</p>
-              <p className="text-xl font-black text-teal-600">
+              <p className="text-xl font-bold text-teal-600">
                 <FontAwesomeIcon icon={faIndianRupeeSign} className="text-base mr-0.5" />
                 {amount}
               </p>
@@ -252,7 +265,7 @@ export default function BookingSection({ station }) {
           </div>
 
           {formError && (
-            <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl px-3 py-2 text-xs flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl px-3.5 py-2.5 text-xs flex items-center gap-2">
               <FontAwesomeIcon icon={faXmark} />
               {formError}
             </div>
@@ -261,7 +274,7 @@ export default function BookingSection({ station }) {
           <button
             onClick={handleBook}
             disabled={booking_loading}
-            className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-emerald-200"
+            className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-emerald-200"
           >
             {booking_loading
               ? <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Confirming...</>
@@ -374,9 +387,9 @@ export default function BookingSection({ station }) {
         </div>
       )}
 
-      {/* ── PAYMENT MODAL ── */}
-      {showPayModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+      {/* ── PAYMENT MODAL (portaled to body so transforms inside bottom sheet never clip it) ── */}
+      {showPayModal && createPortal(
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[10002] flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
 
             {/* Modal header */}
@@ -467,7 +480,8 @@ export default function BookingSection({ station }) {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

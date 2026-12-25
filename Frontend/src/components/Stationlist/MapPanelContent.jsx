@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import BookingSection from "./BookingSection";
 import {
   faLocationDot, faStar, faBolt, faPlug, faBuilding,
   faWifi, faParking, faUtensils, faShield, faRestroom,
@@ -49,6 +49,17 @@ function MapPanelContent({
       : station.status
         ? station.status === "approved"
         : true;
+
+  // ── MODE: BOOK SLOT (rendered right over the map — zero Mapbox reload!) ──
+  if (activeMode === "book") {
+    return (
+      <BookingSection
+        station={station}
+        embedded
+        onClose={() => onSetMode("station")}
+      />
+    );
+  }
 
   // ── MODE: ROUTE PLANNER ────────────────────────────────────────────────────
   if (activeMode === "planner") {
@@ -283,15 +294,16 @@ function MapPanelContent({
           </button>
 
           {isDesktop && (
-            <Link
-              to={`/stations/${station._id}/book`}
+            <button
+              type="button"
+              onClick={() => onSetMode("book")}
               className="px-4 py-2.5 rounded-xl text-sm font-semibold
                          bg-white border border-slate-200 hover:bg-slate-50 text-slate-800
-                         flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                         flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
               <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-xs" />
               Book
-            </Link>
+            </button>
           )}
         </div>
       </div>
@@ -363,15 +375,16 @@ function MapPanelContent({
             Directions
           </button>
 
-          <Link
-            to={`/stations/${station._id}/book`}
+          <button
+            type="button"
+            onClick={() => onSetMode("book")}
             className="flex items-center justify-center gap-2 py-2.5 rounded-xl
                        text-sm font-semibold border border-slate-200 bg-white
-                       text-slate-800 hover:bg-slate-50 active:scale-[0.98] transition-all"
+                       text-slate-800 hover:bg-slate-50 active:scale-[0.98] transition-all cursor-pointer"
           >
             <FontAwesomeIcon icon={faTicket} className="text-xs ev-icon-gradient" />
             Book Slot
-          </Link>
+          </button>
         </div>
       )}
 

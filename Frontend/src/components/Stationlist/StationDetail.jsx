@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
@@ -33,7 +33,7 @@ function StationDetail() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
 
   const [activeTab, setActiveTab] = useState("ports");
-  const [activeMode, setActiveMode] = useState("station"); // "station" | "directions" | "planner"
+  const [activeMode, setActiveMode] = useState("station"); // "station" | "directions" | "planner" | "book"
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
 
   // Mobile draggable sheet state ("collapsed" shows compact summary; "expanded" shows stats, hours, ports & reviews)
@@ -171,10 +171,10 @@ function StationDetail() {
   const handleSetMode = useCallback((mode) => {
     setActiveMode(mode);
     setDesktopCollapsed(false);
-    if (mode === "directions") {
+    if (mode === "directions" || mode === "planner") {
       setMobileSnap("half");
-    } else if (mode === "planner") {
-      setMobileSnap("half");
+    } else if (mode === "station") {
+      setMobileSnap("collapsed");
     }
   }, []);
 
@@ -492,21 +492,33 @@ function StationDetail() {
             <span>Plan Route</span>
           </button>
 
-          <Link
-            to={`/stations/${station._id}/book`}
-            className="h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 bg-white/95 backdrop-blur-md text-slate-700 border border-slate-200/70 shadow-[0_3px_10px_rgba(15,23,42,0.12)] active:scale-95 transition whitespace-nowrap"
+          <button
+            type="button"
+            onClick={() => handleSetMode("book")}
+            className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
+              ${
+                activeMode === "book"
+                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                  : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/70"
+              }`}
           >
-            <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-[10px] shrink-0" />
+            <FontAwesomeIcon
+              icon={faTicket}
+              className={`text-[10px] shrink-0 ${activeMode === "book" ? "text-white" : "ev-icon-gradient"}`}
+            />
             <span>Book Slot</span>
-          </Link>
+          </button>
         </div>
       </div>
 
-      {/* ── MOBILE Draggable 3-State Bottom Sheet ── */}
+      {/* ── MOBILE Draggable Bottom Sheet (opens full screen in Book Slot mode; freely draggable down to 46%) ── */}
       <MobileBottomSheet
         snap={mobileSnap}
         onSnapChange={setMobileSnap}
         collapsedHeight={98}
+        freeDrag={activeMode === "book"}
+        minFreeRatio={0.46}
+        initialFreeRatio={1}
         headerContent={mobileSheetHeader}
         onVisibleHeightChange={handleSheetVisibleHeight}
       >
