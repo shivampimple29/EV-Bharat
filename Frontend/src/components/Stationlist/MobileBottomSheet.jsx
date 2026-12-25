@@ -29,6 +29,7 @@ function MobileBottomSheet({
     () => (typeof window !== "undefined" ? Math.max(window.innerHeight, 480) : 700)
   );
   const [contentH, setContentH] = useState(380);
+  const [headerH, setHeaderH] = useState(collapsedHeight);
   const [dragging, setDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
 
@@ -42,12 +43,14 @@ function MobileBottomSheet({
     return () => window.removeEventListener("resize", updateHeight);
   }, []);
 
-  // Measure actual rendered height (handle + body) so there is zero giant empty bottom void
+  // Measure actual rendered height (handle + body) so there is zero giant empty bottom void or clipped header
   const measureContent = useCallback(() => {
     const handleEl = handleRef.current;
     const innerEl = innerRef.current;
     if (!handleEl || !innerEl) return;
-    const total = handleEl.offsetHeight + innerEl.scrollHeight + 24;
+    const hHeight = handleEl.offsetHeight;
+    if (hHeight > 0) setHeaderH(hHeight);
+    const total = hHeight + innerEl.scrollHeight + 24;
     if (total > 0) setContentH(total);
   }, []);
 
@@ -64,9 +67,10 @@ function MobileBottomSheet({
   }, [measureContent]);
 
   const maxAllowedH = Math.round(containerH * 0.88);
-  const maxSheetH = Math.min(maxAllowedH, Math.max(contentH, collapsedHeight));
+  const effectiveCollapsedH = Math.max(collapsedHeight, headerH + 6);
+  const maxSheetH = Math.min(maxAllowedH, Math.max(contentH, effectiveCollapsedH));
   const halfVisibleH = Math.min(Math.max(Math.round(containerH * 0.46), 240), maxSheetH);
-  const clampedCollapsedH = Math.min(collapsedHeight, maxSheetH);
+  const clampedCollapsedH = Math.min(effectiveCollapsedH, maxSheetH);
 
   const getOffsetForSnap = useCallback(
     (state) => {
@@ -120,9 +124,8 @@ function MobileBottomSheet({
     setDragging(false);
 
     if (!moved) {
-      if (snap === "collapsed") onSnapChange?.("half");
-      else if (snap === "half") onSnapChange?.("expanded");
-      else onSnapChange?.("half");
+      if (snap === "collapsed") onSnapChange?.("expanded");
+      else onSnapChange?.("collapsed");
       return;
     }
 

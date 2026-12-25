@@ -9,6 +9,11 @@ import {
   faTicket,
   faMagnifyingGlass,
   faStar,
+  faCircleCheck,
+  faCircleXmark,
+  faBuilding,
+  faLocationDot,
+  faPlug,
 } from "@fortawesome/free-solid-svg-icons";
 import MapView from "./MapView";
 import MapPanelContent from "./MapPanelContent";
@@ -29,9 +34,9 @@ function StationDetail() {
   const [activeMode, setActiveMode] = useState("station"); // "station" | "directions" | "planner"
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
 
-  // Mobile draggable sheet state
-  const [mobileSnap, setMobileSnap] = useState("half"); // "collapsed" | "half" | "expanded"
-  const [mobileSheetOffset, setMobileSheetOffset] = useState(320);
+  // Mobile draggable sheet state ("collapsed" shows compact summary; "expanded" shows stats, hours, ports & reviews)
+  const [mobileSnap, setMobileSnap] = useState("collapsed");
+  const [mobileSheetOffset, setMobileSheetOffset] = useState(160);
 
   // Nearby station count surfaced on mobile quick chips
   const [nearbyCount, setNearbyCount] = useState(0);
@@ -117,7 +122,7 @@ function StationDetail() {
       setActiveMode("station");
       setActiveTab("ports");
       setDesktopCollapsed(false);
-      setMobileSnap("half");
+      setMobileSnap("collapsed");
       navigate(`/stations/${clickedStation._id}`, { replace: false });
     },
     [navigate]
@@ -210,7 +215,13 @@ function StationDetail() {
 
   const chargers = station.chargers || [];
   const totalPorts = chargers.reduce((sum, c) => sum + (c.totalPorts || 1), 0);
-  const maxPower = chargers.length ? Math.max(...chargers.map((c) => c.power || 0)) : null;
+  const chargerTypes = [...new Set(chargers.map((c) => c.type).filter(Boolean))];
+  const isOperational =
+    station.isOperational === false
+      ? false
+      : station.status
+        ? station.status === "approved"
+        : true;
 
   const directionsApi = {
     ...directionsState,
@@ -230,34 +241,65 @@ function StationDetail() {
   // Compact header shown inside the mobile sheet drag handle (ONLY in station mode — no duplicate title in planner/directions!)
   const mobileSheetHeader =
     activeMode === "station" ? (
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[16px] font-bold text-slate-900 leading-tight truncate">
-            {station.name}
-          </p>
-          <div className="flex items-center flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-slate-500 mt-1">
-            {station.averageRating ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                {station.averageRating.toFixed(1)}
-                <FontAwesomeIcon icon={faStar} className="text-amber-400 text-[10px]" />
-              </span>
-            ) : null}
-            {maxPower > 0 && <span>Up to {maxPower} kW</span>}
-            {station.pricePerUnit && (
-              <span className="ev-text-gradient font-semibold">₹{station.pricePerUnit}/kWh</span>
-            )}
-            <span>
-              {totalPorts} port{totalPorts !== 1 ? "s" : ""}
-            </span>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <p className="text-[16px] font-bold text-slate-900 leading-tight truncate">
+              {station.name}
+            </p>
+            <FontAwesomeIcon
+              icon={isOperational ? faCircleCheck : faCircleXmark}
+              title={isOperational ? "Operational" : "Not operational"}
+              aria-label={isOperational ? "Operational" : "Not operational"}
+              className={`text-sm shrink-0 ${isOperational ? "ev-icon-gradient" : "text-red-500"}`}
+            />
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileSnap((s) => (s === "expanded" ? "collapsed" : "expanded"))}
+            className="shrink-0 text-[11px] font-semibold ev-text-gradient py-0.5 px-1 cursor-pointer"
+          >
+            {mobileSnap === "expanded" ? "Less" : "Details"}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileSnap((s) => (s === "expanded" ? "half" : "expanded"))}
-          className="shrink-0 text-[11px] font-semibold ev-text-gradient py-1 px-1"
-        >
-          {mobileSnap === "expanded" ? "Less" : "Details"}
-        </button>
+
+        {/* Always visible in compact ("Less") state: Operator and Location */}
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          {station.operator && (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600 truncate">
+              <FontAwesomeIcon icon={faBuilding} className="ev-icon-gradient text-[11px] shrink-0" />
+              <span className="truncate">{station.operator}</span>
+            </p>
+          )}
+          <p className="flex items-start gap-1.5 text-xs text-slate-500 leading-snug">
+            <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient mt-0.5 shrink-0 text-[11px]" />
+            <span className="truncate">
+              {[station.address?.city, station.address?.state, station.address?.country]
+                .filter(Boolean)
+                .join(", ") || "Location not available"}
+            </span>
+          </p>
+        </div>
+
+        {/* Always visible in compact ("Less") state: Types, Ports, Rating */}
+        <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/70 py-2.5 mt-2">
+          {[
+            { icon: faPlug, value: chargerTypes.length || chargers.length, label: "Types", iconClass: "ev-icon-gradient" },
+            { icon: faBolt, value: totalPorts, label: "Ports", iconClass: "ev-icon-gradient" },
+            {
+              icon: faStar,
+              value: station.averageRating ? station.averageRating.toFixed(1) : "N/A",
+              label: "Rating",
+              iconClass: "ev-icon-gradient",
+            },
+          ].map((stat) => (
+            <div key={stat.label} className="flex flex-col items-center justify-center px-2">
+              <FontAwesomeIcon icon={stat.icon} className={`${stat.iconClass} text-xs mb-1`} />
+              <span className="text-sm font-bold text-slate-900 leading-none">{stat.value}</span>
+              <span className="text-[10px] font-medium text-slate-500 mt-1">{stat.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     ) : null;
 
@@ -294,7 +336,7 @@ function StationDetail() {
             type="button"
             onClick={() => {
               setActiveMode("station");
-              setMobileSnap("half");
+              setMobileSnap("collapsed");
               mapRef.current?.flyToStation(station);
             }}
             className="flex-1 min-w-0 text-left text-sm font-medium text-slate-700 truncate pr-1"

@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faLocationDot, faStar, faBolt, faPlug, faBuilding,
   faWifi, faParking, faUtensils, faShield, faRestroom,
-  faCircleCheck, faClock, faIndianRupeeSign, faChevronLeft,
+  faCircleCheck, faCircleXmark, faClock, faIndianRupeeSign, faChevronLeft,
   faRoute, faTicket, faSpinner, faRoad,
   faLocationCrosshairs, faXmark, faMagnifyingGlass, faPlugCircleBolt,
 } from "@fortawesome/free-solid-svg-icons";
@@ -43,6 +43,12 @@ function MapPanelContent({
   const totalPorts = chargers.reduce((sum, c) => sum + (c.totalPorts || 1), 0);
   const chargerTypes = [...new Set(chargers.map((c) => c.type).filter(Boolean))];
   const isDesktop = variant === "desktop";
+  const isOperational =
+    station.isOperational === false
+      ? false
+      : station.status
+        ? station.status === "approved"
+        : true;
 
   // ── MODE: ROUTE PLANNER ────────────────────────────────────────────────────
   if (activeMode === "planner") {
@@ -307,38 +313,14 @@ function MapPanelContent({
       {/* Desktop title block */}
       {isDesktop && (
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold ev-text-gradient">
-              <FontAwesomeIcon icon={faCircleCheck} className="ev-icon-gradient text-[11px]" />
-              Operational
-            </span>
-          </div>
-          <h1 className="text-xl font-bold text-slate-900 leading-snug">{station.name}</h1>
-          {station.operator && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-              <FontAwesomeIcon icon={faBuilding} className="ev-icon-gradient text-[11px]" />
-              {station.operator}
-            </p>
-          )}
-          <p className="flex items-start gap-1.5 text-xs text-slate-500 leading-relaxed">
-            <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient mt-0.5 shrink-0" />
-            <span>
-              {[station.address?.city, station.address?.state, station.address?.country]
-                .filter(Boolean)
-                .join(", ") || "Location not available"}
-            </span>
-          </p>
-        </div>
-      )}
-
-      {/* Mobile metadata lines (title already sits cleanly in the sheet handle) */}
-      {!isDesktop && (
-        <div className="space-y-1.5 pt-1 border-t border-slate-100">
-          <div className="flex items-center justify-between gap-2 pt-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold ev-text-gradient">
-              <FontAwesomeIcon icon={faCircleCheck} className="ev-icon-gradient text-[11px]" />
-              Operational
-            </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="text-xl font-bold text-slate-900 leading-snug truncate">{station.name}</h1>
+            <FontAwesomeIcon
+              icon={isOperational ? faCircleCheck : faCircleXmark}
+              title={isOperational ? "Operational" : "Not operational"}
+              aria-label={isOperational ? "Operational" : "Not operational"}
+              className={`text-base shrink-0 ${isOperational ? "ev-icon-gradient" : "text-red-500"}`}
+            />
           </div>
           {station.operator && (
             <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
@@ -357,53 +339,57 @@ function MapPanelContent({
         </div>
       )}
 
-      {/* Primary Action Row */}
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            onSetMode("directions");
-            directionsState.onStart();
-          }}
-          className="flex items-center justify-center gap-2 py-2.5 rounded-xl
-                     text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
-                     text-white shadow-sm shadow-emerald-200/70
-                     active:scale-[0.98] transition-all cursor-pointer"
-        >
-          <FontAwesomeIcon icon={faRoute} className="text-xs" />
-          Directions
-        </button>
+      {/* Desktop primary action row (mobile already has Directions / Plan Route / Book Slot chips at top) */}
+      {isDesktop && (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onSetMode("directions");
+              directionsState.onStart();
+            }}
+            className="flex items-center justify-center gap-2 py-2.5 rounded-xl
+                       text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
+                       text-white shadow-sm shadow-emerald-200/70
+                       active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faRoute} className="text-xs" />
+            Directions
+          </button>
 
-        <Link
-          to={`/stations/${station._id}/book`}
-          className="flex items-center justify-center gap-2 py-2.5 rounded-xl
-                     text-sm font-semibold border border-slate-200 bg-white
-                     text-slate-800 hover:bg-slate-50 active:scale-[0.98] transition-all"
-        >
-          <FontAwesomeIcon icon={faTicket} className="text-xs ev-icon-gradient" />
-          Book Slot
-        </Link>
-      </div>
+          <Link
+            to={`/stations/${station._id}/book`}
+            className="flex items-center justify-center gap-2 py-2.5 rounded-xl
+                       text-sm font-semibold border border-slate-200 bg-white
+                       text-slate-800 hover:bg-slate-50 active:scale-[0.98] transition-all"
+          >
+            <FontAwesomeIcon icon={faTicket} className="text-xs ev-icon-gradient" />
+            Book Slot
+          </Link>
+        </div>
+      )}
 
-      {/* Compact Stats Row (StationCard-style calm monochrome hairline) */}
-      <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/70 py-2.5">
-        {[
-          { icon: faPlug, value: chargerTypes.length || chargers.length, label: "Types", iconClass: "ev-icon-gradient" },
-          { icon: faBolt, value: totalPorts, label: "Ports", iconClass: "ev-icon-gradient" },
-          {
-            icon: faStar,
-            value: station.averageRating ? station.averageRating.toFixed(1) : "N/A",
-            label: "Rating",
-            iconClass: "text-amber-400",
-          },
-        ].map((stat) => (
-          <div key={stat.label} className="flex flex-col items-center justify-center px-2">
-            <FontAwesomeIcon icon={stat.icon} className={`${stat.iconClass} text-xs mb-1`} />
-            <span className="text-sm font-bold text-slate-900 leading-none">{stat.value}</span>
-            <span className="text-[10px] font-medium text-slate-500 mt-1">{stat.label}</span>
-          </div>
-        ))}
-      </div>
+      {/* Compact Stats Row — desktop only (mobile shows this inside the compact "Less" header) */}
+      {isDesktop && (
+        <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/70 py-2.5">
+          {[
+            { icon: faPlug, value: chargerTypes.length || chargers.length, label: "Types", iconClass: "ev-icon-gradient" },
+            { icon: faBolt, value: totalPorts, label: "Ports", iconClass: "ev-icon-gradient" },
+            {
+              icon: faStar,
+              value: station.averageRating ? station.averageRating.toFixed(1) : "N/A",
+              label: "Rating",
+              iconClass: "ev-icon-gradient",
+            },
+          ].map((stat) => (
+            <div key={stat.label} className="flex flex-col items-center justify-center px-2">
+              <FontAwesomeIcon icon={stat.icon} className={`${stat.iconClass} text-xs mb-1`} />
+              <span className="text-sm font-bold text-slate-900 leading-none">{stat.value}</span>
+              <span className="text-[10px] font-medium text-slate-500 mt-1">{stat.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Rate & Hours */}
       {(station.pricePerUnit || station.openingHours) && (
@@ -560,7 +546,7 @@ function MapPanelContent({
                           key={s}
                           icon={faStar}
                           className={`text-[10px] ${
-                            s <= Math.round(review.rating) ? "text-amber-400" : "text-slate-200"
+                            s <= Math.round(review.rating) ? "ev-icon-gradient" : "text-slate-200"
                           }`}
                         />
                       ))}
