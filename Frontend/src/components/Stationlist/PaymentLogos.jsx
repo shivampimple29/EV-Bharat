@@ -6,6 +6,12 @@ import amazonpaySvg from "../../assets/payments/amazonpay.svg";
 import rupaySvg from "../../assets/payments/rupay.svg";
 import visaSvg from "../../assets/payments/visa.svg";
 import mastercardSvg from "../../assets/payments/mastercard.svg";
+import hdfcSvg from "../../assets/payments/hdfc.svg";
+import iciciSvg from "../../assets/payments/icici.svg";
+import sbiSvg from "../../assets/payments/sbi.svg";
+import axisSvg from "../../assets/payments/axis.svg";
+import kotakSvg from "../../assets/payments/kotak.svg";
+import pnbSvg from "../../assets/payments/pnb.svg";
 
 /**
  * Official multi-color payment brand SVGs bundled locally from Wikimedia Commons.
@@ -103,6 +109,31 @@ export function NetBankingLogo({ className = "w-16 h-9" }) {
       </svg>
     </div>
   );
+}
+
+// ── Official Indian Bank SVGs for Net Banking ────────────────────────────────
+export function HdfcLogo() {
+  return <img src={hdfcSvg} alt="HDFC Bank" className="h-5 max-w-[104px] w-auto object-contain" />;
+}
+export function IciciLogo() {
+  return <img src={iciciSvg} alt="ICICI Bank" className="h-6 max-w-[104px] w-auto object-contain" />;
+}
+export function SbiLogo() {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <img src={sbiSvg} alt="SBI" className="w-5 h-5 object-contain shrink-0" />
+      <span className="text-xs font-bold text-[#22409A] tracking-tight">SBI</span>
+    </span>
+  );
+}
+export function AxisLogo() {
+  return <img src={axisSvg} alt="Axis Bank" className="h-5 max-w-[104px] w-auto object-contain" />;
+}
+export function KotakLogo() {
+  return <img src={kotakSvg} alt="Kotak Mahindra Bank" className="h-6 max-w-[104px] w-auto object-contain" />;
+}
+export function PnbLogo() {
+  return <img src={pnbSvg} alt="Punjab National Bank" className="h-6 max-w-[104px] w-auto object-contain" />;
 }
 
 // ── Card utilities (formatting, network detection, Luhn validation) ──────────

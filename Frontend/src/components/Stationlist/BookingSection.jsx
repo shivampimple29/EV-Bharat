@@ -4,11 +4,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCalendarDays, faClock, faBolt, faIndianRupeeSign,
   faTicket, faXmark, faCheckCircle, faQrcode, faSpinner,
-  faChevronRight, faChevronLeft, faCircleCheck, faLock,
+  faChevronRight, faChevronLeft, faCircleCheck, faLock, faCopy, faCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   GPayLogo, PhonePeLogo, PaytmLogo, BhimLogo, AmazonPayLogo,
   VisaLogo, MastercardLogo, RuPayLogo, CardGroupLogo, RuPayBadgeLogo, NetBankingLogo,
+  HdfcLogo, IciciLogo, SbiLogo, AxisLogo, KotakLogo, PnbLogo,
   detectCardNetwork, formatCardNumber, formatExpiry, luhnCheck, isExpiryValid,
 } from "./PaymentLogos";
 
@@ -25,14 +26,14 @@ const UPI_APPS = [
   { id: "amazonpay", label: "Amazon Pay", upi: "evbharat@apl", Logo: AmazonPayLogo },
 ];
 
-// ── Popular Indian banks for Net Banking ──────────────────────────────────────
+// ── Popular Indian banks for Net Banking (official SVG logos) ────────────────
 const NET_BANKS = [
-  { id: "hdfc", name: "HDFC Bank", code: "HDFC", color: "#004C8F" },
-  { id: "icici", name: "ICICI Bank", code: "ICICI", color: "#F37021" },
-  { id: "sbi", name: "SBI", code: "SBI", color: "#22409A" },
-  { id: "axis", name: "Axis Bank", code: "AXIS", color: "#97144D" },
-  { id: "kotak", name: "Kotak", code: "KOTAK", color: "#ED1C24" },
-  { id: "pnb", name: "PNB", code: "PNB", color: "#A20E37" },
+  { id: "hdfc", name: "HDFC Bank", Logo: HdfcLogo },
+  { id: "icici", name: "ICICI Bank", Logo: IciciLogo },
+  { id: "sbi", name: "State Bank of India", Logo: SbiLogo },
+  { id: "axis", name: "Axis Bank", Logo: AxisLogo },
+  { id: "kotak", name: "Kotak Mahindra", Logo: KotakLogo },
+  { id: "pnb", name: "PNB", Logo: PnbLogo },
 ];
 
 // ── Time slots — full 24/7 schedule (00:00 / 12:00 AM .. 23:00 / 11:00 PM) ──
@@ -89,21 +90,69 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   }, []);
 
   const todayStr = formatLocalDate(now);
-  const tomorrowStr = useMemo(() => {
+  const tomorrowDateObj = useMemo(() => {
     const t = new Date(now);
     t.setDate(t.getDate() + 1);
-    return formatLocalDate(t);
+    return t;
   }, [todayStr]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tomorrowStr = formatLocalDate(tomorrowDateObj);
 
-  // Form state
+  const todaySlotsCount = useMemo(
+    () => TIME_SLOTS.filter((s) => s.hour > now.getHours()).length,
+    [now]
+  );
+
+  const dateOptions = useMemo(() => {
+    const fmt = (dateObj, opts) => dateObj.toLocaleDateString("en-IN", opts);
+    return [
+      {
+        value: todayStr,
+        label: "Today",
+        dayNum: String(now.getDate()),
+        weekdayShort: fmt(now, { weekday: "short" }),
+        monthShort: fmt(now, { month: "short" }),
+        slotsCount: todaySlotsCount,
+      },
+      {
+        value: tomorrowStr,
+        label: "Tomorrow",
+        dayNum: String(tomorrowDateObj.getDate()),
+        weekdayShort: fmt(tomorrowDateObj, { weekday: "short" }),
+        monthShort: fmt(tomorrowDateObj, { month: "short" }),
+        slotsCount: TIME_SLOTS.length,
+      },
+    ];
+  }, [todayStr, tomorrowStr, todaySlotsCount]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const monthHeader = useMemo(() => {
+    const m1 = now.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    const m2 = tomorrowDateObj.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    if (m1 === m2) return m1;
+    const s1 = now.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+    const s2 = tomorrowDateObj.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+    return `${s1} – ${s2}`;
+  }, [todayStr, tomorrowStr]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Form state — strictly limited to Today & Tomorrow only
   const [slotDate, setSlotDate] = useState(() => getDefaultBookingDate(new Date()));
   const availableSlots = useMemo(() => {
-    if (slotDate < todayStr) return [];
     if (slotDate === todayStr) {
       return TIME_SLOTS.filter((s) => s.hour > now.getHours());
     }
-    return TIME_SLOTS;
-  }, [slotDate, todayStr, now]);
+    if (slotDate === tomorrowStr) {
+      return TIME_SLOTS;
+    }
+    return [];
+  }, [slotDate, todayStr, tomorrowStr, now]);
+
+  // Clamp selected date if day rolls over or date falls outside Today / Tomorrow
+  useEffect(() => {
+    if (slotDate !== todayStr && slotDate !== tomorrowStr) {
+      setSlotDate(getDefaultBookingDate(now));
+    } else if (slotDate === todayStr && todaySlotsCount === 0) {
+      setSlotDate(tomorrowStr);
+    }
+  }, [slotDate, todayStr, tomorrowStr, todaySlotsCount, now]);
 
   const [slotTime, setSlotTime] = useState(() => {
     const initialDate = getDefaultBookingDate(new Date());
@@ -142,7 +191,9 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   const [cardName, setCardName] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
+  const [cardFlipped, setCardFlipped] = useState(false);
   const [cardError, setCardError] = useState(null);
+  const [copiedUpi, setCopiedUpi] = useState(false);
 
   const [payLoading, setPayLoading] = useState(false);
   const [payError, setPayError] = useState(null);
@@ -169,16 +220,49 @@ export default function BookingSection({ station, embedded = false, onClose = nu
   const rawCardDigits = cardNumber.replace(/\D/g, "");
   const detectedNetwork = detectCardNetwork(rawCardDigits) || (cardPreset === "rupay" ? "RuPay" : null);
 
+  // Live digit-by-digit visual card number (dots replaced one by one as user types)
+  const maskedLiveCardNumber = (() => {
+    const padded = rawCardDigits.padEnd(16, "•");
+    return [0, 4, 8, 12].map((i) => padded.slice(i, i + 4));
+  })();
+
+  // Dynamic visual card gradient keyed to detected network
+  const cardSurfaceGradient =
+    detectedNetwork === "Visa"
+      ? "from-[#0f2557] via-[#1a3c8b] to-[#1e3a5f]"
+      : detectedNetwork === "Mastercard"
+        ? "from-[#1c1917] via-[#292524] to-[#7c2d12]"
+        : detectedNetwork === "RuPay"
+          ? "from-[#064e3b] via-[#0f766e] to-[#0f172a]"
+          : "from-slate-900 via-slate-800 to-teal-900";
+
+  const handleCopyUpi = async (upiId) => {
+    try {
+      await navigator.clipboard.writeText(upiId);
+      setCopiedUpi(true);
+      setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      // Clipboard API unavailable — ignore silently
+    }
+  };
+
   // ── Submit booking ──────────────────────────────────────────────────────────
   const handleBook = async () => {
     setFormError(null);
 
     const freshNow = new Date();
     const freshToday = formatLocalDate(freshNow);
+    const freshTomorrowDate = new Date(freshNow);
+    freshTomorrowDate.setDate(freshTomorrowDate.getDate() + 1);
+    const freshTomorrow = formatLocalDate(freshTomorrowDate);
     const chosenSlot = TIME_SLOTS.find((s) => s.label === slotTime);
-    if (!chosenSlot || slotDate < freshToday || (slotDate === freshToday && chosenSlot.hour <= freshNow.getHours())) {
+    if (
+      !chosenSlot ||
+      (slotDate !== freshToday && slotDate !== freshTomorrow) ||
+      (slotDate === freshToday && chosenSlot.hour <= freshNow.getHours())
+    ) {
       setNow(freshNow);
-      setFormError("This time slot has already passed. Please pick an upcoming slot.");
+      setFormError("You can only book upcoming slots for today or tomorrow.");
       return;
     }
 
@@ -253,6 +337,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     setCardName("");
     setCardExpiry("");
     setCardCvv("");
+    setCardFlipped(false);
     setCardError(null);
     setPayError(null);
     setNow(new Date());
@@ -312,8 +397,8 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       setCardError("Please enter a valid future expiry date (MM/YY).");
       return;
     }
-    if (!/^\d{3,4}$/.test(cardCvv)) {
-      setCardError("Please enter a valid 3 or 4 digit CVV.");
+    if (!/^\d{3}$/.test(cardCvv)) {
+      setCardError("Please enter a valid 3-digit CVV.");
       return;
     }
 
@@ -332,6 +417,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
     setCardName("");
     setCardExpiry("");
     setCardCvv("");
+    setCardFlipped(false);
     setCardError(null);
     setPayError(null);
     setSlotDate(getDefaultBookingDate(new Date()));
@@ -366,18 +452,68 @@ export default function BookingSection({ station, embedded = false, onClose = nu
 
       {/* ── BOOKING FORM ── */}
       <div className="space-y-5">
-        {/* Date */}
+        {/* Date — Modern 2-day calendar card (Today & Tomorrow only) */}
         <div>
           <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-2">
             <FontAwesomeIcon icon={faCalendarDays} className="mr-1.5 ev-icon-gradient" />Date
           </label>
-          <input
-            type="date"
-            value={slotDate}
-            min={todayStr}
-            onChange={(e) => setSlotDate(e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm text-gray-800 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 transition-all"
-          />
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2 px-0.5 mb-2.5">
+              <span className="text-xs font-bold text-slate-900 tracking-tight">{monthHeader}</span>
+              <span className="text-[11px] font-medium text-slate-400">Up to tomorrow</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {dateOptions.map((opt) => {
+                const active = slotDate === opt.value;
+                const disabled = opt.slotsCount === 0;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setSlotDate(opt.value)}
+                    aria-pressed={active}
+                    className={`relative rounded-xl p-3 text-left border transition-all duration-200 active:scale-[0.98]
+                      ${disabled
+                        ? "bg-slate-50 border-slate-200/70 text-slate-400 cursor-not-allowed opacity-70"
+                        : active
+                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-md shadow-emerald-200/70 cursor-pointer"
+                          : "bg-slate-50/70 border-slate-200 text-slate-900 hover:border-teal-300 hover:bg-emerald-50/40 cursor-pointer"
+                      }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className={`text-[10px] font-bold uppercase tracking-[0.12em]
+                        ${active ? "text-white/85" : disabled ? "text-slate-400" : "text-slate-500"}`}>
+                        {opt.label}
+                      </span>
+                      {active && (
+                        <FontAwesomeIcon icon={faCircleCheck} className="text-white text-xs shrink-0" />
+                      )}
+                    </div>
+
+                    <div className="flex items-baseline gap-1.5 mt-1.5">
+                      <span className={`text-2xl font-bold leading-none tabular-nums
+                        ${active ? "text-white" : disabled ? "text-slate-400" : "text-slate-900"}`}>
+                        {opt.dayNum}
+                      </span>
+                      <span className={`text-xs font-medium
+                        ${active ? "text-white/85" : "text-slate-500"}`}>
+                        {opt.weekdayShort}, {opt.monthShort}
+                      </span>
+                    </div>
+
+                    <p className={`text-[11px] font-medium mt-2
+                      ${active ? "text-white/90" : disabled ? "text-slate-400" : "text-slate-500"}`}>
+                      {disabled
+                        ? "No slots left"
+                        : `${opt.slotsCount} ${opt.slotsCount === 1 ? "slot" : "slots"} left`}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Time (live 24/7 clock-filtered — zero past slots!) */}
@@ -405,7 +541,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
           ) : (
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center space-y-2.5">
               <p className="text-xs font-medium text-slate-600">
-                No more slots left today. Please choose tomorrow or a later date.
+                No more slots left today. Please choose tomorrow.
               </p>
               <button
                 type="button"
@@ -813,6 +949,21 @@ export default function BookingSection({ station, embedded = false, onClose = nu
 
                 <QRCode upiHandle={selectedUpi.upi} amount={booking.amount} ticketId={booking.ticketId} />
 
+                <div className="flex justify-center mb-3.5 -mt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyUpi(selectedUpi.upi)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer
+                      ${copiedUpi
+                        ? "bg-emerald-50 border-emerald-200 text-teal-600"
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                      }`}
+                  >
+                    <FontAwesomeIcon icon={copiedUpi ? faCheck : faCopy} className="text-[10px]" />
+                    {copiedUpi ? "UPI ID Copied" : "Copy UPI ID"}
+                  </button>
+                </div>
+
                 {payError && (
                   <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2 mb-3">
                     {payError}
@@ -865,39 +1016,95 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                 </div>
               </div>
 
-              <form onSubmit={handleCardPay} className="p-5 overflow-y-auto space-y-4">
-                {/* Live visual mini card */}
-                <div className="rounded-2xl p-4 text-white shadow-lg bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="w-8 h-5.5 rounded bg-amber-300/90 border border-amber-200/70" />
-                    <div className="flex items-center gap-1">
-                      {detectedNetwork === "Visa" && <VisaLogo />}
-                      {detectedNetwork === "Mastercard" && <MastercardLogo />}
-                      {detectedNetwork === "RuPay" && <RuPayLogo />}
-                      {!detectedNetwork && (
-                        <>
-                          <VisaLogo className="w-9 h-5" />
-                          <MastercardLogo className="w-8 h-5" />
-                          <RuPayLogo className="w-10 h-5" />
-                        </>
-                      )}
+              <form onSubmit={handleCardPay} autoComplete="off" className="p-4 overflow-y-auto space-y-3">
+                {/* Interactive 3D-flipping live visual card (flips to back when focusing CVV!) */}
+                <div style={{ perspective: "1000px" }} className="w-full h-[158px]">
+                  <div
+                    className="relative w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: cardFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                    }}
+                  >
+                    {/* FRONT FACE */}
+                    <div
+                      style={{ backfaceVisibility: "hidden" }}
+                      className={`absolute inset-0 rounded-2xl p-4 text-white shadow-lg bg-gradient-to-br ${cardSurfaceGradient} flex flex-col justify-between transition-colors duration-300`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="w-9 h-6 rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-yellow-500 border border-amber-200/70 shadow-inner" />
+                        <div className="flex items-center gap-1">
+                          {detectedNetwork === "Visa" && <VisaLogo />}
+                          {detectedNetwork === "Mastercard" && <MastercardLogo />}
+                          {detectedNetwork === "RuPay" && <RuPayLogo />}
+                          {!detectedNetwork && (
+                            <>
+                              <VisaLogo className="w-9 h-5" />
+                              <MastercardLogo className="w-8 h-5" />
+                              <RuPayLogo className="w-10 h-5" />
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Live 4×4 digit-by-digit slots */}
+                      <div className="flex items-center justify-between font-mono text-[16px] tracking-[0.14em] tabular-nums">
+                        {maskedLiveCardNumber.map((group, gi) => (
+                          <span key={gi} className="flex">
+                            {group.split("").map((ch, ci) => (
+                              <span
+                                key={ci}
+                                className={ch === "•" ? "text-white/35" : "text-white font-semibold"}
+                              >
+                                {ch}
+                              </span>
+                            ))}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="flex items-end justify-between gap-2 text-[10px] uppercase tracking-wider text-white/60">
+                        <div className="min-w-0">
+                          <p>Card Holder</p>
+                          <p className={`text-xs font-semibold truncate mt-0.5 ${cardName ? "text-white" : "text-white/40"}`}>
+                            {cardName || "YOUR NAME"}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p>Expires</p>
+                          <p className={`text-xs font-semibold font-mono mt-0.5 ${cardExpiry ? "text-white" : "text-white/40"}`}>
+                            {cardExpiry || "MM/YY"}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <p className="font-mono text-[15px] tracking-[0.16em] text-white/95">
-                    {cardNumber || "•••• •••• •••• ••••"}
-                  </p>
-                  <div className="flex items-end justify-between gap-2 text-[10px] uppercase tracking-wider text-white/60">
-                    <div className="min-w-0">
-                      <p>Card Holder</p>
-                      <p className="text-xs font-semibold text-white truncate mt-0.5">
-                        {cardName || "FULL NAME"}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p>Expires</p>
-                      <p className="text-xs font-semibold font-mono text-white mt-0.5">
-                        {cardExpiry || "MM/YY"}
-                      </p>
+
+                    {/* BACK FACE (visible when CVV focused) */}
+                    <div
+                      style={{
+                        backfaceVisibility: "hidden",
+                        transform: "rotateY(180deg)",
+                      }}
+                      className={`absolute inset-0 rounded-2xl text-white shadow-lg bg-gradient-to-br ${cardSurfaceGradient} overflow-hidden flex flex-col justify-between py-4`}
+                    >
+                      <div className="w-full h-9 bg-black/80 mt-1" />
+                      <div className="px-4 space-y-1.5">
+                        <p className="text-[9px] uppercase tracking-widest text-white/60 text-right">
+                          CVV
+                        </p>
+                        <div className="flex items-center rounded-md overflow-hidden bg-white">
+                          <div className="flex-1 h-8 bg-[repeating-linear-gradient(-45deg,#e2e8f0,#e2e8f0_6px,#f1f5f9_6px,#f1f5f9_12px)]" />
+                          <div className="px-3 h-8 flex items-center justify-center bg-white font-mono text-sm font-bold text-slate-900 tracking-widest min-w-[56px]">
+                            {cardCvv || "•••"}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="px-4 flex items-center justify-between text-[9px] text-white/50">
+                        <span>Secured Checkout</span>
+                        {detectedNetwork === "Visa" && <VisaLogo />}
+                        {detectedNetwork === "Mastercard" && <MastercardLogo />}
+                        {detectedNetwork === "RuPay" && <RuPayLogo />}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -910,10 +1117,11 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   <input
                     type="text"
                     inputMode="numeric"
-                    autoComplete="cc-number"
+                    autoComplete="off"
                     value={cardNumber}
+                    onFocus={() => setCardFlipped(false)}
                     onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-                    placeholder="4532 •••• •••• 1234"
+                    placeholder="0000 0000 0000 0000"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all"
                   />
                 </div>
@@ -925,10 +1133,11 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   </label>
                   <input
                     type="text"
-                    autoComplete="cc-name"
+                    autoComplete="off"
                     value={cardName}
+                    onFocus={() => setCardFlipped(false)}
                     onChange={(e) => setCardName(e.target.value.toUpperCase())}
-                    placeholder="RAHUL SHARMA"
+                    placeholder="FULL NAME"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all"
                   />
                 </div>
@@ -942,8 +1151,9 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                     <input
                       type="text"
                       inputMode="numeric"
-                      autoComplete="cc-exp"
+                      autoComplete="off"
                       value={cardExpiry}
+                      onFocus={() => setCardFlipped(false)}
                       onChange={(e) => setCardExpiry(formatExpiry(e.target.value))}
                       placeholder="MM/YY"
                       maxLength={5}
@@ -957,11 +1167,13 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                     <input
                       type="password"
                       inputMode="numeric"
-                      autoComplete="cc-csc"
+                      autoComplete="new-password"
                       value={cardCvv}
-                      onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                      onFocus={() => setCardFlipped(true)}
+                      onBlur={() => setCardFlipped(false)}
+                      onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 3))}
                       placeholder="•••"
-                      maxLength={4}
+                      maxLength={3}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all"
                     />
                   </div>
@@ -1023,26 +1235,28 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                 <div className="grid grid-cols-2 gap-2.5">
                   {NET_BANKS.map((bank) => {
                     const active = selectedBank?.id === bank.id;
+                    const BankLogo = bank.Logo;
                     return (
                       <button
                         key={bank.id}
                         type="button"
                         onClick={() => setSelectedBank(bank)}
-                        className={`flex items-center gap-2.5 px-3 py-3 rounded-xl border text-left transition-all cursor-pointer
+                        title={bank.name}
+                        aria-label={bank.name}
+                        aria-pressed={active}
+                        className={`relative h-14 px-3 rounded-xl border flex items-center justify-center transition-all active:scale-[0.98] cursor-pointer
                           ${active
-                            ? "border-teal-400 bg-emerald-50/70"
+                            ? "border-teal-400 bg-emerald-50/70 ring-1 ring-teal-300"
                             : "border-slate-200 bg-white hover:border-slate-300"
                           }`}
                       >
-                        <span
-                          className="w-8 h-8 rounded-lg text-white text-[10px] font-bold flex items-center justify-center shrink-0"
-                          style={{ background: bank.color }}
-                        >
-                          {bank.code.slice(0, 2)}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-800 truncate">
-                          {bank.name}
-                        </span>
+                        <BankLogo />
+                        {active && (
+                          <FontAwesomeIcon
+                            icon={faCheck}
+                            className="ev-icon-gradient text-[11px] absolute top-1.5 right-2"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -1063,7 +1277,10 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   {payLoading ? (
                     <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Redirecting...</>
                   ) : (
-                    <><FontAwesomeIcon icon={faLock} className="text-xs" /> Pay ₹{booking.amount}</>
+                    <>
+                      <FontAwesomeIcon icon={faLock} className="text-xs" />
+                      {selectedBank ? `Pay ₹${booking.amount} via ${selectedBank.name}` : `Pay ₹${booking.amount}`}
+                    </>
                   )}
                 </button>
               </div>
@@ -1073,23 +1290,22 @@ export default function BookingSection({ station, embedded = false, onClose = nu
         document.body
       )}
 
-      {/* ── TOP CANCELLATION NOTICE BANNER ── */}
+      {/* ── TOP CANCELLATION NOTICE BANNER (matches colored Toastify gradient style) ── */}
       {cancelNotice && createPortal(
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 inset-x-0 z-[10003] flex justify-center px-4 pointer-events-none"
+          className="fixed top-6 inset-x-0 sm:inset-x-auto sm:right-6 z-[10003] flex justify-center sm:block px-4 sm:px-0 pointer-events-none"
         >
-          <div className="pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl max-w-sm w-full">
-            <FontAwesomeIcon icon={faXmark} className="text-red-400 text-sm shrink-0" />
-            <span className="flex-1">{cancelNotice}</span>
+          <div className="pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl bg-gradient-to-br from-red-400 to-rose-500 text-white text-sm font-medium shadow-lg shadow-rose-500/25 max-w-sm w-full sm:w-auto sm:min-w-[280px] animate-[fadeInUp_0.3s_ease_forwards]">
+            <span className="flex-1 leading-snug">{cancelNotice}</span>
             <button
               type="button"
               onClick={() => setCancelNotice(null)}
               aria-label="Dismiss notification"
-              className="text-white/60 hover:text-white transition-colors shrink-0 cursor-pointer"
+              className="text-white/75 hover:text-white transition-colors shrink-0 cursor-pointer"
             >
-              <FontAwesomeIcon icon={faXmark} className="text-xs" />
+              <FontAwesomeIcon icon={faXmark} className="text-sm" />
             </button>
           </div>
         </div>,
