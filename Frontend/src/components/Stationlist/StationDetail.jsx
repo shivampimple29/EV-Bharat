@@ -8,6 +8,7 @@ import {
   faRoute,
   faTicket,
   faMagnifyingGlass,
+  faMapLocationDot,
   faStar,
   faCircleCheck,
   faCircleXmark,
@@ -485,7 +486,7 @@ function StationDetail() {
               }`}
           >
             <FontAwesomeIcon
-              icon={faMagnifyingGlass}
+              icon={faMapLocationDot}
               className={`text-[10px] shrink-0 ${activeMode === "planner" ? "text-white" : "ev-icon-gradient"}`}
             />
             <span>Plan Route</span>

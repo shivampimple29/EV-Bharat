@@ -11,7 +11,9 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
-  faLayerGroup,
+  faMap,
+  faSatellite,
+  faLightbulb,
   faLocationCrosshairs,
   faPlus,
   faMinus,
@@ -25,9 +27,9 @@ const BOLT_SVG = `<svg width="13" height="15" viewBox="0 0 ${BOLT_W} ${BOLT_H}" 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
 const MAP_STYLES = [
-  { key: "streets", label: "Streets", url: "mapbox://styles/mapbox/streets-v11" },
-  { key: "satellite", label: "Satellite", url: "mapbox://styles/mapbox/satellite-streets-v12" },
-  { key: "light", label: "Light", url: "mapbox://styles/mapbox/light-v11" },
+  { key: "streets", label: "Streets", icon: faMap, url: "mapbox://styles/mapbox/streets-v11" },
+  { key: "satellite", label: "Satellite", icon: faSatellite, url: "mapbox://styles/mapbox/satellite-streets-v12" },
+  { key: "light", label: "Light", icon: faLightbulb, url: "mapbox://styles/mapbox/light-v11" },
 ];
 
 // ─── Marker creators (inner dot keeps transform independent from Mapbox translate) ──
@@ -38,15 +40,14 @@ const mkUserDot = () => {
   return el;
 };
 
-const mkStationDot = (isRouteStop = false) => {
+const mkStationDot = () => {
   const wrapper = document.createElement("div");
   wrapper.style.cssText = "cursor:pointer;";
   const dot = document.createElement("div");
   dot.className = "ev-map-marker";
   dot.dataset.role = "marker-dot";
-  dot.style.cssText = isRouteStop
-    ? "width:32px;height:32px;background:#8b5cf6;border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(139,92,246,0.42);"
-    : "width:32px;height:32px;background:linear-gradient(135deg,#14b8a6,#34d399);border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,184,166,0.42);";
+  dot.style.cssText =
+    "width:32px;height:32px;background:linear-gradient(135deg,#14b8a6,#34d399);border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,184,166,0.42);";
   dot.innerHTML = BOLT_SVG;
   wrapper.appendChild(dot);
   return wrapper;
@@ -106,6 +107,8 @@ const MapView = forwardRef(function MapView(
 
   // Refs for persistent marker/layer control & latest callbacks
   const userMarkerRef = useRef(null);
+  const mobileStyleRef = useRef(null);
+  const desktopStyleRef = useRef(null);
   const destMarkerRef = useRef(null);
   const sourcePinRef = useRef(null);
   const tripDestPinRef = useRef(null);
@@ -432,7 +435,7 @@ const MapView = forwardRef(function MapView(
         const route = dirData.routes[0];
         const coordinates = route.geometry.coordinates;
 
-        // Draw 4-layer purple trip route
+        // Draw 4-layer navigation-blue trip route (unified with Directions)
         clearTripRoute();
         map.addSource("trip-route", {
           type: "geojson",
@@ -443,21 +446,21 @@ const MapView = forwardRef(function MapView(
           type: "line",
           source: "trip-route",
           layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#8b5cf6", "line-width": 20, "line-blur": 12, "line-opacity": 0.25 },
+          paint: { "line-color": "#3b82f6", "line-width": 20, "line-blur": 12, "line-opacity": 0.25 },
         });
         map.addLayer({
           id: "trip-casing",
           type: "line",
           source: "trip-route",
           layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#6d28d9", "line-width": 11, "line-opacity": 0.9 },
+          paint: { "line-color": "#1d4ed8", "line-width": 11, "line-opacity": 0.9 },
         });
         map.addLayer({
           id: "trip-route",
           type: "line",
           source: "trip-route",
           layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#a78bfa", "line-width": 7 },
+          paint: { "line-color": "#60a5fa", "line-width": 7 },
         });
         map.addLayer({
           id: "trip-dash",
@@ -523,7 +526,7 @@ const MapView = forwardRef(function MapView(
 
         routeStations.forEach((station) => {
           const [sLng, sLat] = station.location.coordinates;
-          const el = mkStationDot(true);
+          const el = mkStationDot();
           const dot = el.querySelector("[data-role='marker-dot']");
           el.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -617,7 +620,7 @@ const MapView = forwardRef(function MapView(
         list.forEach((station) => {
           if (!station?.location?.coordinates) return;
           const [sLng, sLat] = station.location.coordinates;
-          const el = mkStationDot(false);
+          const el = mkStationDot();
           const dot = el.querySelector("[data-role='marker-dot']");
 
           el.addEventListener("click", (e) => {
@@ -725,6 +728,29 @@ const MapView = forwardRef(function MapView(
     [drawRoute]
   );
 
+  const currentStyleObj = MAP_STYLES.find((s) => s.key === activeStyle) || MAP_STYLES[0];
+
+  // Close style picker on outside tap/click or Escape
+  useEffect(() => {
+    if (!showStylePicker) return;
+    const onOutside = (e) => {
+      const inMobile = mobileStyleRef.current?.contains(e.target);
+      const inDesktop = desktopStyleRef.current?.contains(e.target);
+      if (!inMobile && !inDesktop) setShowStylePicker(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setShowStylePicker(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("touchstart", onOutside);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("touchstart", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [showStylePicker]);
+
   // Mobile floating utility stack glides right above the bottom sheet
   const hideMobileControls = mobileSheetSnap === "expanded";
   const mobileBottomPx = Math.max(118, mobileSheetOffset + 14);
@@ -750,36 +776,45 @@ const MapView = forwardRef(function MapView(
       {mapLoaded && (
         <div className="hidden lg:flex items-start gap-2 absolute top-4 right-4 z-20">
           {routeStationCount !== null && (
-            <div className="h-10 px-3.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700">
-              <FontAwesomeIcon icon={faBolt} className="text-purple-500 text-[11px]" />
+            <div className="h-10 pl-2 pr-3.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <span className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shrink-0">
+                <FontAwesomeIcon icon={faBolt} className="text-white text-[10px]" />
+              </span>
               <span>{routeStationCount} stops along route</span>
             </div>
           )}
 
-          <div className="relative">
+          <div ref={desktopStyleRef} className="relative">
             <button
               type="button"
               onClick={() => setShowStylePicker((p) => !p)}
+              title={`Map style: ${currentStyleObj.label}`}
+              aria-label={`Map style: ${currentStyleObj.label}`}
+              aria-expanded={showStylePicker}
               className="h-10 px-3.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer"
             >
-              <FontAwesomeIcon icon={faLayerGroup} className="ev-icon-gradient text-xs" />
-              <span>Style</span>
+              <FontAwesomeIcon icon={currentStyleObj.icon} className="ev-icon-gradient text-xs" />
+              <span>{currentStyleObj.label}</span>
             </button>
             {showStylePicker && (
-              <div className="absolute right-0 mt-2 w-36 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-30">
+              <div className="absolute right-0 mt-2 w-40 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-30 divide-y divide-slate-50">
                 {MAP_STYLES.map((s) => (
                   <button
                     key={s.key}
                     type="button"
                     onClick={() => handleStyleChange(s)}
-                    className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold transition cursor-pointer
+                    className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer
                       ${
                         activeStyle === s.key
                           ? "bg-emerald-50 text-teal-600"
                           : "text-slate-600 hover:bg-slate-50"
                       }`}
                   >
-                    {s.label}
+                    <FontAwesomeIcon
+                      icon={s.icon}
+                      className={`text-xs w-3.5 ${activeStyle === s.key ? "ev-icon-gradient" : "text-slate-400"}`}
+                    />
+                    <span>{s.label}</span>
                   </button>
                 ))}
               </div>
@@ -889,7 +924,7 @@ const MapView = forwardRef(function MapView(
             </button>
           </div>
 
-          <div className="relative group">
+          <div ref={mobileStyleRef} className="relative group">
             <span
               role="tooltip"
               className={`pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap
@@ -897,33 +932,50 @@ const MapView = forwardRef(function MapView(
                          transition-opacity duration-150
                          ${showStylePicker ? "opacity-0" : "opacity-0 group-hover:opacity-100"}`}
             >
-              Map style
+              Map: {currentStyleObj.label}
             </span>
             <button
               type="button"
               onClick={() => setShowStylePicker((p) => !p)}
-              title="Map style"
-              aria-label="Map style"
-              className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60 flex items-center justify-center active:scale-95 transition"
+              title={`Map style: ${currentStyleObj.label}`}
+              aria-label={`Map style: ${currentStyleObj.label}`}
+              aria-expanded={showStylePicker}
+              className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition
+                ${
+                  showStylePicker
+                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-[0_4px_14px_rgba(20,184,166,0.4)]"
+                    : "bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60"
+                }`}
             >
-              <FontAwesomeIcon icon={faLayerGroup} className="ev-icon-gradient text-sm" />
+              <FontAwesomeIcon
+                icon={currentStyleObj.icon}
+                className={`text-sm ${showStylePicker ? "text-white" : "ev-icon-gradient"}`}
+              />
             </button>
+
+            {/* Other 2 style options fan out left (total 3 icons visible — zero duplicate of active mode) */}
             {showStylePicker && (
-              <div className="absolute right-12 bottom-0 w-32 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-30">
-                {MAP_STYLES.map((s) => (
-                  <button
-                    key={s.key}
-                    type="button"
-                    onClick={() => handleStyleChange(s)}
-                    className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold transition
-                      ${
-                        activeStyle === s.key
-                          ? "bg-emerald-50 text-teal-600"
-                          : "text-slate-600 hover:bg-slate-50"
-                      }`}
-                  >
-                    {s.label}
-                  </button>
+              <div className="absolute right-12 top-1/2 -translate-y-1/2 flex items-center gap-2 z-30">
+                {MAP_STYLES.filter((s) => s.key !== activeStyle).map((s) => (
+                  <div key={s.key} className="relative group/opt">
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap
+                                 rounded-lg bg-slate-900/90 px-2 py-1 text-[10px] font-medium text-white shadow-md
+                                 opacity-0 group-hover/opt:opacity-100 transition-opacity duration-150"
+                    >
+                      {s.label}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleStyleChange(s)}
+                      title={s.label}
+                      aria-label={`${s.label} map`}
+                      className="w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all duration-150 shadow-[0_4px_14px_rgba(15,23,42,0.16)] bg-white/95 backdrop-blur-md border border-slate-200/70 hover:bg-white"
+                    >
+                      <FontAwesomeIcon icon={s.icon} className="text-sm ev-icon-gradient" />
+                    </button>
+                  </div>
                 ))}
               </div>
             )}

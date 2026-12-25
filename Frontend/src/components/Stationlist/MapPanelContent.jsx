@@ -56,9 +56,11 @@ function MapPanelContent({
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] ev-text-gradient">
-              Route Planner
-            </p>
+            {isDesktop && (
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] ev-text-gradient">
+                Route Planner
+              </p>
+            )}
             <h2 className="text-base font-bold text-slate-900 leading-snug">
               Find Stations Along Route
             </h2>
@@ -201,9 +203,11 @@ function MapPanelContent({
       <div className="space-y-3.5">
         <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] ev-text-gradient">
-              Directions
-            </p>
+            {isDesktop && (
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] ev-text-gradient">
+                Directions
+              </p>
+            )}
             <h2 className="text-base font-bold text-slate-900 leading-snug truncate">
               {station.name}
             </h2>
@@ -278,15 +282,17 @@ function MapPanelContent({
             {directionsState.navActive ? "Recalculate" : "Start Route"}
           </button>
 
-          <Link
-            to={`/stations/${station._id}/book`}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold
-                       bg-white border border-slate-200 hover:bg-slate-50 text-slate-800
-                       flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-          >
-            <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-xs" />
-            Book
-          </Link>
+          {isDesktop && (
+            <Link
+              to={`/stations/${station._id}/book`}
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold
+                         bg-white border border-slate-200 hover:bg-slate-50 text-slate-800
+                         flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-xs" />
+              Book
+            </Link>
+          )}
         </div>
       </div>
     );
