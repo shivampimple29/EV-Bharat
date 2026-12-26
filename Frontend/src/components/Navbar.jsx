@@ -4,9 +4,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt, faUser, faRightFromBracket,
-  faChevronDown, faGauge, faPlus, faTicket
+  faChevronDown, faGauge, faPlus, faTicket, faDownload
 } from "@fortawesome/free-solid-svg-icons";
 import { AuthContext } from "../context/AuthContext";
+import { usePWAInstall } from "../hooks/usePWAInstall";
 import navStationsImg from "../assets/nav-stations.png";
 import navAboutImg from "../assets/nav-about.png";
 import navFaqImg from "../assets/nav-faq.png";
@@ -19,6 +20,7 @@ function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useContext(AuthContext);
+  const { canShowInstall, promptInstall } = usePWAInstall();
   const dropdownRef = useRef(null);
   const triggerRef = useRef(null);
   const clickLockRef = useRef(0);
@@ -461,7 +463,7 @@ function Navbar() {
           {/* Main visual menu canvas */}
           <div className="flex-1 flex flex-col gap-3.5 px-4 pt-4 pb-5 min-h-0">
             {/* 1. Three HD Image-Backed Navigation Cards */}
-            <div className="flex-1 grid grid-rows-3 gap-3 min-h-[340px]">
+            <div className="flex-1 grid grid-rows-3 gap-3 min-h-[348px]">
               {visualNavCards.map((card, i) => {
                 const isActive = location.pathname === card.href;
                 return (
@@ -472,7 +474,7 @@ function Navbar() {
                     onClick={(e) => { handleNavClick(e, card); setIsMenuOpen(false); }}
                     style={{ "--ev-delay": `${90 + i * 65}ms` }}
                     className={`ev-radial-item group relative overflow-hidden rounded-2xl
-                                bg-white flex items-end p-5
+                                bg-white flex items-center px-5 py-4 min-h-[110px]
                                 active:scale-[0.985] transition-transform duration-200
                                 shadow-[0_8px_24px_-14px_rgba(15,122,138,0.22)]
                                 ${isActive
@@ -492,7 +494,7 @@ function Navbar() {
                       className="pointer-events-none absolute inset-0"
                       style={{
                         background:
-                          "radial-gradient(ellipse 68% 62% at 0% 100%, rgba(248, 250, 252, 0.96) 0%, rgba(240, 249, 255, 0.88) 46%, rgba(240, 249, 255, 0.32) 72%, transparent 100%)",
+                          "linear-gradient(90deg, rgba(255, 255, 255, 0.97) 0%, rgba(248, 250, 252, 0.93) 38%, rgba(248, 250, 252, 0.56) 56%, rgba(255, 255, 255, 0) 78%)",
                       }}
                     />
                     {isActive && (
@@ -501,7 +503,7 @@ function Navbar() {
                         className="absolute inset-x-0 bottom-0 h-[3px] ev-bg-gradient"
                       />
                     )}
-                    <div className="relative z-10 max-w-[68%]">
+                    <div className="relative z-10 max-w-[66%]">
                       <p className="text-[21px] font-bold tracking-tight leading-tight ev-text-gradient whitespace-nowrap inline-block">
                         {card.label}
                       </p>
@@ -699,6 +701,25 @@ function Navbar() {
                     </Link>
                   </div>
                 </div>
+              )}
+
+              {/* Subtle PWA Install App row (auto-hidden once installed in standalone mode) */}
+              {canShowInstall && (
+                <button
+                  type="button"
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  onClick={() => {
+                    promptInstall();
+                    setIsMenuOpen(false);
+                  }}
+                  className="mt-2.5 w-full h-11 rounded-2xl bg-white border border-[#14b8a6]/25
+                             shadow-[0_6px_18px_-12px_rgba(15,122,138,0.22)]
+                             flex items-center justify-center gap-2 text-[13px] font-semibold
+                             active:scale-[0.985] transition-transform cursor-pointer"
+                >
+                  <FontAwesomeIcon icon={faDownload} className="ev-icon-gradient text-xs" />
+                  <span className="ev-text-gradient">Install App</span>
+                </button>
               )}
             </div>
           </div>
