@@ -141,6 +141,17 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
 
     const MAX_BUBBLES = 560; // capped for silky 60fps even on laptops
 
+    // Full EV Bharat Teal -> Emerald -> Cyan -> Ocean Blue -> Cobalt -> Navy bubble palette
+    const BUBBLE_PALETTE = [
+      "20, 184, 166",  // #14b8a6 teal
+      "45, 212, 168",  // #2dd4a8 emerald-mint
+      "24, 165, 155",  // #18a59b ocean teal
+      "34, 211, 238",  // #22d3ee luminous cyan
+      "15, 122, 138",  // #0f7a8a deep ocean teal
+      "59, 130, 246",  // #3b82f6 cobalt blue
+      "14, 78, 115",   // #0e4e73 deep ocean blue
+    ];
+
     const spawnFlankBubble = (intensity, yOverride = null, fullWidth = false) => {
       if (bubbles.length >= MAX_BUBBLES) return;
       const cx = w / 2;
@@ -175,12 +186,7 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
         alpha: 0.42 + Math.random() * (0.35 + intensity * 0.23),
         wobblePhase: Math.random() * Math.PI * 2,
         wobbleAmp: 0.35 + Math.random() * (1.25 * intensity),
-        tint:
-          Math.random() > 0.35
-            ? "52, 211, 153"
-            : Math.random() > 0.45
-              ? "110, 231, 183"
-              : "16, 185, 129",
+        tint: BUBBLE_PALETTE[Math.floor(Math.random() * BUBBLE_PALETTE.length)],
       });
     };
 
@@ -225,7 +231,7 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
         }
       }
 
-      // Soft bottom-up emerald heat glow warming the screen as boil intensifies (fades smoothly with canvas on dock)
+      // Soft bottom-up multi-stop teal -> cyan -> cobalt ambient glow matching the 6-stop gradient
       if (current === "boiling_charge" || current === "overwhelm" || current === "docking") {
         const glowStrength =
           current === "overwhelm"
@@ -233,9 +239,10 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
             : current === "docking"
               ? 0.35
               : Math.pow(charge, 1.7) * 0.32;
-        const bottomHeat = ctx.createLinearGradient(0, h, 0, h * (0.55 - charge * 0.5));
-        bottomHeat.addColorStop(0, `rgba(16, 185, 129, ${glowStrength})`);
-        bottomHeat.addColorStop(0.55, `rgba(52, 211, 153, ${glowStrength * 0.35})`);
+        const bottomHeat = ctx.createLinearGradient(0, h, w * 0.35, h * (0.55 - charge * 0.5));
+        bottomHeat.addColorStop(0, `rgba(20, 184, 166, ${glowStrength})`);
+        bottomHeat.addColorStop(0.45, `rgba(15, 122, 138, ${glowStrength * 0.5})`);
+        bottomHeat.addColorStop(0.8, `rgba(15, 37, 87, ${glowStrength * 0.32})`);
         bottomHeat.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = bottomHeat;
         ctx.fillRect(0, 0, w, h);
@@ -293,8 +300,8 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
         ctx.rect(cx - RADIUS, topEdgeY, BIG_LOGO_SIZE, cy + RADIUS - topEdgeY + 2);
         ctx.clip();
 
-        // Dark empty circle interior rising bottom -> top
-        ctx.fillStyle = "#03261d";
+        // Dark empty circle interior rising bottom -> top (deep navy matching end stop)
+        ctx.fillStyle = "#081428";
         ctx.fillRect(cx - RADIUS, cy - RADIUS, BIG_LOGO_SIZE, BIG_LOGO_SIZE);
 
         // Crisp solid white FontAwesome faBolt already present inside as the circle renders
@@ -307,10 +314,11 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
           ctx.restore();
         }
 
-        // Subtle luminous edge right along the rising reveal line
-        const edgeGrad = ctx.createLinearGradient(0, topEdgeY, 0, topEdgeY + 14);
-        edgeGrad.addColorStop(0, "rgba(110, 231, 183, 0.55)");
-        edgeGrad.addColorStop(1, "rgba(16, 185, 129, 0)");
+        // Subtle luminous teal-to-cyan edge right along the rising reveal line
+        const edgeGrad = ctx.createLinearGradient(0, topEdgeY, BIG_LOGO_SIZE, topEdgeY + 14);
+        edgeGrad.addColorStop(0, "rgba(45, 212, 168, 0.58)");
+        edgeGrad.addColorStop(0.55, "rgba(34, 211, 238, 0.42)");
+        edgeGrad.addColorStop(1, "rgba(15, 37, 87, 0)");
         ctx.fillStyle = edgeGrad;
         ctx.fillRect(cx - RADIUS, topEdgeY, BIG_LOGO_SIZE, 14);
         ctx.restore();
@@ -321,10 +329,11 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
         const boilPower = Math.pow(charge, 1.5);
         const surfaceY = cy + RADIUS - charge * BIG_LOGO_SIZE;
 
-        // Clean soft aura directly behind logo so logo stands out sharply over the dense bubble sea
+        // Clean soft teal-to-blue aura directly behind logo so logo stands out sharply over the dense bubble sea
         const haloR = RADIUS * (1.7 + boilPower * 0.7);
         const halo = ctx.createRadialGradient(cx, cy, RADIUS * 0.85, cx, cy, haloR);
-        halo.addColorStop(0, `rgba(16, 185, 129, ${0.32 + boilPower * 0.28})`);
+        halo.addColorStop(0, `rgba(20, 184, 166, ${0.30 + boilPower * 0.25})`);
+        halo.addColorStop(0.55, `rgba(15, 122, 138, ${0.18 + boilPower * 0.14})`);
         halo.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
@@ -338,17 +347,21 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
         ctx.clip();
 
         // Solid dark opaque backing inside circle so external bubbles NEVER show through the logo!
-        ctx.fillStyle = "#03261d";
+        ctx.fillStyle = "#081428";
         ctx.fillRect(cx - RADIUS, cy - RADIUS, BIG_LOGO_SIZE, BIG_LOGO_SIZE);
 
-        // Wavy liquid body (matching exact EV Bharat teal-500 -> emerald-400 gradient)
+        // Wavy liquid body (matching exact global 6-stop EV Bharat gradient)
         const waveAmp = charge > 0.02 && charge < 0.98 ? 1.8 + boilPower * 5.0 : 0;
         const waveFreq = 0.075 + boilPower * 0.045;
         const waveSpeed = now * (0.006 + boilPower * 0.014);
 
         const liquidGrad = ctx.createLinearGradient(cx - RADIUS, cy - RADIUS, cx + RADIUS, cy + RADIUS);
         liquidGrad.addColorStop(0, "#14b8a6");
-        liquidGrad.addColorStop(1, "#34d399");
+        liquidGrad.addColorStop(0.2, "#2dd4a8");
+        liquidGrad.addColorStop(0.4, "#18a59b");
+        liquidGrad.addColorStop(0.6, "#0f7a8a");
+        liquidGrad.addColorStop(0.8, "#0e4e73");
+        liquidGrad.addColorStop(1, "#0f2557");
 
         ctx.beginPath();
         ctx.moveTo(cx - RADIUS - 2, cy + RADIUS + 2);
