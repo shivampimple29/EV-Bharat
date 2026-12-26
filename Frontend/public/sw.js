@@ -4,10 +4,9 @@
 // - Network-first for HTML navigations so every Vercel deploy updates immediately.
 // - Stale-while-revalidate for same-origin hashed static assets & app icons.
 
-const CACHE_NAME = "ev-bharat-shell-v4";
+const CACHE_NAME = "ev-bharat-shell-v5";
 const PRECACHE_URLS = [
   "/",
-  "/manifest.webmanifest",
   "/favicon.svg",
   "/favicon.ico",
   "/icons/icon-192.png",
@@ -66,11 +65,11 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Static shell assets (/assets/*, /icons/*, /favicon.*): stale-while-revalidate
+  // (manifest.webmanifest is ALWAYS fetched from network so theme_color & icons never stick stale!)
   if (
     url.pathname.startsWith("/assets/") ||
     url.pathname.startsWith("/icons/") ||
-    url.pathname.startsWith("/favicon.") ||
-    url.pathname === "/manifest.webmanifest"
+    url.pathname.startsWith("/favicon.")
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {
