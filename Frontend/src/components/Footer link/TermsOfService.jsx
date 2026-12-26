@@ -32,6 +32,7 @@ const SECTIONS = [
       "EV Bharat grants you a limited, non-exclusive, non-transferable license for personal, non-commercial use.",
       "You may not scrape data, upload malicious content, or attempt unauthorized access.",
       "Station data submitted must be accurate. Knowingly submitting false information is a violation.",
+      "Map access is capped at 100 map loads per calendar month (UTC) for every account, regardless of role, to keep the platform sustainable; resets automatically on the 1st of each month (provider statistics may take up to 24 hours to reflect).",
       "Station listings may not be used for commercial resale without explicit written permission.",
     ],
   },

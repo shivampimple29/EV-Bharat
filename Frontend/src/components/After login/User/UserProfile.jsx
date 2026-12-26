@@ -54,6 +54,10 @@ function UserProfile() {
   const [bookings, setBookings] = useState([]);
   const [statsLoading, setStatsLoading] = useState(true);
 
+  // Strict monthly Mapbox load quota (100/month across ALL roles)
+  const [mapQuota, setMapQuota] = useState(null);
+  const [quotaLoading, setQuotaLoading] = useState(true);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -86,7 +90,30 @@ function UserProfile() {
         setStatsLoading(false);
       }
     };
+
+    const fetchMapQuota = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setQuotaLoading(false);
+        return;
+      }
+      try {
+        const res = await fetch("https://ev-bharat-backend-j5s4.onrender.com/api/users/map-quota", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.quota) setMapQuota(data.quota);
+        }
+      } catch {
+        // Keep quota card graceful on transient network failure
+      } finally {
+        setQuotaLoading(false);
+      }
+    };
+
     fetchDriverStats();
+    fetchMapQuota();
   }, []);
 
   // Close logout modal with Escape
@@ -256,6 +283,82 @@ function UserProfile() {
             </div>
           ))}
         </section>
+
+        {/* ── 2b. Monthly Map Usage Quota Card (100/month, uniform across ALL roles) ── */}
+        {(() => {
+          const used = mapQuota?.used ?? 0;
+          const limit = mapQuota?.limit ?? 100;
+          const remaining = Math.max(0, mapQuota?.remaining ?? limit - used);
+          const percent = Math.min(100, Math.round((used / limit) * 100));
+          const resetLabel = mapQuota?.resetAt
+            ? new Date(mapQuota.resetAt).toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "1st of next month";
+
+          const isDanger = percent >= 90;
+          const isWarn = percent >= 50 && percent < 90;
+          const barClass = isDanger
+            ? "bg-gradient-to-r from-red-400 to-rose-500"
+            : isWarn
+              ? "bg-gradient-to-r from-amber-400 to-orange-500"
+              : "ev-bg-gradient";
+          const badgeClass = isDanger
+            ? "bg-gradient-to-br from-red-400 to-rose-500 shadow-sm shadow-rose-500/20"
+            : isWarn
+              ? "bg-gradient-to-br from-amber-400 to-orange-500 shadow-sm shadow-amber-500/20"
+              : "ev-bg-gradient shadow-sm shadow-[#0f2557]/20";
+
+          return (
+            <section className={`${PROFILE_THEME.card} p-5`}>
+              {/* Band 1: Clean single-line header + crisp rounded-lg badge */}
+              <div className="flex items-center justify-between gap-3">
+                <h2 className={`text-sm font-semibold ${PROFILE_THEME.inkPrimary}`}>
+                  Monthly Map Credits
+                </h2>
+                {quotaLoading ? (
+                  <div className="h-7 w-16 rounded-lg bg-slate-100 animate-pulse shrink-0" />
+                ) : (
+                  <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-bold text-white tabular-nums shrink-0 ${badgeClass}`}>
+                    {used}
+                    <span className="text-white/60 mx-1 font-medium">/</span>
+                    {limit}
+                  </span>
+                )}
+              </div>
+
+              {/* Band 2: Spacious progress track + crisp remaining / reset row */}
+              <div className="mt-4">
+                <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${barClass}`}
+                    style={{ width: quotaLoading ? "0%" : `${percent}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 mt-2.5 text-xs tabular-nums">
+                  <span className={isDanger ? "font-semibold text-rose-600" : isWarn ? "font-semibold text-amber-700" : `font-medium ${PROFILE_THEME.inkPrimary}`}>
+                    {quotaLoading
+                      ? "Checking..."
+                      : remaining === 0
+                        ? "Limit reached"
+                        : `${remaining} remaining`}
+                  </span>
+                  <span className={PROFILE_THEME.inkMuted}>
+                    Resets {resetLabel}
+                  </span>
+                </div>
+              </div>
+
+              {/* Band 3: Calm separated footnote */}
+              <p className={`mt-3.5 pt-3.5 border-t border-slate-100 text-[11px] ${PROFILE_THEME.inkMuted} leading-relaxed`}>
+                Shared 100-load monthly cap across all accounts. Official map provider stats may take up to 24 hours to reflect.
+              </p>
+            </section>
+          );
+        })()}
 
         {/* ── 3. Uniform Quick Access 2×2 Grid (all Obsidian bg + crisp white icons) ── */}
         <section className="space-y-2">

@@ -33,6 +33,87 @@ function StationDetail() {
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
 
+  // Strict per-user monthly Mapbox quota gate (100/month, uniform across ALL roles)
+  const [quotaState, setQuotaState] = useState({ status: "checking", quota: null });
+  const quotaRequestedRef = useRef(false);
+
+  // Consume exactly 1 map credit per /stations/:id mount (pin switches keep MapView mounted -> 0 extra credits!)
+  useEffect(() => {
+    if (quotaRequestedRef.current) return;
+    quotaRequestedRef.current = true;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setQuotaState({ status: "blocked", quota: null });
+      evToast.error("Please log in to view the live station map.");
+      return;
+    }
+
+    const formatReset = (iso) =>
+      iso
+        ? new Date(iso).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        : "the 1st of next month";
+
+    const consumeCredit = async () => {
+      try {
+        const res = await fetch(
+          "https://ev-bharat-backend-j5s4.onrender.com/api/users/map-quota/consume",
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+
+        // During the brief deploy window before Render restarts with the new route, don't break existing maps
+        if (res.status === 404) {
+          setQuotaState({ status: "allowed", quota: null });
+          return;
+        }
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 429) {
+          setQuotaState({ status: "blocked", quota: data.quota || { used: 100, limit: 100, remaining: 0 } });
+          evToast.error(
+            `Monthly map limit reached (100/100). Please try again on ${formatReset(data.quota?.resetAt)}.`,
+          );
+          return;
+        }
+
+        if (!res.ok) {
+          setQuotaState({ status: "blocked", quota: null });
+          evToast.error(data.message || "Unable to verify map credits. Please try again.");
+          return;
+        }
+
+        const q = data.quota || null;
+        setQuotaState({ status: "allowed", quota: q });
+
+        // Fire exact milestone alert once per threshold across all devices
+        if (q?.milestone === 25) {
+          evToast.success(`Map usage: 25 of ${q.limit} monthly loads used (${q.remaining} remaining).`);
+        } else if (q?.milestone === 50) {
+          evToast.warning(`Map usage: 50 of ${q.limit} monthly loads used. Half of your monthly limit is used.`);
+        } else if (q?.milestone === 75) {
+          evToast.warning(`Map usage: 75 of ${q.limit} monthly loads used. Only ${q.remaining} loads left this month.`);
+        } else if (q?.milestone === 90) {
+          evToast.error(`Warning: 90 of ${q.limit} monthly map loads used. Only ${q.remaining} remaining.`);
+        } else if (q?.milestone === 100) {
+          evToast.error(`Limit reached: you have used your ${q.limit}th map load for this month.`);
+        }
+      } catch {
+        // Fail open only on transient offline/network error
+        setQuotaState({ status: "allowed", quota: null });
+      }
+    };
+
+    consumeCredit();
+  }, []);
+
   const [activeTab, setActiveTab] = useState("ports");
   const [activeMode, setActiveMode] = useState("station"); // "station" | "directions" | "planner" | "book"
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
@@ -223,14 +304,64 @@ function StationDetail() {
     setMobileSheetOffset(visiblePx);
   }, []);
 
-  // ── Loading (initial entry only) ───────────────────────────────────────────
-  if (loading && !station) {
+  // ── Loading / Quota gate ───────────────────────────────────────────────────
+  if ((loading && !station) || quotaState.status === "checking") {
     return (
       <EVLoader
         fullScreen
         label="Loading Station..."
-        sublabel="EV Bharat Network"
+        sublabel={quotaState.status === "checking" ? "Checking map credits" : "EV Bharat Network"}
       />
+    );
+  }
+
+  // ── Quota exceeded — NEVER mount MapView (0 Mapbox tokens spent!) ──────────
+  if (quotaState.status === "blocked") {
+    const used = quotaState.quota?.used ?? 100;
+    const limit = quotaState.quota?.limit ?? 100;
+    const resetLabel = quotaState.quota?.resetAt
+      ? new Date(quotaState.quota.resetAt).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "1st of next month";
+
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-[#f8fafc] px-4">
+        <div className="max-w-md w-full bg-white border border-rose-200/70 rounded-2xl shadow-sm overflow-hidden">
+          <div className="h-[3px] w-full bg-gradient-to-r from-red-400 to-rose-500" />
+          <div className="p-6 sm:p-8 text-center">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-bold uppercase tracking-wider mb-4 tabular-nums">
+              {used} / {limit} Map Loads Used
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-br from-red-400 to-rose-500 bg-clip-text text-transparent inline-block mb-2">
+              Monthly Limit Reached
+            </h1>
+            <p className="text-sm text-slate-600 leading-relaxed mb-6">
+              You have used all {limit} Mapbox map loads included with your
+              account this month. Access resets automatically on{" "}
+              <span className="font-semibold text-[#0b1220]">{resetLabel}</span>.
+            </p>
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                className="w-full py-3 rounded-xl ev-bg-gradient text-white text-sm font-semibold shadow-sm hover:brightness-110 transition-all cursor-pointer"
+              >
+                View Usage in Profile
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/stations")}
+                className="w-full py-3 rounded-xl bg-white border border-[#14b8a6]/25 text-[#0f7a8a] text-sm font-semibold hover:border-[#0f7a8a]/45 transition-colors cursor-pointer"
+              >
+                Back to Stations
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 

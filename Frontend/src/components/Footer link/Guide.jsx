@@ -25,7 +25,7 @@ const STEPS = [
     step: "02",
     icon: faMapLocationDot,
     title: "Explore, Filter & Route",
-    desc: "Switch between Streets, Satellite, and Light maps, filter connectors, and run Directions or Plan Route inside the sliding panel.",
+    desc: "Switch between Streets, Satellite, and Light maps, filter connectors, and run Directions or Plan Route on one open map — using just 1 of your 100 monthly map credits (tracked in Profile).",
   },
   {
     id: "book",

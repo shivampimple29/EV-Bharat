@@ -102,3 +102,106 @@ module.exports.updateUserRole = async (req, res) => {
     user: { id: user._id, name: user.name, email: user.email, role: user.role },
   });
 };
+
+// ── MAPBOX MONTHLY QUOTA HELPERS (500 users × 100/month = 50,000 cap, uniform for ALL roles) ──
+const MAP_MONTHLY_LIMIT = 100;
+const QUOTA_MILESTONES = [25, 50, 75, 90, 100];
+
+const getCurrentPeriodInfo = () => {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth(); // 0-indexed
+  const period = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const resetDate = new Date(Date.UTC(year, month + 1, 1));
+  return { period, resetAt: resetDate.toISOString() };
+};
+
+const formatQuotaPayload = (quotaDoc, extra = {}) => {
+  const { period, resetAt } = getCurrentPeriodInfo();
+  const samePeriod = quotaDoc?.period === period;
+  const limit = MAP_MONTHLY_LIMIT;
+  const used = samePeriod ? Math.min(limit, Math.max(0, quotaDoc?.used || 0)) : 0;
+  const remaining = Math.max(0, limit - used);
+  const percent = Math.round((used / limit) * 100);
+  return {
+    period,
+    used,
+    limit,
+    remaining,
+    percent,
+    resetAt,
+    ...extra,
+  };
+};
+
+// Ensure user document has a fresh counter for the current UTC month (race-safe)
+const ensureCurrentPeriod = async (userId, period) => {
+  await User.findOneAndUpdate(
+    { _id: userId, "mapQuota.period": { $ne: period } },
+    {
+      $set: {
+        "mapQuota.period": period,
+        "mapQuota.used": 0,
+        "mapQuota.limit": MAP_MONTHLY_LIMIT,
+      },
+    },
+    { new: true },
+  );
+};
+
+// ── GET CURRENT USER MAP QUOTA ──
+module.exports.getMapQuota = async (req, res) => {
+  const { period } = getCurrentPeriodInfo();
+  await ensureCurrentPeriod(req.user.id, period);
+
+  const user = await User.findById(req.user.id).select("mapQuota");
+  if (!user) throw new ExpressError(404, "User not found.");
+
+  res.status(200).json({
+    success: true,
+    quota: formatQuotaPayload(user.mapQuota),
+  });
+};
+
+// ── ATOMICALLY CONSUME 1 MAP TOKEN (NO ROLE EXEMPTIONS — APPLIES TO ADMIN & OWNERS TOO) ──
+module.exports.consumeMapQuota = async (req, res) => {
+  const { period, resetAt } = getCurrentPeriodInfo();
+  await ensureCurrentPeriod(req.user.id, period);
+
+  const updated = await User.findOneAndUpdate(
+    {
+      _id: req.user.id,
+      "mapQuota.period": period,
+      "mapQuota.used": { $lt: MAP_MONTHLY_LIMIT },
+    },
+    { $inc: { "mapQuota.used": 1 } },
+    { new: true, select: "mapQuota" },
+  );
+
+  if (!updated) {
+    return res.status(429).json({
+      success: false,
+      allowed: false,
+      code: "MAP_QUOTA_EXCEEDED",
+      message: "Monthly map limit reached (100/100). Please try again next month.",
+      quota: {
+        period,
+        used: MAP_MONTHLY_LIMIT,
+        limit: MAP_MONTHLY_LIMIT,
+        remaining: 0,
+        percent: 100,
+        resetAt,
+        milestone: null,
+      },
+    });
+  }
+
+  const used = updated.mapQuota?.used || 0;
+  const milestone = QUOTA_MILESTONES.includes(used) ? used : null;
+
+  res.status(200).json({
+    success: true,
+    allowed: true,
+    quota: formatQuotaPayload(updated.mapQuota, { milestone }),
+  });
+};

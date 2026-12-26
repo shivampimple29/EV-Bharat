@@ -15,12 +15,14 @@ let lastExplicitCopyAt = 0;
 function emit(type, message) {
   const cleanMessage = typeof message === "string" ? message.trim() : String(message || "");
   if (!cleanMessage) return;
-  const event = { id: nextId++, type: type === "success" ? "success" : "error", message: cleanMessage };
+  const resolvedType = type === "success" || type === "warning" ? type : "error";
+  const event = { id: nextId++, type: resolvedType, message: cleanMessage };
   listeners.forEach((fn) => fn(event));
 }
 
 export const evToast = {
   success: (message) => emit("success", message),
+  warning: (message) => emit("warning", message),
   error: (message) => emit("error", message),
   copied: (label = "Content") => {
     lastExplicitCopyAt = Date.now();
@@ -132,6 +134,7 @@ export default function EVToastContainer() {
     >
       {toasts.map((item) => {
         const isSuccess = item.type === "success";
+        const isWarning = item.type === "warning";
         return (
           <div
             key={item.id}
@@ -139,7 +142,9 @@ export default function EVToastContainer() {
             className={`pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl text-white text-sm font-medium shadow-lg max-w-sm w-full sm:w-auto sm:min-w-[280px]
               ${isSuccess
                 ? "ev-bg-gradient shadow-emerald-500/25"
-                : "bg-gradient-to-br from-red-400 to-rose-500 shadow-rose-500/25"
+                : isWarning
+                  ? "bg-gradient-to-br from-amber-400 to-orange-500 shadow-amber-500/25"
+                  : "bg-gradient-to-br from-red-400 to-rose-500 shadow-rose-500/25"
               }
               ${item.exiting ? "ev-toast-exit" : "ev-toast-enter"}`}
           >

@@ -44,7 +44,7 @@ const FAQS = [
     icon: faRoute,
     question: "How do I switch map views and get directions?",
     answer:
-      "Open any station to launch the full-screen map view. Use the layer button on the right to switch between Streets, Satellite, and Light maps, and use 'Directions' or 'Plan Route' inside the sliding panel.",
+      "Open any station to launch the full-screen map view. Switching between Streets, Satellite, and Light maps, tapping other pins, and using Directions or Plan Route on the same open map uses just 1 of your 100 monthly map credits. Official map provider stats may take up to 24 hours to reflect.",
   },
   {
     cat: 0,
@@ -111,7 +111,7 @@ const FAQS = [
     icon: faUser,
     question: "Where can I check my profile and stats?",
     answer:
-      "Open 'Profile' from the top navigation menu to view your account details, total spent, booked hours, stations visited, and quick access to 'My Tickets'.",
+      "Open 'Profile' from the top navigation menu to view your account details, total spent, booked hours, stations visited, Monthly Map Credits (100 loads/month across all accounts), and quick access to 'My Tickets'.",
   },
   {
     cat: 2,
