@@ -81,6 +81,24 @@ export function formatStepDistance(meters) {
   return `${km >= 10 ? Math.round(km) : km.toFixed(1)} km`;
 }
 
+// Human-readable trip duration: "15 min", "4h 7m", "2h", "1d 3h"
+export function formatDuration(totalMinutes) {
+  const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  if (mins < 60) {
+    return { value: String(mins), unit: "min", full: `${mins} min` };
+  }
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours < 24) {
+    const label = remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`;
+    return { value: label, unit: "drive", full: label };
+  }
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  const label = remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+  return { value: label, unit: "drive", full: label };
+}
+
 // Normalizes a Mapbox Directions step into a crisp maneuver icon key + instruction
 export function parseMapboxStep(step) {
   const m = step?.maneuver || {};

@@ -444,7 +444,18 @@ export function estimateArrivalSoc({ distanceKm, startSoc, realRangeKm, minBuffe
   let tier = "safe";
   if (soc < 10) tier = "critical";
   else if (soc < Math.max(20, minBufferSoc)) tier = "low";
-  return { soc, usedPct: Math.round(usedPct), tier, needsStop: soc < minBufferSoc };
+  const deficitPct = Math.max(0, usedPct - Number(startSoc || 80) + minBufferSoc);
+  const estimatedStopsNeeded =
+    soc < minBufferSoc ? Math.max(1, Math.ceil(deficitPct / Math.max(25, 80 - minBufferSoc))) : 0;
+  return {
+    soc,
+    displayValue: soc < 0 ? "Stop req." : `~${soc}%`,
+    subLabel: soc < 0 ? `${estimatedStopsNeeded} stop${estimatedStopsNeeded > 1 ? "s" : ""}` : "arr.",
+    usedPct: Math.round(usedPct),
+    tier,
+    needsStop: soc < minBufferSoc,
+    estimatedStopsNeeded,
+  };
 }
 
 export function buildCumulativeKm(coords) {
@@ -650,5 +661,61 @@ export function estimateMultiStopArrivalSoc({ totalDistanceKm, waypoints = [], p
   let tier = "safe";
   if (soc < 10) tier = "critical";
   else if (soc < Math.max(20, profile.minBufferSoc ?? 15)) tier = "low";
-  return { soc, tier, needsStop: soc < (profile.minBufferSoc ?? 15), totalChargeMin };
+  const minBuf = profile.minBufferSoc ?? 15;
+  const estimatedStopsNeeded =
+    soc < minBuf
+      ? Math.max(1, Math.ceil((minBuf - soc) / Math.max(25, 80 - minBuf)))
+      : 0;
+  return {
+    soc,
+    displayValue: soc < 0 ? "Stop req." : `~${soc}%`,
+    subLabel: soc < 0 ? `${estimatedStopsNeeded} more` : "arr.",
+    tier,
+    needsStop: soc < minBuf,
+    totalChargeMin,
+    estimatedStopsNeeded,
+  };
+}
+
+// Smart next-stop picker: skips already-added stops and avoids clustering right next to the previous waypoint.
+// Targets the sweet spot ~65–85% through the vehicle's usable leg range from the last stop.
+export function pickBestNextStop(stations = [], waypoints = [], profile = DEFAULT_EV_PROFILE, totalDistanceKm = 0) {
+  if (!stations?.length) return null;
+  const waypointIds = new Set((waypoints || []).map((w) => w._id));
+  const sortedStops = [...(waypoints || [])].sort((a, b) => (a.atKm || 0) - (b.atKm || 0));
+  const lastKm = sortedStops.length ? sortedStops[sortedStops.length - 1].atKm || 0 : 0;
+  const startSocForLeg = sortedStops.length ? 80 : profile?.startSoc ?? 80;
+  const minBuf = profile?.minBufferSoc ?? 15;
+  const safeRange = Math.max(30, Number(profile?.realRangeKm) || 300);
+  const legReachableKm = Math.max(15, ((startSocForLeg - minBuf) / 100) * safeRange);
+  const idealKm = lastKm + legReachableKm * 0.78;
+  const minSpacingKm = totalDistanceKm >= 40 ? 15 : 5;
+
+  const candidates = stations.filter((s) => {
+    if (!s?._id || waypointIds.has(s._id)) return false;
+    const km = s.atKm || 0;
+    if (km <= lastKm + minSpacingKm) return false;
+    return km <= lastKm + legReachableKm * 1.15;
+  });
+
+  if (!candidates.length) {
+    // Fallback: pick farthest forward non-added station
+    const forward = stations
+      .filter((s) => s?._id && !waypointIds.has(s._id) && (s.atKm || 0) > lastKm)
+      .sort((a, b) => (b.atKm || 0) - (a.atKm || 0));
+    return forward[0] || null;
+  }
+
+  return candidates
+    .map((s) => {
+      const distFromIdeal = Math.abs((s.atKm || 0) - idealKm);
+      const sweetSpotScore =
+        Math.max(0, 60 - distFromIdeal * 1.1) +
+        (s.availablePorts > 0 ? 20 : -12) +
+        (s.isVerified ? 12 : 0) +
+        Math.min(s.maxPowerKw || 0, 120) * 0.2 -
+        (s.detourMin || 0) * 1.5;
+      return { station: s, score: sweetSpotScore };
+    })
+    .sort((a, b) => b.score - a.score)[0].station;
 }

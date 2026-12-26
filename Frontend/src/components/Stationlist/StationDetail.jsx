@@ -25,6 +25,7 @@ import TurnBanner from "./TurnBanner";
 import EVGarageModal from "./EVGarageModal";
 import EVLoader from "../EVLoader";
 import { evToast } from "../EVToast";
+import { formatDuration } from "./navHelpers";
 import {
   loadEvProfile,
   saveEvProfile,
@@ -198,6 +199,7 @@ function StationDetail() {
     stations: [],
     waypoints: [],
     activeFilter: "all",
+    plannerTab: "plan", // "plan" | "stops" | "steps"
     navActive: false,
     isNavigating: false,
     isLiveTracking: false,
@@ -412,7 +414,17 @@ function StationDetail() {
     mapRef.current?.filterRouteStationMarkers(filterKey);
   }, []);
 
+  const handlePlannerTabChange = useCallback((tab) => {
+    setPlannerState((p) => ({ ...p, plannerTab: tab }));
+    if (tab === "stops" || tab === "steps") {
+      setMobileSnap("expanded");
+    } else {
+      setMobileSnap("half");
+    }
+  }, []);
+
   const handleBeginPlannerNav = useCallback(() => {
+    setPlannerState((p) => ({ ...p, plannerTab: "plan" }));
     setMobileSnap("collapsed");
     mapRef.current?.beginActiveNavigation("planner");
   }, []);
@@ -438,6 +450,7 @@ function StationDetail() {
       stations: [],
       waypoints: [],
       activeFilter: "all",
+      plannerTab: "plan",
       navActive: false,
       isNavigating: false,
       isLiveTracking: false,
@@ -583,6 +596,7 @@ function StationDetail() {
     onRecenter: handleRecenter,
     onStepsToggle: handleStepsToggle,
     onFilterChange: handleFilterChange,
+    onPlannerTabChange: handlePlannerTabChange,
     onToggleWaypoint: handleToggleWaypoint,
     onApplyRecent: handleApplyRecent,
   };
@@ -604,7 +618,7 @@ function StationDetail() {
       <div className="flex items-center justify-between gap-3 py-0.5">
         <div className="min-w-0">
           <p className="text-lg font-bold text-slate-900 leading-none tabular-nums">
-            {activeNavState.routeInfo ? `${activeNavState.routeInfo.duration} min` : "Navigating"}
+            {activeNavState.routeInfo ? formatDuration(activeNavState.routeInfo.duration).full : "Navigating"}
           </p>
           <p className="text-xs text-slate-500 mt-1 truncate tabular-nums">
             {activeNavState.routeInfo ? `${activeNavState.routeInfo.distance} km · ` : ""}

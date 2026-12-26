@@ -46,18 +46,22 @@ const MAP_STYLES = [
 ];
 
 // ─── Persistent live vehicle marker (replaces blue dot with chosen EV sprite) ──
+// IMPORTANT: Never set `position: relative` on the root element passed to mapboxgl.Marker —
+// Mapbox GL relies on `.mapboxgl-marker { position: absolute; top: 0; left: 0 }`!
 const createUserVehicleEl = (profile, isNavigating = false, onTap = null) => {
   const el = document.createElement("div");
   el.title = "Tap to customize your EV in Virtual Garage";
   el.style.cssText =
-    "position:relative;width:48px;height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;";
+    "width:54px;height:76px;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;z-index:25;";
   const silhouette = profile?.avatarStyle === "arrow" ? "arrow" : profile?.silhouette || "suv";
   const colorId = profile?.colorId || "teal";
   const customPaint = profile?.customPaint || null;
   el.innerHTML = `
-    <span data-role="pulse" class="animate-ping" style="position:absolute;width:36px;height:36px;border-radius:9999px;background:rgba(20,184,166,0.26);pointer-events:none;"></span>
-    <span data-role="vehicle-sprite" style="position:relative;display:flex;align-items:center;justify-content:center;transition:transform 0.25s linear;">
-      ${getTopDownVehicleSvg(silhouette, colorId, { isNavigating, customPaint })}
+    <span style="position:relative;width:54px;height:76px;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+      <span data-role="pulse" class="animate-ping" style="position:absolute;top:50%;left:50%;width:38px;height:38px;margin-top:-13px;margin-left:-19px;border-radius:9999px;background:rgba(20,184,166,0.28);pointer-events:none;"></span>
+      <span data-role="vehicle-sprite" style="position:relative;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+        ${getTopDownVehicleSvg(silhouette, colorId, { isNavigating, customPaint })}
+      </span>
     </span>
   `;
   if (onTap) {
@@ -107,7 +111,7 @@ const mkWaypointPin = (num) => {
 const mkRangeBufferPin = (socPct) => {
   const el = document.createElement("div");
   el.style.cssText =
-    "padding:4px 9px;border-radius:9999px;background:#ffffff;border:2px solid #f59e0b;color:#b45309;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(15,23,42,0.18);pointer-events:none;";
+    "padding:4px 10px;border-radius:9999px;background:#ffffff;border:2px solid #0f7a8a;color:#0f2557;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(15,37,87,0.18);pointer-events:none;";
   el.textContent = `~${socPct}% left`;
   return el;
 };
@@ -167,6 +171,8 @@ const MapView = forwardRef(function MapView(
   const isNavigatingRef = useRef(false);
   const navOriginModeRef = useRef("directions"); // "directions" | "planner"
   const activeTripEndpointsRef = useRef(null); // { src: {lng,lat,name}, dst: {lng,lat,name}, waypoints: [...] }
+  const plannerGpsOriginRef = useRef(null); // { lat, lng, label } exact GPS fix when user taps GPS in Plan Route
+  const approachLineRef = useRef(null); // GeoJSON LineString connecting off-road car -> nearest road vertex
   const rangeMarkerRef = useRef(null);
   const waypointMarkersRef = useRef([]);
   const rawTripStationsRef = useRef([]);
@@ -294,25 +300,72 @@ const MapView = forwardRef(function MapView(
     });
   }, []);
 
+  const clearApproachLine = useCallback(() => {
+    const map = mapRef.current;
+    approachLineRef.current = null;
+    if (!map) return;
+    if (map.getLayer("approach-line")) map.removeLayer("approach-line");
+    if (map.getSource("approach-line")) map.removeSource("approach-line");
+  }, []);
+
+  const drawApproachLine = useCallback((originLoc, roadStartCoord) => {
+    const map = mapRef.current;
+    if (!map || !originLoc || !roadStartCoord) return;
+    const distM = haversineMeters(originLoc, { lng: roadStartCoord[0], lat: roadStartCoord[1] });
+    // Skip connector if already directly on the road (<= 6m)
+    if (distM <= 6) {
+      clearApproachLine();
+      return;
+    }
+    const geometry = {
+      type: "LineString",
+      coordinates: [
+        [originLoc.lng, originLoc.lat],
+        [roadStartCoord[0], roadStartCoord[1]],
+      ],
+    };
+    approachLineRef.current = geometry;
+    if (map.getLayer("approach-line")) map.removeLayer("approach-line");
+    if (map.getSource("approach-line")) map.removeSource("approach-line");
+    map.addSource("approach-line", {
+      type: "geojson",
+      data: { type: "Feature", geometry },
+    });
+    map.addLayer({
+      id: "approach-line",
+      type: "line",
+      source: "approach-line",
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": "#0f7a8a",
+        "line-width": 4,
+        "line-dasharray": [0.6, 2],
+        "line-opacity": 0.9,
+      },
+    });
+  }, [clearApproachLine]);
+
   const clearTripRoute = useCallback(() => {
     const map = mapRef.current;
     activeTripGeometryRef.current = null;
+    clearApproachLine();
     if (!map) return;
     ["trip-dash", "trip-route", "trip-casing", "trip-glow"].forEach((id) => {
       if (map.getLayer(id)) map.removeLayer(id);
     });
     if (map.getSource("trip-route")) map.removeSource("trip-route");
-  }, []);
+  }, [clearApproachLine]);
 
   const clearNavLayers = useCallback(() => {
     const map = mapRef.current;
     activeNavGeometryRef.current = null;
+    clearApproachLine();
     if (!map) return;
     ["nav-dash", "nav-route", "nav-casing", "nav-glow"].forEach((id) => {
       if (map.getLayer(id)) map.removeLayer(id);
     });
     if (map.getSource("nav-route")) map.removeSource("nav-route");
-  }, []);
+  }, [clearApproachLine]);
 
   const addRouteLayers = useCallback((prefix, geometry) => {
     const map = mapRef.current;
@@ -378,26 +431,39 @@ const MapView = forwardRef(function MapView(
     []
   );
 
-  // Smoothly update ONE persistent vehicle marker in place (zero DOM teardown)
-  const updateUserVehicle = useCallback((nextProfile = null, isNavigatingOverride = null) => {
-    const profile = nextProfile || evProfileRef.current;
-    if (nextProfile) evProfileRef.current = nextProfile;
-    if (!userMarkerRef.current) return;
-    const spriteHost = userMarkerRef.current.getElement().querySelector("[data-role='vehicle-sprite']");
-    if (!spriteHost) return;
-    const silhouette = profile?.avatarStyle === "arrow" ? "arrow" : profile?.silhouette || "suv";
-    const colorId = profile?.colorId || "teal";
-    const customPaint = profile?.customPaint || null;
-    const navigating = isNavigatingOverride ?? isNavigatingRef.current;
-    spriteHost.innerHTML = getTopDownVehicleSvg(silhouette, colorId, {
-      isNavigating: navigating,
-      customPaint,
-    });
-  }, []);
+  // Self-healing route layer check (restores nav/trip polyline if style reset or modal GPU drop happened)
+  const ensureActiveRoutes = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    if (activeNavGeometryRef.current && !map.getLayer("nav-route")) {
+      addRouteLayers("nav", activeNavGeometryRef.current);
+    }
+    if (activeTripGeometryRef.current && !map.getLayer("trip-route")) {
+      addRouteLayers("trip", activeTripGeometryRef.current);
+    }
+    if (approachLineRef.current && !map.getLayer("approach-line")) {
+      const coords = approachLineRef.current.coordinates;
+      if (coords.length === 2) {
+        drawApproachLine({ lng: coords[0][0], lat: coords[0][1] }, coords[1]);
+      }
+    }
+  }, [addRouteLayers, drawApproachLine]);
 
+  // Smoothly update ONE persistent vehicle marker in place — and auto-recreate if detached/missing!
   const placeUserMarker = useCallback((loc, heading = null) => {
-    if (!mapRef.current) return;
-    if (!userMarkerRef.current) {
+    const map = mapRef.current;
+    if (!map || !loc) return;
+    const existing = userMarkerRef.current;
+    const isAttached = Boolean(existing && existing.getElement()?.isConnected);
+
+    if (!isAttached) {
+      if (existing) {
+        try {
+          existing.remove();
+        } catch {
+          // ignore stale marker cleanup error
+        }
+      }
       const el = createUserVehicleEl(evProfileRef.current, isNavigatingRef.current, () => {
         onOpenGarageRef.current?.();
       });
@@ -407,14 +473,58 @@ const MapView = forwardRef(function MapView(
         rotationAlignment: "map",
       })
         .setLngLat([loc.lng, loc.lat])
-        .addTo(mapRef.current);
+        .addTo(map);
     } else {
-      userMarkerRef.current.setLngLat([loc.lng, loc.lat]);
+      existing.setLngLat([loc.lng, loc.lat]);
+      const el = existing.getElement();
+      el.style.display = "flex";
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+      el.style.zIndex = "25";
     }
-    if (typeof heading === "number" && !Number.isNaN(heading)) {
+
+    if (typeof heading === "number" && Number.isFinite(heading)) {
       userMarkerRef.current.setRotation(heading);
     }
   }, []);
+
+  const updateUserVehicle = useCallback(
+    (nextProfile = null, isNavigatingOverride = null) => {
+      const profile = nextProfile || evProfileRef.current;
+      if (nextProfile) evProfileRef.current = nextProfile;
+
+      const existing = userMarkerRef.current;
+      const isAttached = Boolean(existing && existing.getElement()?.isConnected);
+
+      if (!isAttached) {
+        if (userLocationRef.current) {
+          placeUserMarker(userLocationRef.current);
+        }
+        ensureActiveRoutes();
+        return;
+      }
+
+      const spriteHost = existing.getElement().querySelector("[data-role='vehicle-sprite']");
+      if (!spriteHost) {
+        if (userLocationRef.current) {
+          existing.remove();
+          userMarkerRef.current = null;
+          placeUserMarker(userLocationRef.current);
+        }
+      } else {
+        const silhouette = profile?.avatarStyle === "arrow" ? "arrow" : profile?.silhouette || "suv";
+        const colorId = profile?.colorId || "teal";
+        const customPaint = profile?.customPaint || null;
+        const navigating = isNavigatingOverride ?? isNavigatingRef.current;
+        spriteHost.innerHTML = getTopDownVehicleSvg(silhouette, colorId, {
+          isNavigating: navigating,
+          customPaint,
+        });
+      }
+      ensureActiveRoutes();
+    },
+    [placeUserMarker, ensureActiveRoutes]
+  );
 
   const getRoadAheadBearing = useCallback((loc, routeCoords, closestIdx = 0) => {
     if (!routeCoords?.length) return 0;
@@ -504,13 +614,16 @@ const MapView = forwardRef(function MapView(
       });
 
       addRouteLayers("nav", route.geometry);
+      if (route.geometry?.coordinates?.[0]) {
+        drawApproachLine(origin, route.geometry.coordinates[0]);
+      }
     } catch (err) {
       console.error("drawRoute error:", err);
       onDirectionsUpdateRef.current?.({ error: "Route calculation failed." });
     } finally {
       onDirectionsUpdateRef.current?.({ loading: false, rerouting: false });
     }
-  }, [addRouteLayers]);
+  }, [addRouteLayers, drawApproachLine]);
 
   const emitActiveNavUpdate = useCallback((patch) => {
     if (navOriginModeRef.current === "planner") {
@@ -761,6 +874,10 @@ const MapView = forwardRef(function MapView(
 
       placeUserMarker(loc, roadBearing);
       updateUserVehicle(null, true);
+      // Hide start pin during active navigation so the car leads cleanly down the route
+      if (sourcePinRef.current) {
+        sourcePinRef.current.getElement().style.display = "none";
+      }
       map.easeTo({
         center: [loc.lng, loc.lat],
         zoom: 16.8,
@@ -785,6 +902,9 @@ const MapView = forwardRef(function MapView(
     followUserRef.current = false;
     setFollowUser(false);
     updateUserVehicle(null, false);
+    if (sourcePinRef.current) {
+      sourcePinRef.current.getElement().style.display = "";
+    }
     stopWatchingLocation();
 
     const map = mapRef.current;
@@ -978,6 +1098,7 @@ const MapView = forwardRef(function MapView(
       const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${loc.lng},${loc.lat}.json?access_token=${mapboxgl.accessToken}`;
       const data = await (await fetch(url)).json();
       const name = data.features?.[0]?.place_name || `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`;
+      plannerGpsOriginRef.current = { lat: loc.lat, lng: loc.lng, label: name.trim() };
       onPlannerUpdateRef.current?.({ sourceInput: name });
     } catch (err) {
       onPlannerUpdateRef.current?.({ error: err.message });
@@ -1008,7 +1129,24 @@ const MapView = forwardRef(function MapView(
         isNavigatingRef.current = false;
         arrivedRef.current = false;
 
-        const [src, dst] = await Promise.all([geocode(srcText.trim()), geocode(dstText.trim())]);
+        const trimmedSrc = srcText.trim();
+        const cachedGps = plannerGpsOriginRef.current;
+        const isUsingExactGps =
+          cachedGps &&
+          (trimmedSrc.toLowerCase() === cachedGps.label.toLowerCase() ||
+            trimmedSrc.toLowerCase() === "current location");
+
+        // Keep exact GPS fix inside campus/parking instead of re-geocoding the street name to the main road!
+        const [src, dst] = await Promise.all([
+          isUsingExactGps
+            ? Promise.resolve({
+                lat: userLocationRef.current?.lat ?? cachedGps.lat,
+                lng: userLocationRef.current?.lng ?? cachedGps.lng,
+                name: cachedGps.label,
+              })
+            : geocode(trimmedSrc),
+          geocode(dstText.trim()),
+        ]);
         const validWaypoints = (waypoints || [])
           .filter((w) => w?.location?.coordinates?.length === 2)
           .slice(0, 3);
@@ -1056,6 +1194,9 @@ const MapView = forwardRef(function MapView(
         clearTripRoute();
         activeTripGeometryRef.current = route.geometry;
         addRouteLayers("trip", route.geometry);
+        if (coordinates[0]) {
+          drawApproachLine(src, coordinates[0]);
+        }
 
         if (sourcePinRef.current) sourcePinRef.current.remove();
         if (tripDestPinRef.current) tripDestPinRef.current.remove();
@@ -1161,6 +1302,7 @@ const MapView = forwardRef(function MapView(
       clearNavLayers,
       clearTripRoute,
       addRouteLayers,
+      drawApproachLine,
       clearWaypointMarkers,
       updateRangeMarker,
       clearRouteStationMarkers,
@@ -1173,6 +1315,8 @@ const MapView = forwardRef(function MapView(
   const recenter = useCallback(async () => {
     const map = mapRef.current;
     if (!map) return;
+    ensureActiveRoutes();
+
     if (userLocationRef.current) {
       const loc = userLocationRef.current;
       followUserRef.current = true;
@@ -1186,15 +1330,19 @@ const MapView = forwardRef(function MapView(
             : activeNavGeometryRef.current?.coordinates || [];
         const { index: closestIdx } = closestPointOnRoute(loc, coords);
         const roadBearing = coords.length > 1 ? getRoadAheadBearing(loc, coords, closestIdx) : 0;
+        const safeBearing = Number.isFinite(roadBearing) ? roadBearing : 0;
+        placeUserMarker(loc, safeBearing);
+        updateUserVehicle(null, true);
         map.easeTo({
           center: [loc.lng, loc.lat],
           zoom: Math.max(map.getZoom(), 16.5),
           pitch: 50,
-          bearing: roadBearing,
+          bearing: safeBearing,
           duration: 600,
         });
         startWatchingLocation();
       } else {
+        placeUserMarker(loc);
         map.flyTo({
           center: [loc.lng, loc.lat],
           zoom: Math.max(map.getZoom(), 14),
@@ -1210,13 +1358,13 @@ const MapView = forwardRef(function MapView(
       placeUserMarker(loc);
       followUserRef.current = true;
       setFollowUser(true);
+      emitActiveNavUpdate({ followUser: true, userLocation: loc });
       map.flyTo({ center: [loc.lng, loc.lat], zoom: 14, duration: 600 });
     } catch {
-      // Fallback to currently selected station if GPS denied
       const coords = selectedStationRef.current?.location?.coordinates;
       if (coords) map.flyTo({ center: coords, zoom: 13 });
     }
-  }, [getGPS, placeUserMarker, startWatchingLocation, getRoadAheadBearing, emitActiveNavUpdate]);
+  }, [getGPS, placeUserMarker, updateUserVehicle, ensureActiveRoutes, startWatchingLocation, getRoadAheadBearing, emitActiveNavUpdate]);
 
   const flyToStation = useCallback(
     (station) => {
@@ -1348,6 +1496,15 @@ const MapView = forwardRef(function MapView(
         navigator.geolocation.clearWatch(watchIdRef.current);
         watchIdRef.current = null;
       }
+      // Clear ALL marker refs so any remount (StrictMode / HMR / navigation) recreates live attached markers
+      userMarkerRef.current = null;
+      destMarkerRef.current = null;
+      sourcePinRef.current = null;
+      tripDestPinRef.current = null;
+      rangeMarkerRef.current = null;
+      waypointMarkersRef.current = [];
+      stationEntriesRef.current = [];
+      routeStationEntriesRef.current = [];
       map.remove();
       mapRef.current = null;
     };
@@ -1382,16 +1539,23 @@ const MapView = forwardRef(function MapView(
       setActiveStyle(styleObj.key);
       setShowStylePicker(false);
       map.once("style.load", () => {
-        // Restore BOTH active navigation route AND trip planner route across style switches
+        // Restore active navigation route, trip route, AND ensure live vehicle marker stays attached
         if (activeNavGeometryRef.current) {
           addRouteLayers("nav", activeNavGeometryRef.current);
         }
         if (activeTripGeometryRef.current) {
           addRouteLayers("trip", activeTripGeometryRef.current);
         }
+        if (approachLineRef.current?.coordinates?.length === 2) {
+          const c = approachLineRef.current.coordinates;
+          drawApproachLine({ lng: c[0][0], lat: c[0][1] }, c[1]);
+        }
+        if (userLocationRef.current) {
+          placeUserMarker(userLocationRef.current);
+        }
       });
     },
-    [addRouteLayers]
+    [addRouteLayers, drawApproachLine, placeUserMarker]
   );
 
   const currentStyleObj = MAP_STYLES.find((s) => s.key === activeStyle) || MAP_STYLES[0];

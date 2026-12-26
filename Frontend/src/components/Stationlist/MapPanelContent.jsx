@@ -2,13 +2,14 @@ import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import BookingSection from "./BookingSection";
 import { ManeuverIcon } from "./TurnBanner";
-import { formatStepDistance } from "./navHelpers";
+import { formatStepDistance, formatDuration } from "./navHelpers";
 import {
   getPresetShortLabel,
   getProfilePlugLabel,
   doesStationMatchVehicle,
   estimateArrivalSoc,
   estimateMultiStopArrivalSoc,
+  pickBestNextStop,
   matchesStationFilter,
   getStationStats,
 } from "./evTripHelpers";
@@ -35,7 +36,7 @@ const facilityIconMap = {
 
 const socBadgeClass = (tier) => {
   if (tier === "critical") return "text-rose-600";
-  if (tier === "low") return "text-amber-600";
+  if (tier === "low") return "text-[#0e4e73]";
   return "ev-text-gradient";
 };
 
@@ -107,7 +108,6 @@ function MapPanelContent({
   variant = "desktop",
 }) {
   const [showSteps, setShowSteps] = useState(false);
-  const [showAllStops, setShowAllStops] = useState(false);
 
   if (!station) return null;
 
@@ -138,7 +138,7 @@ function MapPanelContent({
     );
   }
 
-  // ── MODE: ROUTE PLANNER (Full Nav Parity + EV-Bharat Smart Wow Features) ──
+  // ── MODE: ROUTE PLANNER (Clean 3-Tab EV-Bharat Architecture: Plan | Stops | Steps) ──
   if (activeMode === "planner") {
     const {
       sourceInput = "",
@@ -149,6 +149,7 @@ function MapPanelContent({
       stations: tripStations = [],
       waypoints = [],
       activeFilter = "all",
+      plannerTab = "plan",
       steps = [],
       navActive = false,
       isNavigating = false,
@@ -163,8 +164,8 @@ function MapPanelContent({
       onBeginNav,
       onExitNav,
       onRecenter,
-      onStepsToggle,
       onFilterChange,
+      onPlannerTabChange,
       onToggleWaypoint,
       onApplyRecent,
     } = plannerState || {};
@@ -178,9 +179,13 @@ function MapPanelContent({
       : null;
 
     const filteredStations = tripStations.filter((s) => matchesStationFilter(s, activeFilter));
-    const visibleStations = showAllStops ? filteredStations : filteredStations.slice(0, 4);
     const waypointIds = new Set((waypoints || []).map((w) => w._id));
-    const bestReachableStop = tripStations.find((s) => s.reachable && !waypointIds.has(s._id));
+    const bestNextStop =
+      routeInfo && arrival?.needsStop && waypoints.length < 3
+        ? pickBestNextStop(tripStations, waypoints, evProfile, totalDistanceKm)
+        : null;
+
+    const activeTabKey = isNavigating ? (plannerTab === "steps" ? "steps" : "plan") : plannerTab;
 
     return (
       <div className="space-y-3.5">
@@ -192,12 +197,12 @@ function MapPanelContent({
                   {arrived ? "Arrived" : isNavigating ? "Navigating Trip" : "Route Planner"}
                 </p>
               )}
-              <h2 className="text-base font-bold text-slate-900 leading-snug">
+              <h2 className="text-base font-bold text-slate-900 leading-snug truncate">
                 {arrived
                   ? "Trip Complete"
                   : isNavigating
                     ? destInput || "Active EV Trip"
-                    : "Find Stations Along Route"}
+                    : "Plan Your EV Trip"}
               </h2>
             </div>
             <button
@@ -211,123 +216,6 @@ function MapPanelContent({
                          flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="text-xs" />
-            </button>
-          </div>
-        )}
-
-        {/* Compact EV Vehicle Profile Pill (opens 3D Virtual Garage) */}
-        {!arrived && (
-          <EvProfilePill evProfile={evProfile} onOpenGarage={onOpenGarage} />
-        )}
-
-        {/* Route inputs + Swap + GPS (hidden while actively navigating for clean map view) */}
-        {!isNavigating && !arrived && (
-          <div className="space-y-2.5">
-            <div className="relative space-y-2.5">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[18px] top-[28px] bottom-[28px] w-px border-l border-dashed border-slate-300 z-10"
-              />
-
-              <div className="relative">
-                <span
-                  aria-hidden="true"
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full border-2 border-teal-500 bg-white z-20"
-                />
-                <input
-                  type="text"
-                  value={sourceInput}
-                  onChange={(e) => plannerState.setSourceInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
-                  placeholder="Starting point (e.g. Mumbai)"
-                  className="w-full pl-9 pr-20 py-2.5 text-sm bg-white border border-slate-200 rounded-xl
-                             text-slate-800 placeholder:text-slate-400
-                             outline-none focus:border-teal-400 focus:shadow-2xl focus:shadow-emerald-900/20 transition-all duration-300"
-                />
-                <button
-                  type="button"
-                  onClick={onUseGPS}
-                  disabled={loading}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg
-                             ev-bg-gradient text-white text-[11px] font-semibold
-                             hover:opacity-90 disabled:opacity-50 flex items-center gap-1 cursor-pointer transition-opacity"
-                >
-                  <FontAwesomeIcon icon={faLocationCrosshairs} className="text-[10px]" />
-                  GPS
-                </button>
-              </div>
-
-              <div className="relative">
-                <span
-                  aria-hidden="true"
-                  className="absolute left-[13px] top-1/2 -translate-y-1/2 flex items-center justify-center z-20"
-                >
-                  <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient text-xs" />
-                </span>
-                <input
-                  type="text"
-                  value={destInput}
-                  onChange={(e) => plannerState.setDestInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
-                  placeholder="Destination (e.g. Pune)"
-                  className="w-full pl-9 pr-11 py-2.5 text-sm bg-white border border-slate-200 rounded-xl
-                             text-slate-800 placeholder:text-slate-400
-                             outline-none focus:border-teal-400 focus:shadow-2xl focus:shadow-emerald-900/20 transition-all duration-300"
-                />
-                <button
-                  type="button"
-                  onClick={onSwap}
-                  title="Swap origin and destination"
-                  aria-label="Swap origin and destination"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/70
-                             flex items-center justify-center text-slate-600 transition-colors cursor-pointer"
-                >
-                  <FontAwesomeIcon icon={faArrowRightArrowLeft} className="text-[10px] rotate-90" />
-                </button>
-              </div>
-            </div>
-
-            {/* Recent corridor quick-replay chips */}
-            {!routeInfo && !sourceInput && !destInput && recentTrips.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {recentTrips.map((trip) => (
-                  <button
-                    key={`${trip.src}-${trip.dst}`}
-                    type="button"
-                    onClick={() => onApplyRecent?.(trip)}
-                    className="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/80
-                               text-[11px] font-medium text-slate-600 truncate max-w-full cursor-pointer transition-colors"
-                  >
-                    {trip.src} → {trip.dst}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onSearch?.()}
-              disabled={loading || !sourceInput.trim() || !destInput.trim()}
-              className={`w-full py-2.5 rounded-xl text-sm font-semibold
-                         flex items-center justify-center gap-2
-                         active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed
-                         transition-all cursor-pointer ${
-                           isPreview
-                             ? "bg-white border border-slate-200 text-slate-800 hover:bg-slate-50"
-                             : "ev-bg-gradient text-white shadow-sm shadow-emerald-200/60"
-                         }`}
-            >
-              {loading ? (
-                <>
-                  <FontAwesomeIcon icon={faSpinner} className="animate-spin" />
-                  Searching route...
-                </>
-              ) : (
-                <>
-                  <FontAwesomeIcon icon={faMagnifyingGlass} className="text-xs" />
-                  {isPreview ? "Update Route & Stops" : "Find Stations Along Route"}
-                </>
-              )}
             </button>
           </div>
         )}
@@ -359,26 +247,26 @@ function MapPanelContent({
           </div>
         )}
 
-        {/* 4-Metric EV Trip Summary Card */}
+        {/* Always-visible 4-Metric Summary Card (never displays negative percentages!) */}
         {routeInfo && !loading && !arrived && (
-          <div className="grid grid-cols-4 divide-x divide-slate-100 rounded-2xl bg-slate-50 border border-slate-100 py-3">
+          <div className="grid grid-cols-4 divide-x divide-slate-100 rounded-2xl bg-slate-50 border border-slate-100 py-2.5">
             <div className="flex flex-col items-center gap-0.5 px-1">
               <FontAwesomeIcon icon={faRoad} className="ev-icon-gradient text-xs mb-0.5" />
-              <span className="text-base font-bold text-slate-900 leading-none tabular-nums">
+              <span className="text-sm sm:text-base font-bold text-slate-900 leading-none tabular-nums">
                 {routeInfo.distance}
               </span>
               <span className="text-[10px] text-slate-500">km</span>
             </div>
             <div className="flex flex-col items-center gap-0.5 px-1">
               <FontAwesomeIcon icon={faClock} className="ev-icon-gradient text-xs mb-0.5" />
-              <span className="text-base font-bold text-slate-900 leading-none tabular-nums">
-                {routeInfo.duration}
+              <span className="text-xs sm:text-sm font-bold text-slate-900 leading-none tabular-nums whitespace-nowrap">
+                {formatDuration(routeInfo.duration).value}
               </span>
-              <span className="text-[10px] text-slate-500">min</span>
+              <span className="text-[10px] text-slate-500">{formatDuration(routeInfo.duration).unit}</span>
             </div>
             <div className="flex flex-col items-center gap-0.5 px-1">
               <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient text-xs mb-0.5" />
-              <span className="text-base font-bold text-slate-900 leading-none tabular-nums">
+              <span className="text-sm sm:text-base font-bold text-slate-900 leading-none tabular-nums">
                 {routeInfo.stationCount}
               </span>
               <span className="text-[10px] text-slate-500">stops</span>
@@ -390,88 +278,22 @@ function MapPanelContent({
                   arrival?.tier === "critical"
                     ? "text-rose-500"
                     : arrival?.tier === "low"
-                      ? "text-amber-500"
+                      ? "text-[#0e4e73]"
                       : "ev-icon-gradient"
                 }`}
               />
-              <span className={`text-base font-bold leading-none tabular-nums ${socBadgeClass(arrival?.tier)}`}>
-                ~{arrival?.soc}%
+              <span
+                className={`text-xs sm:text-sm font-bold leading-none tabular-nums whitespace-nowrap ${socBadgeClass(arrival?.tier)}`}
+              >
+                {arrival?.displayValue}
               </span>
-              <span className="text-[10px] text-slate-500">arr.</span>
+              <span className="text-[10px] text-slate-500">{arrival?.subLabel}</span>
             </div>
           </div>
         )}
 
-        {/* Active live GPS status (NO redundant Live pill) */}
-        {isLiveTracking && !arrived && (
-          <div className="bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-slate-700">
-            <FontAwesomeIcon icon={faLocationCrosshairs} className="ev-icon-gradient" />
-            <span className="font-medium">Live GPS tracking active</span>
-          </div>
-        )}
-
-        {/* Low-battery smart suggestion (unique EV-Bharat wow!) */}
-        {!isNavigating && !arrived && arrival?.needsStop && bestReachableStop && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200/80 p-3 flex items-start justify-between gap-2.5">
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-amber-800 leading-snug">
-                Charging stop recommended
-              </p>
-              <p className="text-[11px] text-amber-700 leading-snug mt-0.5">
-                You'd arrive below {evProfile?.minBufferSoc ?? 15}%. Best stop:{" "}
-                <span className="font-semibold">{bestReachableStop.name}</span>{" "}
-                (at km {bestReachableStop.atKm}).
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onToggleWaypoint?.(bestReachableStop)}
-              className="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold cursor-pointer transition-colors"
-            >
-              + Add
-            </button>
-          </div>
-        )}
-
-        {/* Added charging waypoints strip */}
-        {waypoints.length > 0 && !arrived && (
-          <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Planned Charging Stops ({waypoints.length}/3)
-            </p>
-            <div className="space-y-1.5">
-              {waypoints.map((wp, idx) => (
-                <div
-                  key={wp._id}
-                  className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-teal-50/70 border border-[#14b8a6]/25"
-                >
-                  <span className="w-5 h-5 rounded-full ev-bg-gradient text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-slate-900 truncate">{wp.name}</p>
-                    <p className="text-[10px] text-slate-500 tabular-nums">
-                      {wp.chargeMinTo80 > 0 ? `~${wp.chargeMinTo80} min charge to 80%` : `at km ${wp.atKm}`}
-                    </p>
-                  </div>
-                  {!isNavigating && (
-                    <button
-                      type="button"
-                      onClick={() => onToggleWaypoint?.(wp)}
-                      aria-label={`Remove ${wp.name}`}
-                      className="w-6 h-6 rounded-full hover:bg-white text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
-                    >
-                      <FontAwesomeIcon icon={faXmark} className="text-[10px]" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Stage actions: Start Navigation (Preview) / Re-center & Exit (Desktop active nav) */}
-        {isPreview && !loading && (
+        {/* Primary CTA right under summary */}
+        {isPreview && !loading && !arrived && (
           <button
             type="button"
             onClick={onBeginNav}
@@ -483,7 +305,7 @@ function MapPanelContent({
           </button>
         )}
 
-        {isNavigating && isDesktop && (
+        {isNavigating && isDesktop && !arrived && (
           <div className="flex items-center gap-2">
             {!followUser && (
               <button
@@ -510,9 +332,238 @@ function MapPanelContent({
           </div>
         )}
 
-        {/* Smart Filter Chips + Ranked Pit-Stop Cards (instant local filtering) */}
-        {!isNavigating && !arrived && tripStations.length > 0 && !loading && (
-          <div className="space-y-2.5 pt-1">
+        {/* Clean 3-Tab Segmented Bar: Plan | Stops (N) | Steps (N) */}
+        {routeInfo && !loading && !arrived && (
+          <div className={`grid gap-1 p-1 rounded-2xl bg-slate-100 ${isNavigating ? "grid-cols-2" : "grid-cols-3"}`}>
+            {[
+              { key: "plan", label: "Plan" },
+              ...(!isNavigating ? [{ key: "stops", label: `Stops (${tripStations.length})` }] : []),
+              { key: "steps", label: `Steps (${steps.length})` },
+            ].map((tab) => {
+              const active = activeTabKey === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => onPlannerTabChange?.(tab.key)}
+                  className={`py-2 px-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    active
+                      ? "bg-white shadow-xs text-slate-900"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <span className={active ? "ev-text-gradient font-bold" : ""}>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── TAB 1: PLAN (Calm, zero clutter, zero hanging cards!) ── */}
+        {!arrived && activeTabKey === "plan" && (
+          <div className="space-y-3">
+            <EvProfilePill evProfile={evProfile} onOpenGarage={onOpenGarage} />
+
+            {!isNavigating && (
+              <div className="space-y-2.5">
+                <div className="relative space-y-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[18px] top-[28px] bottom-[28px] w-px border-l border-dashed border-slate-300 z-10"
+                  />
+
+                  <div className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full border-2 border-teal-500 bg-white z-20"
+                    />
+                    <input
+                      type="text"
+                      value={sourceInput}
+                      onChange={(e) => plannerState.setSourceInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
+                      placeholder="Starting point (e.g. Mumbai)"
+                      className="w-full pl-9 pr-20 py-2.5 text-sm bg-white border border-slate-200 rounded-xl
+                                 text-slate-800 placeholder:text-slate-400
+                                 outline-none focus:border-teal-400 focus:shadow-2xl focus:shadow-emerald-900/20 transition-all duration-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={onUseGPS}
+                      disabled={loading}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg
+                                 ev-bg-gradient text-white text-[11px] font-semibold
+                                 hover:opacity-90 disabled:opacity-50 flex items-center gap-1 cursor-pointer transition-opacity"
+                    >
+                      <FontAwesomeIcon icon={faLocationCrosshairs} className="text-[10px]" />
+                      GPS
+                    </button>
+                  </div>
+
+                  <div className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-[13px] top-1/2 -translate-y-1/2 flex items-center justify-center z-20"
+                    >
+                      <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient text-xs" />
+                    </span>
+                    <input
+                      type="text"
+                      value={destInput}
+                      onChange={(e) => plannerState.setDestInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
+                      placeholder="Destination (e.g. Pune)"
+                      className="w-full pl-9 pr-11 py-2.5 text-sm bg-white border border-slate-200 rounded-xl
+                                 text-slate-800 placeholder:text-slate-400
+                                 outline-none focus:border-teal-400 focus:shadow-2xl focus:shadow-emerald-900/20 transition-all duration-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={onSwap}
+                      title="Swap origin and destination"
+                      aria-label="Swap origin and destination"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/70
+                                 flex items-center justify-center text-slate-600 transition-colors cursor-pointer"
+                    >
+                      <FontAwesomeIcon icon={faArrowRightArrowLeft} className="text-[10px] rotate-90" />
+                    </button>
+                  </div>
+                </div>
+
+                {!routeInfo && !sourceInput && !destInput && recentTrips.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {recentTrips.map((trip) => (
+                      <button
+                        key={`${trip.src}-${trip.dst}`}
+                        type="button"
+                        onClick={() => onApplyRecent?.(trip)}
+                        className="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/80
+                                   text-[11px] font-medium text-slate-600 truncate max-w-full cursor-pointer transition-colors"
+                      >
+                        {trip.src} → {trip.dst}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onSearch?.()}
+                  disabled={loading || !sourceInput.trim() || !destInput.trim()}
+                  className={`w-full py-2.5 rounded-xl text-sm font-semibold
+                             flex items-center justify-center gap-2
+                             active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed
+                             transition-all cursor-pointer ${
+                               isPreview
+                                 ? "bg-white border border-slate-200 text-slate-800 hover:bg-slate-50"
+                                 : "ev-bg-gradient text-white shadow-sm shadow-emerald-200/60"
+                             }`}
+                >
+                  {loading ? (
+                    <>
+                      <FontAwesomeIcon icon={faSpinner} className="animate-spin" />
+                      Searching route...
+                    </>
+                  ) : (
+                    <>
+                      <FontAwesomeIcon icon={faMagnifyingGlass} className="text-xs" />
+                      {isPreview ? "Update Route" : "Find Stations Along Route"}
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {isLiveTracking && (
+              <div className="bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-slate-700">
+                <FontAwesomeIcon icon={faLocationCrosshairs} className="ev-icon-gradient" />
+                <span className="font-medium">Live GPS tracking active</span>
+              </div>
+            )}
+
+            {/* Sleek EV-Bharat Smart Stop Suggestion Card (zero yellow!) */}
+            {!isNavigating && bestNextStop && (
+              <div className="relative rounded-2xl bg-gradient-to-r from-teal-50/70 via-white to-white border border-[#14b8a6]/25 overflow-hidden shadow-xs">
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3.5px] ev-bg-gradient" />
+                <div className="pl-4 pr-3 py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] ev-text-gradient">
+                      Smart Stop Suggested
+                    </p>
+                    <p className="text-xs font-bold text-slate-900 truncate mt-0.5">
+                      {bestNextStop.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 tabular-nums truncate">
+                      at km {bestNextStop.atKm}
+                      {bestNextStop.maxPowerKw > 0 ? ` · ${bestNextStop.maxPowerKw} kW` : ""}
+                      {bestNextStop.detourMin > 0 ? ` · +${bestNextStop.detourMin}m detour` : " · On route"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onToggleWaypoint?.(bestNextStop)}
+                    className="shrink-0 px-3 py-1.5 rounded-xl ev-bg-gradient hover:brightness-110 text-white text-xs font-semibold shadow-xs active:scale-95 transition-all cursor-pointer"
+                  >
+                    + Add
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Planned Charging Stops (compact, calm list) */}
+            {waypoints.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    Planned Stops ({waypoints.length}/3)
+                  </p>
+                  {!isNavigating && tripStations.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onPlannerTabChange?.("stops")}
+                      className="text-[11px] font-semibold ev-text-gradient cursor-pointer"
+                    >
+                      Browse all →
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  {waypoints.map((wp, idx) => (
+                    <div
+                      key={wp._id}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border border-slate-200/80 shadow-xs"
+                    >
+                      <span className="w-5 h-5 rounded-full ev-bg-gradient text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-slate-900 truncate">{wp.name}</p>
+                        <p className="text-[10px] text-slate-500 tabular-nums">
+                          at km {wp.atKm}
+                          {wp.chargeMinTo80 > 0 ? ` · ~${wp.chargeMinTo80}m to 80%` : ""}
+                        </p>
+                      </div>
+                      {!isNavigating && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleWaypoint?.(wp)}
+                          aria-label={`Remove ${wp.name}`}
+                          className="w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <FontAwesomeIcon icon={faXmark} className="text-[10px]" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── TAB 2: STOPS (Full-height dedicated scrollable explorer) ── */}
+        {!arrived && !isNavigating && activeTabKey === "stops" && routeInfo && (
+          <div className="space-y-3">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
               {[
                 { key: "all", label: `All (${tripStations.length})` },
@@ -524,9 +575,9 @@ function MapPanelContent({
                   key={chip.key}
                   type="button"
                   onClick={() => onFilterChange?.(chip.key)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
                     activeFilter === chip.key
-                      ? "ev-bg-gradient text-white border-transparent shadow-sm"
+                      ? "ev-bg-gradient text-white border-transparent shadow-xs"
                       : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                   }`}
                 >
@@ -536,37 +587,32 @@ function MapPanelContent({
             </div>
 
             {filteredStations.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-3 rounded-xl bg-slate-50 border border-slate-100">
+              <p className="text-xs text-slate-500 text-center py-6 rounded-2xl bg-slate-50 border border-slate-100">
                 No stations match this filter along the route.
               </p>
             ) : (
-              <div className="space-y-2">
-                {visibleStations.map((st) => {
+              <div className="space-y-2.5">
+                {filteredStations.map((st) => {
                   const isAdded = waypointIds.has(st._id);
                   const canAddMore = isAdded || waypoints.length < 3;
+                  const plugMatched = doesStationMatchVehicle(st, evProfile);
                   return (
                     <div
                       key={st._id}
-                      className={`rounded-xl border p-3 transition-colors ${
+                      className={`rounded-2xl border p-3.5 transition-all ${
                         isAdded
-                          ? "bg-teal-50/50 border-[#14b8a6]/35"
-                          : "bg-white border-slate-100 hover:border-slate-200"
+                          ? "bg-teal-50/45 border-[#14b8a6]/35"
+                          : "bg-white border-slate-200/75 hover:border-slate-300"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => onSelectStation?.(st)}
-                            className="text-left text-xs font-bold text-slate-900 hover:text-[#0f7a8a] leading-snug truncate block max-w-full cursor-pointer"
-                          >
-                            {st.name}
-                          </button>
-                          <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
-                            at km {st.atKm}
-                            {st.detourMin > 0 ? ` · +${st.detourMin} min detour` : " · On route"}
-                          </p>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectStation?.(st)}
+                          className="text-left text-sm font-bold text-slate-900 hover:text-[#0f7a8a] leading-snug truncate cursor-pointer min-w-0"
+                        >
+                          {st.name}
+                        </button>
                         {st.maxPowerKw > 0 && (
                           <span className="shrink-0 px-2 py-0.5 rounded-full ev-bg-gradient text-white text-[10px] font-bold tabular-nums">
                             {st.maxPowerKw} kW
@@ -574,115 +620,89 @@ function MapPanelContent({
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-600 mt-2 tabular-nums">
-                        <span className={st.availablePorts > 0 ? "text-teal-700 font-semibold" : "text-rose-500 font-medium"}>
+                      <p className="text-[11px] text-slate-500 tabular-nums mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span>km {st.atKm}</span>
+                        <span>·</span>
+                        <span>{st.detourMin > 0 ? `+${st.detourMin}m detour` : "On route"}</span>
+                        <span>·</span>
+                        <span className={st.availablePorts > 0 ? "text-[#0f7a8a] font-semibold" : "text-rose-500 font-semibold"}>
                           {st.availablePorts}/{st.totalPorts} free
                         </span>
                         {st.averageRating > 0 && (
-                          <span className="inline-flex items-center gap-1">
-                            <FontAwesomeIcon icon={faStar} className="ev-icon-gradient text-[9px]" />
-                            {Number(st.averageRating).toFixed(1)}
-                          </span>
+                          <>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-0.5 text-slate-700 font-medium">
+                              <FontAwesomeIcon icon={faStar} className="ev-icon-gradient text-[9px]" />
+                              {Number(st.averageRating).toFixed(1)}
+                            </span>
+                          </>
                         )}
-                        {st.chargeMinTo80 > 0 && (
-                          <span className="text-slate-500">~{st.chargeMinTo80}m to 80%</span>
-                        )}
-                        {st.isVerified && (
-                          <FontAwesomeIcon icon={faCircleCheck} className="ev-icon-gradient text-[10px]" title="Verified" />
-                        )}
-                        {doesStationMatchVehicle(st, evProfile) && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-teal-50 border border-[#14b8a6]/30 text-[10px] font-semibold text-[#0f7a8a]">
-                            Plug match
-                          </span>
-                        )}
-                      </div>
+                      </p>
 
-                      {st.backupStation && (
-                        <p className="text-[10px] text-slate-400 truncate mt-1.5">
-                          Backup: {st.backupStation.station.name} ({st.backupStation.distanceKm} km)
+                      {(st.chargeMinTo80 > 0 || plugMatched || st.backupStation) && (
+                        <p className="text-[10px] text-slate-400 truncate mt-1.5 tabular-nums">
+                          {[
+                            st.chargeMinTo80 > 0 ? `~${st.chargeMinTo80}m to 80%` : null,
+                            plugMatched ? "Plug match" : null,
+                            st.backupStation ? `Backup ${st.backupStation.distanceKm} km` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       )}
 
-                      <div className="flex items-center gap-1.5 mt-2.5">
+                      <div className="flex items-center gap-2 mt-3">
                         <button
                           type="button"
                           disabled={!canAddMore}
                           onClick={() => onToggleWaypoint?.(st)}
-                          className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer disabled:opacity-45 ${
+                          className={`flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-45 ${
                             isAdded
-                              ? "ev-bg-gradient text-white"
+                              ? "ev-bg-gradient text-white shadow-xs"
                               : "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80"
                           }`}
                         >
-                          <FontAwesomeIcon icon={isAdded ? faCheck : faPlus} className="text-[9px]" />
-                          {isAdded ? "Stop Added" : "Add Stop"}
+                          <FontAwesomeIcon icon={isAdded ? faCheck : faPlus} className="text-[10px]" />
+                          {isAdded ? "Added" : "Add Stop"}
                         </button>
                         <button
                           type="button"
                           onClick={() => onBookStop?.(st)}
-                          className="flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                          className="flex-1 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-[9px]" />
+                          <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-[10px]" />
                           Book Slot
                         </button>
                       </div>
                     </div>
                   );
                 })}
-
-                {filteredStations.length > 4 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllStops((v) => !v)}
-                    className="w-full py-1.5 text-[11px] font-semibold ev-text-gradient cursor-pointer"
-                  >
-                    {showAllStops
-                      ? "Show fewer stops"
-                      : `Show all ${filteredStations.length} stops`}
-                  </button>
-                )}
               </div>
             )}
           </div>
         )}
 
-        {/* Full-sheet expandable turn-by-turn steps list (no nested scroll trap!) */}
-        {!arrived && steps.length > 0 && !loading && (
-          <div className="border border-slate-100 rounded-xl overflow-hidden bg-white">
-            <button
-              type="button"
-              onClick={() => {
-                const next = !showSteps;
-                setShowSteps(next);
-                if (!isDesktop) onStepsToggle?.(next);
-              }}
-              className="w-full px-3 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-            >
-              <span>{showSteps ? "Hide steps" : `View steps (${steps.length})`}</span>
-              <FontAwesomeIcon
-                icon={showSteps ? faChevronUp : faChevronDown}
-                className="text-[10px] text-slate-400"
-              />
-            </button>
-
-            {showSteps && (
-              <div className="divide-y divide-slate-100 border-t border-slate-100">
-                {steps.map((step, idx) => (
-                  <div key={`${step.instruction}-${idx}`} className="px-3 py-2.5 flex items-start gap-2.5">
-                    <ManeuverIcon arrow={step.arrow} className="w-4 h-4 text-[#0f7a8a] shrink-0 mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-slate-900 leading-snug">
-                        {step.instruction}
+        {/* ── TAB 3: STEPS (Full-height clean maneuver list, zero nested scroll trap) ── */}
+        {!arrived && activeTabKey === "steps" && routeInfo && (
+          <div className="rounded-2xl border border-slate-100 overflow-hidden bg-white divide-y divide-slate-100">
+            {steps.length === 0 ? (
+              <p className="text-xs text-slate-500 text-center py-6">No turn instructions available.</p>
+            ) : (
+              steps.map((step, idx) => (
+                <div key={`${step.instruction}-${idx}`} className="px-3.5 py-3 flex items-start gap-3">
+                  <ManeuverIcon arrow={step.arrow} className="w-4 h-4 text-[#0f7a8a] shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-slate-900 leading-snug">
+                      {step.instruction}
+                    </p>
+                    {step.distance > 0 && (
+                      <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
+                        {formatStepDistance(step.distance)}
                       </p>
-                      {step.distance > 0 && (
-                        <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
-                          {formatStepDistance(step.distance)}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))
             )}
           </div>
         )}
@@ -786,10 +806,10 @@ function MapPanelContent({
                 </div>
                 <div className="flex flex-col items-center gap-0.5 px-2">
                   <FontAwesomeIcon icon={faClock} className="ev-icon-gradient text-sm mb-0.5" />
-                  <span className="text-xl font-bold text-slate-900 leading-none tabular-nums">
-                    {routeInfo.duration}
+                  <span className="text-lg font-bold text-slate-900 leading-none tabular-nums whitespace-nowrap">
+                    {formatDuration(routeInfo.duration).value}
                   </span>
-                  <span className="text-[11px] text-slate-500">min</span>
+                  <span className="text-[11px] text-slate-500">{formatDuration(routeInfo.duration).unit}</span>
                 </div>
                 <div className="flex flex-col items-center gap-0.5 px-2">
                   <FontAwesomeIcon
@@ -798,26 +818,27 @@ function MapPanelContent({
                       dirArrival.tier === "critical"
                         ? "text-rose-500"
                         : dirArrival.tier === "low"
-                          ? "text-amber-500"
+                          ? "text-[#0e4e73]"
                           : "ev-icon-gradient"
                     }`}
                   />
-                  <span className={`text-xl font-bold leading-none tabular-nums ${socBadgeClass(dirArrival.tier)}`}>
-                    ~{dirArrival.soc}%
+                  <span className={`text-lg font-bold leading-none tabular-nums whitespace-nowrap ${socBadgeClass(dirArrival.tier)}`}>
+                    {dirArrival.displayValue}
                   </span>
-                  <span className="text-[11px] text-slate-500">arr.</span>
+                  <span className="text-[11px] text-slate-500">{dirArrival.subLabel}</span>
                 </div>
               </div>
               {getStationStats(station).availablePorts === 0 && backupStation && (
                 <button
                   type="button"
                   onClick={() => onSelectStation?.(backupStation.station)}
-                  className="w-full text-left px-3 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-800 flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-100/70 transition-colors"
+                  className="relative w-full text-left pl-4 pr-3 py-2.5 rounded-xl bg-gradient-to-r from-teal-50/70 via-white to-white border border-[#14b8a6]/25 overflow-hidden text-[11px] text-slate-700 flex items-center justify-between gap-2 cursor-pointer hover:border-[#14b8a6]/50 transition-colors"
                 >
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] ev-bg-gradient" />
                   <span className="truncate">
-                    No free ports here · Backup: <span className="font-semibold">{backupStation.station.name}</span>
+                    No free ports · Backup: <span className="font-semibold text-slate-900">{backupStation.station.name}</span>
                   </span>
-                  <span className="shrink-0 font-bold tabular-nums">{backupStation.distanceKm} km</span>
+                  <span className="shrink-0 font-bold tabular-nums ev-text-gradient">{backupStation.distanceKm} km</span>
                 </button>
               )}
             </div>
