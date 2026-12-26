@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useMatch } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -7,46 +8,34 @@ import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Analytics from "./components/Analytics";
 import EVToastContainer from "./components/EVToast";
+import EVLoader from "./components/EVLoader";
 
-/* Landing */
+/* Landing (eager — critical first paint) */
 import Hero from "./components/landing_page/Hero";
 import About from "./components/landing_page/About";
 import FAQ from "./components/landing_page/FAQ";
 
-/* Auth */
-import Auth from "./components/Auth";
-import Login from "./components/Login";
-
-/* Stations */
-import StationList from "./components/Stationlist/StationList";
-import StationDetail from "./components/Stationlist/StationDetail";
-
-
-/* User */
-import UserProfile from "./components/After login/User/UserProfile";
-import BookSlotPage from "./components/After login/User/BookSlotPage";
-import MyTickets from "./components/After login/User/MyTickets";
-
-/* Station Management */
-import AddStation from "./components/After login/Charging Station/AddStation";
-import Verification from "./components/After login/Charging Station/Verification";
-import RejectedStation from "./components/After login/Charging Station/RejectedStation";
-import StationApproved from "./components/After login/Charging Station/StationApproved";
-
-/* Admin */
-import AdminDashboard from "./components/After login/Admin/AdminDashboard";
-import ManageStations from "./components/After login/Admin/ManageStations";
-import ManageUsers from "./components/After login/Admin/ManageUsers";
-
-/* Footer Pages */
-import Guide from "./components/Footer link/Guide";
-import ChargingTips from "./components/Footer link/ChargingTips";
-import Contact from "./components/Footer link/Contact";
-import TermsOfService from "./components/Footer link/TermsOfService";
-import PrivacyPolicy from "./components/Footer link/PrivacyPolicy";
-
-/* Misc */
-import NotFound from "./components/NotFound";
+/* Lazy-loaded routes (keeps mapbox-gl and secondary pages out of the initial / bundle!) */
+const Auth = lazy(() => import("./components/Auth"));
+const Login = lazy(() => import("./components/Login"));
+const StationList = lazy(() => import("./components/Stationlist/StationList"));
+const StationDetail = lazy(() => import("./components/Stationlist/StationDetail"));
+const UserProfile = lazy(() => import("./components/After login/User/UserProfile"));
+const BookSlotPage = lazy(() => import("./components/After login/User/BookSlotPage"));
+const MyTickets = lazy(() => import("./components/After login/User/MyTickets"));
+const AddStation = lazy(() => import("./components/After login/Charging Station/AddStation"));
+const Verification = lazy(() => import("./components/After login/Charging Station/Verification"));
+const RejectedStation = lazy(() => import("./components/After login/Charging Station/RejectedStation"));
+const StationApproved = lazy(() => import("./components/After login/Charging Station/StationApproved"));
+const AdminDashboard = lazy(() => import("./components/After login/Admin/AdminDashboard"));
+const ManageStations = lazy(() => import("./components/After login/Admin/ManageStations"));
+const ManageUsers = lazy(() => import("./components/After login/Admin/ManageUsers"));
+const Guide = lazy(() => import("./components/Footer link/Guide"));
+const ChargingTips = lazy(() => import("./components/Footer link/ChargingTips"));
+const Contact = lazy(() => import("./components/Footer link/Contact"));
+const TermsOfService = lazy(() => import("./components/Footer link/TermsOfService"));
+const PrivacyPolicy = lazy(() => import("./components/Footer link/PrivacyPolicy"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
 function ConditionalNavbar() {
   const isStationMapPage = Boolean(useMatch("/stations/:id"));
@@ -82,7 +71,8 @@ function App() {
       <ConditionalNavbar />
       <Chatbot />
 
-      <Routes>
+      <Suspense fallback={<EVLoader fullScreen label="Loading..." className="bg-[#f8fafc]" />}>
+        <Routes>
         {/* ── Landing ── */}
         <Route path="/" element={<><Hero /><About /><FAQ /></>} />
 
@@ -168,7 +158,8 @@ function App() {
 
         {/* ── 404 ── */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </Suspense>
 
       <ConditionalFooter />
     </BrowserRouter>

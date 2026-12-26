@@ -14,12 +14,14 @@ import {
   faCircleXmark,
   faBuilding,
   faLocationDot,
+  faLocationCrosshairs,
   faPlug,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import MapView from "./MapView";
 import MapPanelContent from "./MapPanelContent";
 import MobileBottomSheet from "./MobileBottomSheet";
+import TurnBanner from "./TurnBanner";
 import EVLoader from "../EVLoader";
 import { evToast } from "../EVToast";
 
@@ -149,10 +151,19 @@ function StationDetail() {
   const [directionsState, setDirectionsState] = useState({
     loading: false,
     gpsLoading: false,
+    rerouting: false,
     error: null,
     routeInfo: null,
     userLocation: null,
     navActive: false,
+    isNavigating: false,
+    isLiveTracking: false,
+    followUser: false,
+    arrived: false,
+    steps: [],
+    currentStep: null,
+    nextStep: null,
+    distanceToTurn: null,
   });
 
   // Route planner state owned here
@@ -267,6 +278,24 @@ function StationDetail() {
     mapRef.current?.startNavigation(station);
   }, [station]);
 
+  const handleBeginNav = useCallback(() => {
+    setMobileSnap("collapsed");
+    mapRef.current?.beginActiveNavigation();
+  }, []);
+
+  const handleExitNav = useCallback(() => {
+    setMobileSnap("half");
+    mapRef.current?.exitActiveNavigation();
+  }, []);
+
+  const handleRecenter = useCallback(() => {
+    mapRef.current?.recenter();
+  }, []);
+
+  const handleStepsToggle = useCallback((isOpen) => {
+    setMobileSnap(isOpen ? "expanded" : "half");
+  }, []);
+
   const handleClearDirections = useCallback(() => {
     mapRef.current?.clearNavigation();
   }, []);
@@ -292,6 +321,7 @@ function StationDetail() {
 
   const handleDirectionsUpdate = useCallback((patch) => {
     if (patch.error) evToast.error(patch.error);
+    if (patch.arrived) setMobileSnap("half");
     setDirectionsState((prev) => ({ ...prev, ...patch }));
   }, []);
 
@@ -400,6 +430,10 @@ function StationDetail() {
   const directionsApi = {
     ...directionsState,
     onStart: handleStartDirections,
+    onBeginNav: handleBeginNav,
+    onExitNav: handleExitNav,
+    onRecenter: handleRecenter,
+    onStepsToggle: handleStepsToggle,
     onClear: handleClearDirections,
   };
 
@@ -412,9 +446,43 @@ function StationDetail() {
     onClear: handleClearPlanner,
   };
 
-  // Compact header shown inside the mobile sheet drag handle (ONLY in station mode — no duplicate title in planner/directions!)
+  // Compact header shown inside the mobile sheet drag handle
   const mobileSheetHeader =
-    activeMode === "station" ? (
+    activeMode === "directions" && directionsState.isNavigating ? (
+      <div className="flex items-center justify-between gap-3 py-0.5">
+        <div className="min-w-0">
+          <p className="text-lg font-bold text-slate-900 leading-none tabular-nums">
+            {directionsState.routeInfo ? `${directionsState.routeInfo.duration} min` : "Navigating"}
+          </p>
+          <p className="text-xs text-slate-500 mt-1 truncate tabular-nums">
+            {directionsState.routeInfo ? `${directionsState.routeInfo.distance} km · ` : ""}
+            {station.name}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {!directionsState.followUser && (
+            <button
+              type="button"
+              onClick={handleRecenter}
+              aria-label="Re-center on location"
+              className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <FontAwesomeIcon icon={faLocationCrosshairs} className="ev-icon-gradient text-xs" />
+              Re-center
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExitNav}
+            aria-label="Exit navigation"
+            className="h-9 px-4 rounded-xl ev-bg-gradient hover:brightness-110 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faXmark} className="text-[11px]" />
+            Exit
+          </button>
+        </div>
+      </div>
+    ) : activeMode === "station" ? (
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 min-w-0">
@@ -491,7 +559,18 @@ function StationDetail() {
         onPlannerUpdate={handlePlannerUpdate}
       />
 
-      {/* ── MOBILE Top Floating Pill Bar + Quick Action Chips (GMap style) ── */}
+      {/* ── FLOATING TURN-BY-TURN BANNER (active navigation only) ── */}
+      {directionsState.isNavigating && (
+        <TurnBanner
+          currentStep={directionsState.currentStep}
+          nextStep={directionsState.nextStep}
+          distanceToTurn={directionsState.distanceToTurn}
+          rerouting={directionsState.rerouting}
+        />
+      )}
+
+      {/* ── MOBILE Top Floating Pill Bar + Quick Action Chips (hidden while navigating so TurnBanner owns top edge) ── */}
+      {!directionsState.isNavigating && (
       <div className="lg:hidden fixed inset-x-0 top-3 z-20 px-3 pointer-events-none">
         {/* Top interactive search bar — station name acts as temporary placeholder until tapped */}
         <div ref={searchBoxRef} className="pointer-events-auto relative group">
@@ -644,6 +723,7 @@ function StationDetail() {
           </button>
         </div>
       </div>
+      )}
 
       {/* ── MOBILE Draggable Bottom Sheet (opens full screen in Book Slot mode; freely draggable down to 46%) ── */}
       <MobileBottomSheet

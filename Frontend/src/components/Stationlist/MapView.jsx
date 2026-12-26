@@ -19,6 +19,13 @@ import {
   faMinus,
 } from "@fortawesome/free-solid-svg-icons";
 import EVLoader from "../EVLoader";
+import { evToast } from "../EVToast";
+import {
+  haversineMeters,
+  calculateBearing,
+  closestPointOnRoute,
+  parseMapboxStep,
+} from "./navHelpers";
 
 // Exact FontAwesome bolt geometry for map markers (100% consistent with Navbar/Hero logo)
 const [BOLT_W, BOLT_H, , , BOLT_PATH] = faBolt.icon;
@@ -32,11 +39,16 @@ const MAP_STYLES = [
   { key: "light", label: "Light", icon: faLightbulb, url: "mapbox://styles/mapbox/light-v11" },
 ];
 
-// ─── Marker creators (inner dot keeps transform independent from Mapbox translate) ──
+// ─── Persistent live GPS marker (smooth .setLngLat + heading arrow + pulse) ──
 const mkUserDot = () => {
   const el = document.createElement("div");
   el.style.cssText =
-    "width:20px;height:20px;background:#3b82f6;border:3px solid white;border-radius:50%;box-shadow:0 0 0 6px rgba(59,130,246,0.22);";
+    "position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;pointer-events:none;";
+  el.innerHTML = `
+    <span data-role="pulse" class="animate-ping" style="position:absolute;inset:0;border-radius:9999px;background:rgba(59,130,246,0.28);"></span>
+    <span data-role="heading" style="position:absolute;top:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #2563eb;transform-origin:6px 20px;display:none;filter:drop-shadow(0 1px 2px rgba(15,23,42,0.35));"></span>
+    <span style="position:relative;width:16px;height:16px;background:#2563eb;border:3px solid #ffffff;border-radius:9999px;box-shadow:0 2px 8px rgba(37,99,235,0.45);"></span>
+  `;
   return el;
 };
 
@@ -103,10 +115,23 @@ const MapView = forwardRef(function MapView(
   const [activeStyle, setActiveStyle] = useState("streets");
   const [showStylePicker, setShowStylePicker] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
+  const [isTrackingLive, setIsTrackingLive] = useState(false);
+  const [followUser, setFollowUser] = useState(false);
   const [routeStationCount, setRouteStationCount] = useState(null);
 
   // Refs for persistent marker/layer control & latest callbacks
   const userMarkerRef = useRef(null);
+  const watchIdRef = useRef(null);
+  const followUserRef = useRef(false);
+  const lastRerouteAtRef = useRef(0);
+  const activeNavGeometryRef = useRef(null);
+  const activeTripGeometryRef = useRef(null);
+  const initialSpeedMpsRef = useRef(null);
+  const navStepsRef = useRef([]);
+  const currentStepIdxRef = useRef(0);
+  const isNavigatingRef = useRef(false);
+  const offRouteStreakRef = useRef(0);
+  const arrivedRef = useRef(false);
   const mobileStyleRef = useRef(null);
   const desktopStyleRef = useRef(null);
   const destMarkerRef = useRef(null);
@@ -185,6 +210,7 @@ const MapView = forwardRef(function MapView(
 
   const clearTripRoute = useCallback(() => {
     const map = mapRef.current;
+    activeTripGeometryRef.current = null;
     if (!map) return;
     ["trip-dash", "trip-route", "trip-casing", "trip-glow"].forEach((id) => {
       if (map.getLayer(id)) map.removeLayer(id);
@@ -194,11 +220,60 @@ const MapView = forwardRef(function MapView(
 
   const clearNavLayers = useCallback(() => {
     const map = mapRef.current;
+    activeNavGeometryRef.current = null;
     if (!map) return;
     ["nav-dash", "nav-route", "nav-casing", "nav-glow"].forEach((id) => {
       if (map.getLayer(id)) map.removeLayer(id);
     });
     if (map.getSource("nav-route")) map.removeSource("nav-route");
+  }, []);
+
+  const addRouteLayers = useCallback((prefix, geometry) => {
+    const map = mapRef.current;
+    if (!map || !geometry) return;
+    const ids = [`${prefix}-dash`, `${prefix}-route`, `${prefix}-casing`, `${prefix}-glow`];
+    ids.forEach((id) => {
+      if (map.getLayer(id)) map.removeLayer(id);
+    });
+    if (map.getSource(`${prefix}-route`)) map.removeSource(`${prefix}-route`);
+
+    map.addSource(`${prefix}-route`, {
+      type: "geojson",
+      data: { type: "Feature", geometry },
+    });
+    map.addLayer({
+      id: `${prefix}-glow`,
+      type: "line",
+      source: `${prefix}-route`,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": "#3b82f6", "line-width": 20, "line-blur": 12, "line-opacity": 0.25 },
+    });
+    map.addLayer({
+      id: `${prefix}-casing`,
+      type: "line",
+      source: `${prefix}-route`,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": "#1d4ed8", "line-width": 11, "line-opacity": 0.9 },
+    });
+    map.addLayer({
+      id: `${prefix}-route`,
+      type: "line",
+      source: `${prefix}-route`,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": "#60a5fa", "line-width": 7 },
+    });
+    map.addLayer({
+      id: `${prefix}-dash`,
+      type: "line",
+      source: `${prefix}-route`,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": 2,
+        "line-dasharray": [0, 3, 3],
+        "line-opacity": 0.55,
+      },
+    });
   }, []);
 
   const getGPS = useCallback(
@@ -217,100 +292,365 @@ const MapView = forwardRef(function MapView(
     []
   );
 
-  const placeUserMarker = useCallback((loc) => {
+  // Smoothly update ONE persistent marker in place (zero DOM teardown)
+  const placeUserMarker = useCallback((loc, heading = null) => {
     if (!mapRef.current) return;
-    if (userMarkerRef.current) userMarkerRef.current.remove();
-    userMarkerRef.current = new mapboxgl.Marker({ element: mkUserDot() })
-      .setLngLat([loc.lng, loc.lat])
-      .addTo(mapRef.current);
+    if (!userMarkerRef.current) {
+      userMarkerRef.current = new mapboxgl.Marker({ element: mkUserDot(), anchor: "center" })
+        .setLngLat([loc.lng, loc.lat])
+        .addTo(mapRef.current);
+    } else {
+      userMarkerRef.current.setLngLat([loc.lng, loc.lat]);
+    }
+    const headingEl = userMarkerRef.current.getElement().querySelector("[data-role='heading']");
+    if (headingEl) {
+      if (typeof heading === "number" && !Number.isNaN(heading)) {
+        headingEl.style.display = "block";
+        headingEl.style.transform = `rotate(${heading}deg)`;
+      } else {
+        headingEl.style.display = "none";
+      }
+    }
   }, []);
 
-  // ── 4-layer blue navigation route ──────────────────────────────────────────
-  const drawRoute = useCallback(async (origin, dest) => {
+  const getRoadAheadBearing = useCallback((loc, routeCoords, closestIdx = 0) => {
+    if (!routeCoords?.length) return 0;
+    const lookAheadIdx = Math.min(closestIdx + 3, routeCoords.length - 1);
+    const nextPt = { lng: routeCoords[lookAheadIdx][0], lat: routeCoords[lookAheadIdx][1] };
+    if (haversineMeters(loc, nextPt) < 4 && lookAheadIdx < routeCoords.length - 1) {
+      const further = routeCoords[Math.min(lookAheadIdx + 4, routeCoords.length - 1)];
+      return calculateBearing(loc, { lng: further[0], lat: further[1] });
+    }
+    return calculateBearing(loc, nextPt);
+  }, []);
+
+  const stopWatchingLocation = useCallback(() => {
+    if (watchIdRef.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    followUserRef.current = false;
+    setFollowUser(false);
+    setIsTrackingLive(false);
+    onDirectionsUpdateRef.current?.({ isLiveTracking: false, followUser: false });
+  }, []);
+
+  // ── 4-layer blue traffic-aware route + turn-by-turn steps ──────────────────
+  const drawRoute = useCallback(async (origin, dest, { isReroute = false } = {}) => {
     const map = mapRef.current;
     if (!map) return;
-    onDirectionsUpdateRef.current?.({ loading: true, error: null });
+
+    if (isReroute) {
+      onDirectionsUpdateRef.current?.({ rerouting: true, error: null });
+    } else {
+      onDirectionsUpdateRef.current?.({ loading: true, error: null });
+    }
+
     try {
-      const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?geometries=geojson&access_token=${mapboxgl.accessToken}`;
-      const data = await (await fetch(url)).json();
-      if (!data.routes?.length) {
+      const query = `geometries=geojson&overview=full&steps=true&access_token=${mapboxgl.accessToken}`;
+      const trafficUrl = `https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?${query}`;
+      let data = await (await fetch(trafficUrl)).json();
+
+      // Graceful fallback to standard driving profile if traffic returns empty
+      if (!data?.routes?.length) {
+        const fallbackUrl = `https://api.mapbox.com/directions/v5/mapbox/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?${query}`;
+        data = await (await fetch(fallbackUrl)).json();
+      }
+
+      if (!data?.routes?.length) {
         onDirectionsUpdateRef.current?.({ error: "No route found to this station." });
         return;
       }
+
       const route = data.routes[0];
+      activeNavGeometryRef.current = route.geometry;
+      if (route.distance > 0 && route.duration > 0) {
+        initialSpeedMpsRef.current = route.distance / route.duration;
+      }
+      lastRerouteAtRef.current = Date.now();
+      offRouteStreakRef.current = 0;
+      arrivedRef.current = false;
+
+      const rawSteps = route.legs?.[0]?.steps || [];
+      const parsedSteps = rawSteps.map(parseMapboxStep);
+      navStepsRef.current = parsedSteps;
+      // Skip initial "depart" step when a real turn instruction immediately follows
+      const firstActiveIdx = parsedSteps.length > 1 && parsedSteps[0].type === "depart" ? 1 : 0;
+      currentStepIdxRef.current = firstActiveIdx;
+
+      const curStep = parsedSteps[firstActiveIdx] || null;
+      const nxtStep = parsedSteps[firstActiveIdx + 1] || null;
+      const distToTurn = curStep?.location
+        ? haversineMeters(origin, curStep.location)
+        : curStep?.distance ?? null;
+
       onDirectionsUpdateRef.current?.({
         routeInfo: {
           distance: (route.distance / 1000).toFixed(1),
-          duration: Math.round(route.duration / 60),
+          duration: Math.max(1, Math.round(route.duration / 60)),
         },
+        steps: parsedSteps,
+        currentStep: curStep,
+        nextStep: nxtStep,
+        distanceToTurn: distToTurn,
+        arrived: false,
       });
 
-      ["nav-dash", "nav-route", "nav-casing", "nav-glow"].forEach((id) => {
-        if (map.getLayer(id)) map.removeLayer(id);
-      });
-      if (map.getSource("nav-route")) map.removeSource("nav-route");
-
-      map.addSource("nav-route", {
-        type: "geojson",
-        data: { type: "Feature", geometry: route.geometry },
-      });
-      map.addLayer({
-        id: "nav-glow",
-        type: "line",
-        source: "nav-route",
-        layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#3b82f6", "line-width": 20, "line-blur": 12, "line-opacity": 0.25 },
-      });
-      map.addLayer({
-        id: "nav-casing",
-        type: "line",
-        source: "nav-route",
-        layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#1d4ed8", "line-width": 11, "line-opacity": 0.9 },
-      });
-      map.addLayer({
-        id: "nav-route",
-        type: "line",
-        source: "nav-route",
-        layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#60a5fa", "line-width": 7 },
-      });
-      map.addLayer({
-        id: "nav-dash",
-        type: "line",
-        source: "nav-route",
-        layout: { "line-join": "round", "line-cap": "round" },
-        paint: {
-          "line-color": "#ffffff",
-          "line-width": 2,
-          "line-dasharray": [0, 3, 3],
-          "line-opacity": 0.55,
-        },
-      });
+      addRouteLayers("nav", route.geometry);
     } catch (err) {
       console.error("drawRoute error:", err);
       onDirectionsUpdateRef.current?.({ error: "Route calculation failed." });
     } finally {
-      onDirectionsUpdateRef.current?.({ loading: false });
+      onDirectionsUpdateRef.current?.({ loading: false, rerouting: false });
     }
-  }, []);
+  }, [addRouteLayers]);
+
+  // Continuous real-time GPS watch (heading-up alignment + polyline ETA + 2-tick reroute)
+  const startWatchingLocation = useCallback(() => {
+    if (!navigator.geolocation) return;
+    if (watchIdRef.current !== null) return;
+
+    setIsTrackingLive(true);
+    onDirectionsUpdateRef.current?.({ isLiveTracking: true });
+
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const nextLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const accuracy = typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : 999;
+        const prevLoc = userLocationRef.current;
+
+        // Ignore tiny GPS jitter (<4m) unless we have no previous fix
+        if (prevLoc && haversineMeters(prevLoc, nextLoc) < 4) return;
+
+        userLocationRef.current = nextLoc;
+        setUserLocation(nextLoc);
+
+        const coords = activeNavGeometryRef.current?.coordinates || [];
+        const { index: closestIdx, distanceToRouteM, remainingMeters } = closestPointOnRoute(
+          nextLoc,
+          coords,
+        );
+
+        // Use GPS heading if moving reliably; otherwise fall back to road-segment bearing
+        const roadBearing = coords.length > 1 ? getRoadAheadBearing(nextLoc, coords, closestIdx) : 0;
+        const hasGpsHeading =
+          typeof pos.coords.heading === "number" &&
+          !Number.isNaN(pos.coords.heading) &&
+          pos.coords.speed > 1;
+        const activeBearing = hasGpsHeading ? pos.coords.heading : roadBearing;
+
+        placeUserMarker(nextLoc, isNavigatingRef.current ? activeBearing : pos.coords.heading);
+        onDirectionsUpdateRef.current?.({ userLocation: nextLoc, isLiveTracking: true });
+
+        // Smooth camera follow (heading-up 3D pitch during active navigation!)
+        if (followUserRef.current && mapRef.current) {
+          if (isNavigatingRef.current) {
+            mapRef.current.easeTo({
+              center: [nextLoc.lng, nextLoc.lat],
+              bearing: activeBearing,
+              pitch: 50,
+              zoom: Math.max(mapRef.current.getZoom(), 16.5),
+              duration: 650,
+            });
+          } else {
+            mapRef.current.easeTo({
+              center: [nextLoc.lng, nextLoc.lat],
+              duration: 600,
+            });
+          }
+        }
+
+        // Turn-by-turn progression, arrival & off-route detection
+        const target = selectedStationRef.current;
+        if (navActiveRef.current && target?.location?.coordinates) {
+          const [dLng, dLat] = target.location.coordinates;
+          const distToDestM = haversineMeters(nextLoc, { lng: dLng, lat: dLat });
+
+          // Arrival check (<= 35m from charging station)
+          if (isNavigatingRef.current && distToDestM <= 35 && !arrivedRef.current) {
+            arrivedRef.current = true;
+            isNavigatingRef.current = false;
+            evToast.success(`You have arrived at ${target.name}.`);
+            if (mapRef.current) {
+              mapRef.current.easeTo({ pitch: 0, bearing: 0, zoom: 16, duration: 700 });
+            }
+            onDirectionsUpdateRef.current?.({
+              isNavigating: false,
+              arrived: true,
+              routeInfo: { distance: "0.0", duration: 0 },
+              currentStep: {
+                arrow: "arrive",
+                instruction: `Arrived at ${target.name}`,
+                distance: 0,
+              },
+              nextStep: null,
+              distanceToTurn: 0,
+            });
+            stopWatchingLocation();
+            return;
+          }
+
+          const effectiveRemainingM = coords.length > 1 ? remainingMeters : distToDestM;
+          const speedMps =
+            pos.coords.speed && pos.coords.speed > 0.8
+              ? pos.coords.speed
+              : initialSpeedMpsRef.current || 8.3;
+
+          // Advance turn-by-turn step cleanly
+          const steps = navStepsRef.current;
+          let stepIdx = currentStepIdxRef.current;
+          if (steps.length > 0 && stepIdx < steps.length) {
+            let stepLoc = steps[stepIdx]?.location;
+            let distToTurn = stepLoc ? haversineMeters(nextLoc, stepLoc) : null;
+
+            while (
+              stepIdx < steps.length - 1 &&
+              distToTurn !== null &&
+              distToTurn <= 30
+            ) {
+              stepIdx += 1;
+              stepLoc = steps[stepIdx]?.location;
+              distToTurn = stepLoc ? haversineMeters(nextLoc, stepLoc) : null;
+            }
+
+            currentStepIdxRef.current = stepIdx;
+            onDirectionsUpdateRef.current?.({
+              routeInfo: {
+                distance: (effectiveRemainingM / 1000).toFixed(1),
+                duration: Math.max(1, Math.round(effectiveRemainingM / speedMps / 60)),
+              },
+              currentStep: steps[stepIdx] || null,
+              nextStep: steps[stepIdx + 1] || null,
+              distanceToTurn: distToTurn,
+            });
+          } else {
+            onDirectionsUpdateRef.current?.({
+              routeInfo: {
+                distance: (effectiveRemainingM / 1000).toFixed(1),
+                duration: Math.max(1, Math.round(effectiveRemainingM / speedMps / 60)),
+              },
+            });
+          }
+
+          // Two-tier accurate off-route auto-reroute (ignores noisy >80m accuracy spikes)
+          if (accuracy <= 80 && coords.length > 1) {
+            if (distanceToRouteM > 50) {
+              offRouteStreakRef.current += 1;
+              if (
+                offRouteStreakRef.current >= 2 &&
+                Date.now() - lastRerouteAtRef.current > 12000
+              ) {
+                offRouteStreakRef.current = 0;
+                lastRerouteAtRef.current = Date.now();
+                evToast.success("Rerouting to fastest path...");
+                drawRoute(nextLoc, { lng: dLng, lat: dLat }, { isReroute: true });
+              }
+            } else {
+              offRouteStreakRef.current = 0;
+            }
+          }
+        }
+      },
+      () => {
+        stopWatchingLocation();
+      },
+      { enableHighAccuracy: true, maximumAge: 2500, timeout: 15000 }
+    );
+  }, [placeUserMarker, drawRoute, stopWatchingLocation, getRoadAheadBearing]);
+
+  const beginActiveNavigation = useCallback(() => {
+    const map = mapRef.current;
+    const loc = userLocationRef.current;
+    if (!map || !loc) return;
+
+    isNavigatingRef.current = true;
+    followUserRef.current = true;
+    arrivedRef.current = false;
+    setFollowUser(true);
+
+    const coords = activeNavGeometryRef.current?.coordinates || [];
+    const { index: closestIdx } = closestPointOnRoute(loc, coords);
+    const roadBearing = coords.length > 1 ? getRoadAheadBearing(loc, coords, closestIdx) : 0;
+
+    placeUserMarker(loc, roadBearing);
+    map.easeTo({
+      center: [loc.lng, loc.lat],
+      zoom: 16.8,
+      pitch: 50,
+      bearing: roadBearing,
+      duration: 850,
+    });
+
+    onDirectionsUpdateRef.current?.({
+      isNavigating: true,
+      followUser: true,
+      arrived: false,
+    });
+    startWatchingLocation();
+  }, [getRoadAheadBearing, placeUserMarker, startWatchingLocation]);
+
+  const exitActiveNavigation = useCallback(() => {
+    isNavigatingRef.current = false;
+    followUserRef.current = false;
+    setFollowUser(false);
+    stopWatchingLocation();
+
+    const map = mapRef.current;
+    const target = selectedStationRef.current;
+    const loc = userLocationRef.current;
+    if (map) {
+      map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
+      if (loc && target?.location?.coordinates) {
+        const [dLng, dLat] = target.location.coordinates;
+        const bounds = new mapboxgl.LngLatBounds();
+        bounds.extend([loc.lng, loc.lat]);
+        bounds.extend([dLng, dLat]);
+        setTimeout(() => {
+          map.fitBounds(bounds, { padding: getMapPadding(), duration: 750 });
+        }, 120);
+      }
+    }
+
+    onDirectionsUpdateRef.current?.({
+      isNavigating: false,
+      followUser: false,
+    });
+  }, [stopWatchingLocation, getMapPadding]);
 
   const clearNavigation = useCallback(() => {
+    isNavigatingRef.current = false;
+    navStepsRef.current = [];
+    currentStepIdxRef.current = 0;
+    offRouteStreakRef.current = 0;
+    arrivedRef.current = false;
+    stopWatchingLocation();
     clearNavLayers();
     if (destMarkerRef.current) {
       destMarkerRef.current.remove();
       destMarkerRef.current = null;
+    }
+    if (mapRef.current) {
+      mapRef.current.easeTo({ pitch: 0, bearing: 0, duration: 500 });
     }
     navActiveRef.current = false;
     showStationMarkers();
     onDirectionsUpdateRef.current?.({
       loading: false,
       gpsLoading: false,
+      rerouting: false,
       error: null,
       routeInfo: null,
       navActive: false,
+      isNavigating: false,
+      isLiveTracking: false,
+      followUser: false,
+      arrived: false,
+      steps: [],
+      currentStep: null,
+      nextStep: null,
+      distanceToTurn: null,
     });
-  }, [clearNavLayers, showStationMarkers]);
+  }, [stopWatchingLocation, clearNavLayers, showStationMarkers]);
 
   const startNavigation = useCallback(
     async (stationOverride = null) => {
@@ -356,6 +696,11 @@ const MapView = forwardRef(function MapView(
         map.fitBounds(bounds, { padding: getMapPadding(), duration: 1000 });
 
         await drawRoute(loc, { lng: dLng, lat: dLat });
+        // Keep preview north-up cleanly until user taps "Start Navigation"
+        isNavigatingRef.current = false;
+        followUserRef.current = false;
+        setFollowUser(false);
+        onDirectionsUpdateRef.current?.({ isNavigating: false, followUser: false });
       } catch (err) {
         onDirectionsUpdateRef.current?.({ error: err.message || "Could not get GPS." });
       } finally {
@@ -367,6 +712,7 @@ const MapView = forwardRef(function MapView(
       placeUserMarker,
       hideStationMarkers,
       drawRoute,
+      startWatchingLocation,
       getMapPadding,
       clearTripRoute,
       clearRouteStationMarkers,
@@ -418,7 +764,8 @@ const MapView = forwardRef(function MapView(
       if (!map) return;
 
       try {
-        // Clear any active single-station nav line
+        // Clear any active single-station nav line & stop live watch
+        stopWatchingLocation();
         clearNavLayers();
         if (destMarkerRef.current) {
           destMarkerRef.current.remove();
@@ -437,43 +784,8 @@ const MapView = forwardRef(function MapView(
 
         // Draw 4-layer navigation-blue trip route (unified with Directions)
         clearTripRoute();
-        map.addSource("trip-route", {
-          type: "geojson",
-          data: { type: "Feature", geometry: route.geometry },
-        });
-        map.addLayer({
-          id: "trip-glow",
-          type: "line",
-          source: "trip-route",
-          layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#3b82f6", "line-width": 20, "line-blur": 12, "line-opacity": 0.25 },
-        });
-        map.addLayer({
-          id: "trip-casing",
-          type: "line",
-          source: "trip-route",
-          layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#1d4ed8", "line-width": 11, "line-opacity": 0.9 },
-        });
-        map.addLayer({
-          id: "trip-route",
-          type: "line",
-          source: "trip-route",
-          layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#60a5fa", "line-width": 7 },
-        });
-        map.addLayer({
-          id: "trip-dash",
-          type: "line",
-          source: "trip-route",
-          layout: { "line-join": "round", "line-cap": "round" },
-          paint: {
-            "line-color": "#ffffff",
-            "line-width": 2,
-            "line-dasharray": [0, 3, 3],
-            "line-opacity": 0.55,
-          },
-        });
+        activeTripGeometryRef.current = route.geometry;
+        addRouteLayers("trip", route.geometry);
 
         if (sourcePinRef.current) sourcePinRef.current.remove();
         if (tripDestPinRef.current) tripDestPinRef.current.remove();
@@ -551,14 +863,37 @@ const MapView = forwardRef(function MapView(
         onPlannerUpdateRef.current?.({ loading: false });
       }
     },
-    [clearNavLayers, clearTripRoute, clearRouteStationMarkers, hideStationMarkers, getMapPadding]
+    [clearNavLayers, clearTripRoute, addRouteLayers, clearRouteStationMarkers, hideStationMarkers, getMapPadding]
   );
 
   const recenter = useCallback(async () => {
     const map = mapRef.current;
     if (!map) return;
     if (userLocationRef.current) {
-      map.flyTo({ center: [userLocationRef.current.lng, userLocationRef.current.lat], zoom: 13 });
+      const loc = userLocationRef.current;
+      followUserRef.current = true;
+      setFollowUser(true);
+      onDirectionsUpdateRef.current?.({ followUser: true });
+
+      if (isNavigatingRef.current) {
+        const coords = activeNavGeometryRef.current?.coordinates || [];
+        const { index: closestIdx } = closestPointOnRoute(loc, coords);
+        const roadBearing = coords.length > 1 ? getRoadAheadBearing(loc, coords, closestIdx) : 0;
+        map.easeTo({
+          center: [loc.lng, loc.lat],
+          zoom: Math.max(map.getZoom(), 16.5),
+          pitch: 50,
+          bearing: roadBearing,
+          duration: 600,
+        });
+        startWatchingLocation();
+      } else {
+        map.flyTo({
+          center: [loc.lng, loc.lat],
+          zoom: Math.max(map.getZoom(), 14),
+          duration: 600,
+        });
+      }
       return;
     }
     try {
@@ -566,13 +901,15 @@ const MapView = forwardRef(function MapView(
       userLocationRef.current = loc;
       setUserLocation(loc);
       placeUserMarker(loc);
-      map.flyTo({ center: [loc.lng, loc.lat], zoom: 13 });
+      followUserRef.current = true;
+      setFollowUser(true);
+      map.flyTo({ center: [loc.lng, loc.lat], zoom: 14, duration: 600 });
     } catch {
       // Fallback to currently selected station if GPS denied
       const coords = selectedStationRef.current?.location?.coordinates;
       if (coords) map.flyTo({ center: coords, zoom: 13 });
     }
-  }, [getGPS, placeUserMarker]);
+  }, [getGPS, placeUserMarker, startWatchingLocation, getRoadAheadBearing]);
 
   const flyToStation = useCallback(
     (station) => {
@@ -591,6 +928,8 @@ const MapView = forwardRef(function MapView(
 
   useImperativeHandle(ref, () => ({
     startNavigation,
+    beginActiveNavigation,
+    exitActiveNavigation,
     clearNavigation,
     useGPSForSource,
     searchAlongRoute,
@@ -609,6 +948,15 @@ const MapView = forwardRef(function MapView(
       zoom: 12,
     });
     mapRef.current = map;
+
+    // Pause auto-follow immediately when user drags the map manually
+    map.on("dragstart", () => {
+      if (followUserRef.current) {
+        followUserRef.current = false;
+        setFollowUser(false);
+        onDirectionsUpdateRef.current?.({ followUser: false });
+      }
+    });
 
     map.on("load", async () => {
       setMapLoaded(true);
@@ -685,6 +1033,10 @@ const MapView = forwardRef(function MapView(
     });
 
     return () => {
+      if (watchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
     };
@@ -719,13 +1071,16 @@ const MapView = forwardRef(function MapView(
       setActiveStyle(styleObj.key);
       setShowStylePicker(false);
       map.once("style.load", () => {
-        if (navActiveRef.current && userLocationRef.current && selectedStationRef.current) {
-          const [dLng, dLat] = selectedStationRef.current.location.coordinates;
-          drawRoute(userLocationRef.current, { lng: dLng, lat: dLat });
+        // Restore BOTH active navigation route AND trip planner route across style switches
+        if (activeNavGeometryRef.current) {
+          addRouteLayers("nav", activeNavGeometryRef.current);
+        }
+        if (activeTripGeometryRef.current) {
+          addRouteLayers("trip", activeTripGeometryRef.current);
         }
       });
     },
-    [drawRoute]
+    [addRouteLayers]
   );
 
   const currentStyleObj = MAP_STYLES.find((s) => s.key === activeStyle) || MAP_STYLES[0];
@@ -806,7 +1161,7 @@ const MapView = forwardRef(function MapView(
                     className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer
                       ${
                         activeStyle === s.key
-                          ? "bg-emerald-50 text-teal-600"
+                          ? "bg-[#14b8a6]/10 text-[#0f7a8a]"
                           : "text-slate-600 hover:bg-slate-50"
                       }`}
                   >
@@ -840,11 +1195,21 @@ const MapView = forwardRef(function MapView(
               onClick={recenter}
               title="My location"
               aria-label="Center map on my location"
-              className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center justify-center hover:bg-white active:scale-95 transition cursor-pointer"
+              className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition cursor-pointer ${
+                followUser && isTrackingLive
+                  ? "ev-bg-gradient text-white shadow-[0_4px_16px_rgba(20,184,166,0.45)]"
+                  : "bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 hover:bg-white"
+              }`}
             >
               <FontAwesomeIcon
                 icon={faLocationCrosshairs}
-                className={`text-sm ${userLocation ? "ev-icon-gradient" : "text-slate-600"}`}
+                className={`text-sm ${
+                  followUser && isTrackingLive
+                    ? "text-white"
+                    : userLocation
+                      ? "ev-icon-gradient"
+                      : "text-slate-600"
+                }`}
               />
             </button>
           </div>
@@ -915,11 +1280,21 @@ const MapView = forwardRef(function MapView(
               onClick={recenter}
               title="My location"
               aria-label="Center map on my location"
-              className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60 flex items-center justify-center active:scale-95 transition"
+              className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition ${
+                followUser && isTrackingLive
+                  ? "ev-bg-gradient text-white shadow-[0_4px_14px_rgba(20,184,166,0.45)]"
+                  : "bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60"
+              }`}
             >
               <FontAwesomeIcon
                 icon={faLocationCrosshairs}
-                className={`text-sm ${userLocation ? "ev-icon-gradient" : "text-slate-600"}`}
+                className={`text-sm ${
+                  followUser && isTrackingLive
+                    ? "text-white"
+                    : userLocation
+                      ? "ev-icon-gradient"
+                      : "text-slate-600"
+                }`}
               />
             </button>
           </div>

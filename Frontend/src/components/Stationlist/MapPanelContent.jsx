@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import BookingSection from "./BookingSection";
+import { ManeuverIcon } from "./TurnBanner";
+import { formatStepDistance } from "./navHelpers";
 import {
   faLocationDot, faStar, faBolt, faPlug, faBuilding,
   faWifi, faParking, faUtensils, faShield, faRestroom,
   faCircleCheck, faCircleXmark, faClock, faIndianRupeeSign, faChevronLeft,
+  faChevronDown, faChevronUp,
   faRoute, faTicket, faSpinner, faRoad,
   faLocationCrosshairs, faXmark, faMagnifyingGlass, faPlugCircleBolt,
+  faPaperPlane,
 } from "@fortawesome/free-solid-svg-icons";
 
 const facilityIconMap = {
@@ -37,6 +42,8 @@ function MapPanelContent({
   plannerState,
   variant = "desktop",
 }) {
+  const [showSteps, setShowSteps] = useState(false);
+
   if (!station) return null;
 
   const chargers = station.chargers || [];
@@ -209,96 +216,220 @@ function MapPanelContent({
 
   // ── MODE: DIRECTIONS / NAVIGATION ──────────────────────────────────────────
   if (activeMode === "directions") {
+    const {
+      loading,
+      gpsLoading,
+      rerouting,
+      routeInfo,
+      userLocation,
+      navActive,
+      isNavigating,
+      isLiveTracking,
+      followUser,
+      arrived,
+      steps = [],
+      onStart,
+      onBeginNav,
+      onExitNav,
+      onRecenter,
+      onStepsToggle,
+      onClear,
+    } = directionsState || {};
+
+    const isPreview = Boolean(navActive && !isNavigating && !arrived && routeInfo);
+    const hideDuplicateMobileNavChrome = !isDesktop && isNavigating;
+
     return (
       <div className="space-y-3.5">
-        <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
-          <div className="min-w-0">
-            {isDesktop && (
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] ev-text-gradient">
-                Directions
+        {!hideDuplicateMobileNavChrome && (
+          <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div className="min-w-0">
+              {isDesktop && (
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] ev-text-gradient">
+                  {arrived ? "Arrived" : isNavigating ? "Navigating" : "Directions"}
+                </p>
+              )}
+              <h2 className="text-base font-bold text-slate-900 leading-snug truncate">
+                {station.name}
+              </h2>
+              <p className="text-xs text-slate-500 truncate mt-0.5">
+                {[station.address?.city, station.address?.state].filter(Boolean).join(", ")}
               </p>
-            )}
-            <h2 className="text-base font-bold text-slate-900 leading-snug truncate">
-              {station.name}
-            </h2>
-            <p className="text-xs text-slate-500 truncate mt-0.5">
-              {[station.address?.city, station.address?.state].filter(Boolean).join(", ")}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              directionsState.onClear();
-              onSetMode("station");
-            }}
-            aria-label="Cancel navigation"
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500
-                       flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-          >
-            <FontAwesomeIcon icon={faXmark} className="text-xs" />
-          </button>
-        </div>
-
-        {(directionsState.loading || directionsState.gpsLoading) && (
-          <div className="flex items-center justify-center gap-2 py-4 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 text-sm">
-            <FontAwesomeIcon icon={faSpinner} className="animate-spin text-teal-500" />
-            {directionsState.gpsLoading ? "Getting your GPS location..." : "Calculating route..."}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClear?.();
+                onSetMode("station");
+              }}
+              aria-label="Cancel navigation"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500
+                         flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            >
+              <FontAwesomeIcon icon={faXmark} className="text-xs" />
+            </button>
           </div>
         )}
 
-        {directionsState.routeInfo && !directionsState.loading && (
+        {(rerouting || loading || gpsLoading) && (
+          <div className="flex items-center justify-center gap-2 py-4 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 text-sm">
+            <FontAwesomeIcon icon={faSpinner} className="animate-spin text-teal-500" />
+            {rerouting
+              ? "Rerouting to fastest path..."
+              : gpsLoading
+                ? "Getting your GPS location..."
+                : "Calculating route..."}
+          </div>
+        )}
+
+        {arrived && !loading && (
+          <div className="rounded-2xl bg-slate-50 border border-slate-100 px-4 py-4 text-center space-y-1">
+            <FontAwesomeIcon icon={faCircleCheck} className="ev-icon-gradient text-2xl" />
+            <p className="text-sm font-bold text-slate-900">You have arrived</p>
+            <p className="text-xs text-slate-500 truncate">{station.name}</p>
+          </div>
+        )}
+
+        {routeInfo && !loading && !arrived && (
           <div className="grid grid-cols-2 divide-x divide-slate-100 rounded-2xl bg-slate-50 border border-slate-100 py-3">
             <div className="flex flex-col items-center gap-0.5 px-3">
               <FontAwesomeIcon icon={faRoad} className="ev-icon-gradient text-sm mb-0.5" />
-              <span className="text-2xl font-bold text-slate-900 leading-none">
-                {directionsState.routeInfo.distance}
+              <span className="text-2xl font-bold text-slate-900 leading-none tabular-nums">
+                {routeInfo.distance}
               </span>
               <span className="text-xs text-slate-500">km</span>
             </div>
             <div className="flex flex-col items-center gap-0.5 px-3">
               <FontAwesomeIcon icon={faClock} className="ev-icon-gradient text-sm mb-0.5" />
-              <span className="text-2xl font-bold text-slate-900 leading-none">
-                {directionsState.routeInfo.duration}
+              <span className="text-2xl font-bold text-slate-900 leading-none tabular-nums">
+                {routeInfo.duration}
               </span>
               <span className="text-xs text-slate-500">min drive</span>
             </div>
           </div>
         )}
 
-        {directionsState.userLocation && !directionsState.gpsLoading && (
+        {userLocation && !gpsLoading && !arrived && (
           <div className="bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-slate-700">
             <FontAwesomeIcon icon={faLocationCrosshairs} className="ev-icon-gradient" />
-            <span className="font-medium">Route calculated from your GPS location</span>
+            <span className="font-medium">
+              {isLiveTracking
+                ? "Live GPS tracking active"
+                : "Route calculated from your GPS location"}
+            </span>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        {/* Stage actions (on mobile active nav, header already owns Re-center & Exit) */}
+        {arrived ? (
           <button
             type="button"
-            disabled={directionsState.gpsLoading || directionsState.loading}
-            onClick={directionsState.onStart}
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold
-                       ev-bg-gradient text-white
-                       flex items-center justify-center gap-2 active:scale-[0.98]
-                       disabled:opacity-60 transition-all cursor-pointer"
+            onClick={() => {
+              onClear?.();
+              onSetMode("station");
+            }}
+            className="w-full py-2.5 rounded-xl text-sm font-semibold ev-bg-gradient text-white
+                       flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
           >
-            <FontAwesomeIcon icon={faRoute} className="text-xs" />
-            {directionsState.navActive ? "Recalculate" : "Start Route"}
+            Done
           </button>
-
-          {isDesktop && (
+        ) : isNavigating ? (
+          isDesktop ? (
+            <div className="flex items-center gap-2">
+              {!followUser && (
+                <button
+                  type="button"
+                  onClick={onRecenter}
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold
+                             bg-white border border-slate-200 hover:bg-slate-50 text-slate-800
+                             flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <FontAwesomeIcon icon={faLocationCrosshairs} className="ev-icon-gradient text-xs" />
+                  Re-center
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onExitNav}
+                className={`${followUser ? "flex-1" : "px-5"} py-2.5 rounded-xl text-sm font-semibold
+                           ev-bg-gradient hover:brightness-110 text-white shadow-sm
+                           flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer`}
+              >
+                <FontAwesomeIcon icon={faXmark} className="text-xs" />
+                Exit
+              </button>
+            </div>
+          ) : null
+        ) : (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onSetMode("book")}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold
-                         bg-white border border-slate-200 hover:bg-slate-50 text-slate-800
-                         flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              disabled={gpsLoading || loading}
+              onClick={isPreview ? onBeginNav : onStart}
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold
+                         ev-bg-gradient text-white
+                         flex items-center justify-center gap-2 active:scale-[0.98]
+                         disabled:opacity-60 transition-all cursor-pointer"
             >
-              <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-xs" />
-              Book
+              <FontAwesomeIcon icon={isPreview ? faPaperPlane : faRoute} className="text-xs" />
+              {isPreview ? "Start Navigation" : "Start Route"}
             </button>
-          )}
-        </div>
+
+            {isDesktop && (
+              <button
+                type="button"
+                onClick={() => onSetMode("book")}
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold
+                           bg-white border border-slate-200 hover:bg-slate-50 text-slate-800
+                           flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faTicket} className="ev-icon-gradient text-xs" />
+                Book
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Turn-by-turn steps list — expands sheet fully so every step is clearly visible */}
+        {!arrived && steps.length > 0 && !loading && (
+          <div className="border border-slate-100 rounded-xl overflow-hidden bg-white">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !showSteps;
+                setShowSteps(next);
+                if (!isDesktop) onStepsToggle?.(next);
+              }}
+              className="w-full px-3 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <span>{showSteps ? "Hide steps" : `View steps (${steps.length})`}</span>
+              <FontAwesomeIcon
+                icon={showSteps ? faChevronUp : faChevronDown}
+                className="text-[10px] text-slate-400"
+              />
+            </button>
+
+            {showSteps && (
+              <div className="divide-y divide-slate-100 border-t border-slate-100">
+                {steps.map((step, idx) => (
+                  <div key={`${step.instruction}-${idx}`} className="px-3 py-2.5 flex items-start gap-2.5">
+                    <ManeuverIcon arrow={step.arrow} className="w-4 h-4 text-[#0f7a8a] shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-slate-900 leading-snug">
+                        {step.instruction}
+                      </p>
+                      {step.distance > 0 && (
+                        <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
+                          {formatStepDistance(step.distance)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }
