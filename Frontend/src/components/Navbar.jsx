@@ -414,8 +414,29 @@ function Navbar() {
         >
           {/* Top bar mirrored to navbar exact coordinates */}
           <div className="bg-white border-b border-gray-100 shrink-0">
-            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6">
-              <div className="flex items-center justify-end h-16">
+            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-16">
+                <Link
+                  to="/"
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  onClick={(e) => {
+                    handleLogoClick(e);
+                    setIsMenuOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 group"
+                >
+                  <div className="relative">
+                    <div className="absolute inset-0 rounded-full bg-emerald-300/30 blur-md group-hover:blur-lg transition-all duration-300" />
+                    <div className="relative w-9 h-9 rounded-full ev-bg-gradient flex items-center justify-center shadow-md">
+                      <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-gray-900 leading-tight">EV Bharat</p>
+                    <p className="text-[10px] ev-text-gradient font-medium leading-tight">Charging India</p>
+                  </div>
+                </Link>
+
                 <button
                   onClick={() => setIsMenuOpen(false)}
                   aria-label="Close menu"
@@ -425,11 +446,11 @@ function Navbar() {
                              transition-transform duration-200"
                 >
                   <div className="space-y-1.5">
-                    <span className={`block w-5 h-[3px] rounded-full bg-[#064E3B] transition-transform duration-300
+                    <span className={`block w-5 h-[3px] rounded-full ev-bg-gradient transition-transform duration-300
                                       ${isMenuOpen ? "rotate-45 translate-y-[9px]" : ""}`} />
-                    <span className={`block w-5 h-[3px] rounded-full bg-[#064E3B] transition-opacity duration-200
+                    <span className={`block w-5 h-[3px] rounded-full ev-bg-gradient transition-opacity duration-200
                                       ${isMenuOpen ? "opacity-0" : ""}`} />
-                    <span className={`block w-5 h-[3px] rounded-full bg-[#064E3B] transition-transform duration-300
+                    <span className={`block w-5 h-[3px] rounded-full ev-bg-gradient transition-transform duration-300
                                       ${isMenuOpen ? "-rotate-45 -translate-y-[9px]" : ""}`} />
                   </div>
                 </button>
@@ -453,10 +474,10 @@ function Navbar() {
                     className={`ev-radial-item group relative overflow-hidden rounded-2xl
                                 bg-white flex items-end p-5
                                 active:scale-[0.985] transition-transform duration-200
-                                shadow-[0_8px_24px_-14px_rgba(20,184,166,0.28)]
+                                shadow-[0_8px_24px_-14px_rgba(15,122,138,0.22)]
                                 ${isActive
-                                  ? "border border-transparent ring-2 ring-[#064E3B]/75 ring-offset-2 ring-offset-white"
-                                  : "border border-slate-200/80"
+                                  ? "border border-transparent ring-2 ring-[#0f7a8a]/65 ring-offset-2 ring-offset-white"
+                                  : "border border-[#14b8a6]/15"
                                 }`}
                   >
                     <img
@@ -471,20 +492,20 @@ function Navbar() {
                       className="pointer-events-none absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(to right, rgba(235, 249, 244, 0.88) 0%, rgba(235, 249, 244, 0.45) 35%, transparent 65%)",
+                          "radial-gradient(ellipse 68% 62% at 0% 100%, rgba(248, 250, 252, 0.96) 0%, rgba(240, 249, 255, 0.88) 46%, rgba(240, 249, 255, 0.32) 72%, transparent 100%)",
                       }}
                     />
                     {isActive && (
                       <div
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[3px] bg-[#064E3B]"
+                        className="absolute inset-x-0 bottom-0 h-[3px] ev-bg-gradient"
                       />
                     )}
-                    <div className="relative z-10 max-w-[66%]">
-                      <p className="text-[21px] font-bold tracking-tight leading-tight text-[#064E3B]">
+                    <div className="relative z-10 max-w-[68%]">
+                      <p className="text-[21px] font-bold tracking-tight leading-tight ev-text-gradient whitespace-nowrap inline-block">
                         {card.label}
                       </p>
-                      <p className="text-xs font-medium text-[#334155] mt-1 leading-snug">
+                      <p className="text-xs font-medium text-slate-600 mt-1 leading-snug">
                         {card.subtitle}
                       </p>
                     </div>
@@ -493,37 +514,32 @@ function Navbar() {
               })}
             </div>
 
-            {/* 2. Single Unified Account Block */}
+            {/* 2. Single Unified Account Card (Matches card system above) */}
             <div
               className="ev-radial-item shrink-0"
               style={{ "--ev-delay": "300ms" }}
             >
               {user ? (
-                <div
-                  className="rounded-[14px] px-[12px] py-[10px] box-border"
-                  style={{
-                    background: "linear-gradient(135deg, #E5F8F2 0%, #F3FCF9 100%)",
-                    border: "1px solid rgba(0, 155, 133, 0.10)",
-                  }}
-                >
+                <div className="rounded-2xl bg-white border border-[#14b8a6]/15 shadow-[0_8px_24px_-14px_rgba(15,122,138,0.22)] overflow-hidden">
+                  <div className="h-[3px] w-full ev-bg-gradient" />
+
                   {/* Top row — user identity and logout */}
-                  <div className="flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div
-                        className="w-9 h-9 rounded-full flex items-center justify-center
-                                   text-white text-[15px] font-semibold ring-[1.5px] ring-white shrink-0"
+                        className="w-10 h-10 rounded-full ev-bg-gradient flex items-center justify-center
+                                   text-white text-[15px] font-bold shrink-0"
                         style={{
-                          background: "#064E3B",
-                          boxShadow: "0 3px 8px rgba(6, 78, 59, 0.22)",
+                          boxShadow: "0 3px 10px rgba(15, 122, 138, 0.24)",
                         }}
                       >
                         {avatar}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[14px] font-semibold text-[#064E3B] truncate leading-tight">
+                        <p className="text-sm font-bold text-[#0b1220] truncate leading-tight">
                           {user.name}
                         </p>
-                        <p className="text-[11px] font-medium text-[#52766F] mt-0.5 leading-tight truncate">
+                        <p className="text-[11px] font-medium text-slate-500 mt-0.5 leading-tight truncate">
                           {roleLabel}
                         </p>
                       </div>
@@ -533,10 +549,10 @@ function Navbar() {
                       type="button"
                       onClick={handleLogout}
                       tabIndex={isMenuOpen ? 0 : -1}
-                      className="flex items-center gap-1.5 px-1.5 py-2 -mr-1.5 rounded-lg
-                                 bg-transparent border-0 text-[12px] font-medium text-[#C94B50]
-                                 active:scale-[0.98] transition-all duration-[180ms]
-                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94B50]/35
+                      className="flex items-center gap-1.5 px-2.5 py-2 -mr-1.5 rounded-lg
+                                 bg-transparent border-0 text-xs font-semibold text-rose-500
+                                 active:bg-rose-50 active:scale-[0.98] transition-all duration-[180ms]
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/35
                                  shrink-0 cursor-pointer"
                     >
                       <svg
@@ -562,16 +578,15 @@ function Navbar() {
                       to="/admin"
                       tabIndex={isMenuOpen ? 0 : -1}
                       onClick={() => setIsMenuOpen(false)}
-                      className="mt-2 flex items-center justify-center gap-1.5 w-full h-[36px] px-2
-                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
-                                 active:scale-[0.98] transition-all duration-[180ms]
-                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40"
-                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
+                      className="flex items-center justify-center gap-2 w-full h-11 px-4
+                                 border-t border-[#14b8a6]/12 text-[13px] font-semibold text-[#0b1220]
+                                 active:bg-[#f8fafc] transition-colors duration-150
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f7a8a]/40"
                     >
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
-                        stroke="#064E3B"
+                        stroke="url(#ev-brand-gradient)"
                         strokeWidth="1.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -590,16 +605,15 @@ function Navbar() {
                       to="/add-station"
                       tabIndex={isMenuOpen ? 0 : -1}
                       onClick={() => setIsMenuOpen(false)}
-                      className="mt-2 flex items-center justify-center gap-1.5 w-full h-[36px] px-2
-                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
-                                 active:scale-[0.98] transition-all duration-[180ms]
-                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40"
-                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
+                      className="flex items-center justify-center gap-2 w-full h-11 px-4
+                                 border-t border-[#14b8a6]/12 text-[13px] font-semibold text-[#0b1220]
+                                 active:bg-[#f8fafc] transition-colors duration-150
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f7a8a]/40"
                     >
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
-                        stroke="#064E3B"
+                        stroke="url(#ev-brand-gradient)"
                         strokeWidth="1.9"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -613,23 +627,22 @@ function Navbar() {
                     </Link>
                   )}
 
-                  {/* Bottom row — two independent quick action buttons */}
-                  <div className="mt-2.5 grid grid-cols-2 gap-[8px]">
+                  {/* Bottom split row — seamless hairline-divided actions */}
+                  <div className="grid grid-cols-2 border-t border-[#14b8a6]/12 divide-x divide-[#14b8a6]/12">
                     <Link
                       to="/profile"
                       tabIndex={isMenuOpen ? 0 : -1}
                       onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center justify-center gap-1.5 h-[36px] px-2
-                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
-                                 active:scale-[0.98] transition-all duration-[180ms]
-                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40
+                      className="flex items-center justify-center gap-2 h-12 px-3
+                                 text-[13px] font-semibold text-[#0b1220]
+                                 active:bg-[#f8fafc] transition-colors duration-150
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f7a8a]/40
                                  whitespace-nowrap"
-                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
                     >
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
-                        stroke="#064E3B"
+                        stroke="url(#ev-brand-gradient)"
                         strokeWidth="1.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -646,17 +659,16 @@ function Navbar() {
                       to="/my-tickets"
                       tabIndex={isMenuOpen ? 0 : -1}
                       onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center justify-center gap-1.5 h-[36px] px-2
-                                 rounded-[10px] bg-white text-[12px] font-medium text-[#123B36]
-                                 active:scale-[0.98] transition-all duration-[180ms]
-                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/40
+                      className="flex items-center justify-center gap-2 h-12 px-3
+                                 text-[13px] font-semibold text-[#0b1220]
+                                 active:bg-[#f8fafc] transition-colors duration-150
+                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f7a8a]/40
                                  whitespace-nowrap"
-                      style={{ boxShadow: "0 2px 6px rgba(0, 80, 65, 0.06)" }}
                     >
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
-                        stroke="#064E3B"
+                        stroke="url(#ev-brand-gradient)"
                         strokeWidth="1.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -671,18 +683,21 @@ function Navbar() {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
-                  <Link
-                    to="/auth"
-                    tabIndex={isMenuOpen ? 0 : -1}
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-center w-full py-3.5 rounded-xl
-                               text-sm font-semibold ev-bg-gradient
-                               text-white shadow-md shadow-emerald-200/60
-                               active:scale-[0.98] transition-transform"
-                  >
-                    Login / Register
-                  </Link>
+                <div className="rounded-2xl bg-white border border-[#14b8a6]/15 shadow-[0_8px_24px_-14px_rgba(15,122,138,0.22)] overflow-hidden">
+                  <div className="h-[3px] w-full ev-bg-gradient" />
+                  <div className="p-3.5">
+                    <Link
+                      to="/auth"
+                      tabIndex={isMenuOpen ? 0 : -1}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="flex items-center justify-center w-full py-3.5 rounded-xl
+                                 text-sm font-semibold ev-bg-gradient
+                                 text-white shadow-sm
+                                 active:scale-[0.98] transition-transform"
+                    >
+                      Login / Register
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
