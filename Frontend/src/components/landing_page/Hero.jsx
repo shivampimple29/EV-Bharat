@@ -144,8 +144,7 @@ function Hero() {
         </h1>
 
         <span className={`block text-5xl sm:text-6xl md:text-7xl font-bold
-                          ev-bg-gradient
-                          bg-clip-text text-transparent
+                          ev-text-gradient-bright
                           leading-tight tracking-tight mt-1
                           drop-shadow-[0_0_60px_rgba(16,185,129,0.4)]
                           transition-all duration-700 ease-out delay-200
@@ -171,7 +170,7 @@ function Hero() {
             : "opacity-0 translate-y-4"
           }`}>
           Discover{" "}
-          <span className="ev-text-gradient font-semibold">10,000+</span>{" "}
+          <span className="ev-text-gradient-bright font-semibold">10,000+</span>{" "}
           charging stations across India. Fast, reliable, and always available
           when you need them.
         </p>
@@ -293,9 +292,7 @@ function Hero() {
                 <i className={`${stat.icon} ev-icon-css-gradient group-hover-ev-icon-css-white text-xs`} />
               </div>
 
-              <p className="text-3xl font-bold
-                            ev-bg-gradient
-                            bg-clip-text text-transparent mb-1">
+              <p className="text-3xl font-bold ev-text-gradient-bright mb-1">
                 {stat.value}
               </p>
               <p className="text-gray-400 text-[10px] font-semibold

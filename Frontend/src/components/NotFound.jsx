@@ -95,8 +95,7 @@ function NotFound() {
                            ? "opacity-100 translate-y-0 blur-none"
                            : "opacity-0 translate-y-4 blur-sm"
                          }`}>
-          <span className="text-8xl ev-bg-gradient
-                           bg-clip-text text-transparent
+          <span className="text-8xl ev-text-gradient-bright
                            drop-shadow-[0_0_40px_rgba(16,185,129,0.4)]">
             404
           </span>

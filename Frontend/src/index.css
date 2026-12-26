@@ -300,6 +300,16 @@ body.ev-map-page .ev-scroll-top {
   color: transparent;
 }
 
+/* Bright teal-emerald gradient strictly for text on dark (bg-slate-950) backgrounds */
+.ev-text-gradient-bright,
+.hover-ev-text-gradient-bright:hover {
+  background: linear-gradient(135deg, #14b8a6, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
 /* Vector <FontAwesomeIcon /> SVGs — zero clipping at any resolution */
 .ev-icon-gradient path {
   fill: url(#ev-brand-gradient);

@@ -70,11 +70,17 @@ function Chatbot() {
     return () => clearTimeout(t);
   }, []);
 
-  // Hide Chatbot FAB whenever it collides with the footer (no overlap)
+  // Hide Chatbot FAB on vertical/portrait mobile screens when it collides with the footer;
+  // allow it to float over the footer on horizontal/desktop screens.
   useEffect(() => {
     let rafId = null;
     const checkFooterCollision = () => {
       rafId = null;
+      const isHorizontal = window.innerWidth >= 768 || window.innerWidth > window.innerHeight;
+      if (isHorizontal) {
+        setOverFooter(false);
+        return;
+      }
       const footer = document.querySelector("footer");
       if (!footer) {
         setOverFooter(false);
@@ -190,15 +196,15 @@ function Chatbot() {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* FAB button — 58px on desktop/tablet, 44px on phone screens */
+        /* FAB button — unified 44px circle matching ScrollToTop across every screen size */
         .eva-fab {
-          width: 58px;
-          height: 58px;
+          width: 44px;
+          height: 44px;
           border-radius: 50%;
           border: none;
           background: var(--ev-gradient);
           color: #fff;
-          font-size: 22px;
+          font-size: 18px;
           cursor: pointer;
           box-shadow: 0 4px 20px rgba(0,184,148,0.45);
           display: flex;

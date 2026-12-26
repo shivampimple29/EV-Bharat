@@ -70,7 +70,7 @@ function Footer() {
                   EV Bharat
                 </h2>
                 <p
-                  className="text-[10px] ev-text-gradient font-medium
+                  className="text-[10px] ev-text-gradient-bright font-medium
                               tracking-widest uppercase"
                 >
                   Charging India
@@ -135,7 +135,7 @@ function Footer() {
                       <a
                         href={link.href}
                         className="text-sm text-gray-400
-                                   hover-ev-text-gradient
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -151,7 +151,7 @@ function Footer() {
                       <Link
                         to={link.to}
                         className="text-sm text-gray-400
-                                   hover-ev-text-gradient
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -181,7 +181,7 @@ function Footer() {
                       <a
                         href={link.href}
                         className="text-sm text-gray-400
-                                   hover-ev-text-gradient
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -192,7 +192,7 @@ function Footer() {
                       <Link
                         to={link.to}
                         className="text-sm text-gray-400
-                                   hover-ev-text-gradient
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"

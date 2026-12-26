@@ -61,10 +61,11 @@ function ScrollToTop() {
       className={`ev-scroll-top fixed bottom-4 left-4 min-[421px]:bottom-6 min-[421px]:left-6 z-50
                   w-11 h-11 rounded-full
                   ev-bg-gradient
-                  text-white shadow-lg shadow-emerald-200/60
+                  text-white shadow-[0_4px_20px_rgba(0,184,148,0.45)]
+                  hover:shadow-[0_6px_28px_rgba(0,184,148,0.55)]
                   ${isStationList ? "flex" : "hidden md:flex"}
                   items-center justify-center
-                  hover:scale-110 active:scale-95
+                  hover:scale-[1.08] active:scale-[0.96]
                   transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.34,1.56,.64,1)]
                   ${isVisible
                     ? "opacity-100 translate-y-0"
