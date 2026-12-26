@@ -2,18 +2,15 @@ import { Link } from "react-router-dom";
 
 function Footer() {
   const quickLinks = [
-    { label: "Find Stations", to: "/stations" },
     { label: "Add Station", to: "/add-station" },
     { label: "EV Guide", to: "/guide" },
     { label: "Charging Tips", to: "/charging-tips" },
-    { label: "Partners", href: "#", external: true },
   ];
 
   const supportLinks = [
     { label: "Contact Us", to: "/contact" },
     { label: "Privacy Policy", to: "/privacy" },
     { label: "Terms of Service", to: "/terms" },
-    { label: "API Access", href: "#", external: true },
   ];
 
   const socials = [
