@@ -54,8 +54,8 @@ function NotFound() {
           stroke="url(#arcG)" strokeWidth="0.5" />
         <defs>
           <linearGradient id="arcG" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%"   stopColor="#10b981" stopOpacity="0" />
-            <stop offset="50%"  stopColor="#10b981" stopOpacity="1" />
+            <stop offset="0%"   stopColor="#14b8a6" stopOpacity="0" />
+            <stop offset="50%"  stopColor="#14b8a6" stopOpacity="1" />
             <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -84,20 +84,18 @@ function NotFound() {
                           flex items-center justify-center
                           shadow-2xl shadow-emerald-900/40">
             <FontAwesomeIcon icon={faPlugCircleXmark}
-              className="text-4xl text-emerald-400" />
+              className="text-4xl ev-icon-gradient" />
           </div>
         </div>
 
         {/* 404 */}
-        <h1 className={`font-extrabold tracking-tight leading-none mb-2
+        <h1 className={`font-bold tracking-tight leading-none mb-2
                          transition-all duration-700 ease-out delay-100
                          ${visible
                            ? "opacity-100 translate-y-0 blur-none"
                            : "opacity-0 translate-y-4 blur-sm"
                          }`}>
-          <span className="text-8xl bg-gradient-to-r from-emerald-300
-                           via-teal-300 to-emerald-400
-                           bg-clip-text text-transparent
+          <span className="text-8xl ev-text-gradient-bright
                            drop-shadow-[0_0_40px_rgba(16,185,129,0.4)]">
             404
           </span>
@@ -140,7 +138,7 @@ function NotFound() {
 
           <button onClick={() => navigate("/")}
             className="flex items-center gap-2
-                       bg-gradient-to-r from-emerald-500 to-teal-500
+                       ev-bg-gradient
                        text-white px-6 py-3 rounded-xl
                        text-sm font-semibold
                        shadow-lg shadow-emerald-900/30
@@ -161,7 +159,7 @@ function NotFound() {
                        hover:text-white hover:scale-105
                        active:scale-95
                        transition-all duration-200">
-            <FontAwesomeIcon icon={faBolt} className="text-emerald-400 text-xs" />
+            <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient text-xs" />
             Go Back
           </button>
 

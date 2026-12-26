@@ -13,11 +13,11 @@ const SENDER_ID = "ev_user_" + Math.random().toString(36).slice(2, 9);
 
 // Quick-suggest chips shown at start
 const QUICK_CHIPS = [
-  { label: "⚡ Stations in Mumbai", msg: "Find stations in Mumbai" },
+  { label: "Stations in Mumbai", msg: "Find stations in Mumbai", bolt: true },
   { label: "🏆 Top Rated", msg: "Show top rated stations" },
   { label: "🔌 CCS Chargers", msg: "Show CCS chargers" },
   { label: "✅ Verified Only", msg: "Show verified stations" },
-  { label: "⚡ Fastest Charger", msg: "Show fastest chargers" },
+  { label: "Fastest Charger", msg: "Show fastest chargers", bolt: true },
   { label: "📍 Near Me", msg: "Find nearest station" },
 ];
 
@@ -44,13 +44,14 @@ function Chatbot() {
   const [msgs, setMsgs] = useState([
     {
       from: "bot",
-      text: "Hi! I'm EVA ⚡ your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
+      text: "Hi! I'm EVA, your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [online, setOnline] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [overFooter, setOverFooter] = useState(false);
   const [showChips, setShowChips] = useState(true);
   const [unread, setUnread] = useState(0);
   const bottomRef = useRef(null);
@@ -67,6 +68,48 @@ function Chatbot() {
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 800);
     return () => clearTimeout(t);
+  }, []);
+
+  // Hide Chatbot FAB on vertical/portrait mobile screens when it collides with the footer;
+  // allow it to float over the footer on horizontal/desktop screens.
+  useEffect(() => {
+    let rafId = null;
+    const checkFooterCollision = () => {
+      rafId = null;
+      const isHorizontal = window.innerWidth >= 768 || window.innerWidth > window.innerHeight;
+      if (isHorizontal) {
+        setOverFooter(false);
+        return;
+      }
+      const footer = document.querySelector("footer");
+      if (!footer) {
+        setOverFooter(false);
+        return;
+      }
+      const bottomOffset = window.innerWidth <= 420 ? 16 : 24;
+      const fabBottomEdge = window.innerHeight - bottomOffset;
+      const footerTop = footer.getBoundingClientRect().top;
+      setOverFooter(footerTop < fabBottomEdge);
+    };
+
+    const scheduleCheck = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(checkFooterCollision);
+      }
+    };
+
+    checkFooterCollision();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck);
+    const mo = new MutationObserver(scheduleCheck);
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
+      mo.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Auto scroll
@@ -133,7 +176,7 @@ function Chatbot() {
     setMsgs([
       {
         from: "bot",
-        text: "Hi! I'm EVA ⚡ your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
+        text: "Hi! I'm EVA, your EV charging assistant.\n\nAsk me about charging stations, operators, charger types, and more!",
       },
     ]);
     setShowChips(true);
@@ -153,15 +196,15 @@ function Chatbot() {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* FAB button */
+        /* FAB button — unified 44px circle matching ScrollToTop across every screen size */
         .eva-fab {
-          width: 58px;
-          height: 58px;
+          width: 44px;
+          height: 44px;
           border-radius: 50%;
           border: none;
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: var(--ev-gradient);
           color: #fff;
-          font-size: 22px;
+          font-size: 18px;
           cursor: pointer;
           box-shadow: 0 4px 20px rgba(0,184,148,0.45);
           display: flex;
@@ -242,7 +285,7 @@ function Chatbot() {
 
         /* Header */
         .eva-header {
-          background: linear-gradient(135deg, #00b894 0%, #00838f 100%);
+          background: var(--ev-gradient);
           padding: 14px 16px;
           display: flex;
           align-items: center;
@@ -329,7 +372,7 @@ function Chatbot() {
           width: 28px;
           height: 28px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: var(--ev-gradient);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -353,7 +396,7 @@ function Chatbot() {
           border: 1px solid rgba(255,255,255,0.06);
         }
         .eva-bubble.user {
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: var(--ev-gradient);
           color: #fff;
           border-bottom-right-radius: 4px;
         }
@@ -374,7 +417,7 @@ function Chatbot() {
         .eva-qr-btn {
           background: rgba(0,184,148,0.12);
           border: 1px solid rgba(0,184,148,0.35);
-          color: #00b894;
+          color: #14b8a6;
           padding: 5px 12px;
           border-radius: 20px;
           font-size: 12.5px;
@@ -429,7 +472,7 @@ function Chatbot() {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #00b894;
+          background: #14b8a6;
           animation: eva-typing 1.2s infinite;
         }
         .eva-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -467,7 +510,7 @@ function Chatbot() {
           height: 38px;
           border-radius: 50%;
           border: none;
-          background: linear-gradient(135deg, #00b894, #00838f);
+          background: var(--ev-gradient);
           color: #fff;
           font-size: 14px;
           cursor: pointer;
@@ -489,7 +532,19 @@ function Chatbot() {
           padding: 6px 0 10px;
           flex-shrink: 0;
         }
-        .eva-footer span { color: #00b894; }
+        .eva-footer span { color: #14b8a6; }
+
+        /* Phone screens only: match ScrollToTop 44px size */
+        @media (max-width: 767px) {
+          .eva-fab {
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+          }
+          .eva-window {
+            bottom: 58px;
+          }
+        }
 
         /* Mobile responsive */
         @media (max-width: 420px) {
@@ -579,6 +634,12 @@ function Chatbot() {
               <div className="eva-chips">
                 {QUICK_CHIPS.map((c, i) => (
                   <button key={i} className="eva-chip" onClick={() => sendMessage(c.msg)}>
+                    {c.bolt && (
+                      <FontAwesomeIcon
+                        icon={faBolt}
+                        style={{ color: "#34d399", marginRight: "5px", fontSize: "11px" }}
+                      />
+                    )}
                     {c.label}
                   </button>
                 ))}
@@ -614,7 +675,8 @@ function Chatbot() {
 
         {/* FAB */}
         <button
-          className={`eva-fab ${visible ? "visible" : ""}`}
+          className={`eva-fab ${visible && (open || !overFooter) ? "visible" : ""}`}
+          style={!open && overFooter ? { pointerEvents: "none" } : undefined}
           onClick={() => setOpen((o) => !o)}
           title="Chat with EVA"
         >

@@ -1,62 +1,78 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useMatch } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Chatbot from "./components/Chatbot";
 import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Analytics from "./components/Analytics"; 
+import Analytics from "./components/Analytics";
+import EVToastContainer from "./components/EVToast";
+import EVLoader from "./components/EVLoader";
 
-/* Landing */
+/* Landing (eager — critical first paint) */
 import Hero from "./components/landing_page/Hero";
 import About from "./components/landing_page/About";
 import FAQ from "./components/landing_page/FAQ";
 
-/* Auth */
-import Auth from "./components/Auth";
-import Login from "./components/Login";
+/* Lazy-loaded routes (keeps mapbox-gl and secondary pages out of the initial / bundle!) */
+const Auth = lazy(() => import("./components/Auth"));
+const Login = lazy(() => import("./components/Login"));
+const StationList = lazy(() => import("./components/Stationlist/StationList"));
+const StationDetail = lazy(() => import("./components/Stationlist/StationDetail"));
+const UserProfile = lazy(() => import("./components/After login/User/UserProfile"));
+const BookSlotPage = lazy(() => import("./components/After login/User/BookSlotPage"));
+const MyTickets = lazy(() => import("./components/After login/User/MyTickets"));
+const AddStation = lazy(() => import("./components/After login/Charging Station/AddStation"));
+const Verification = lazy(() => import("./components/After login/Charging Station/Verification"));
+const RejectedStation = lazy(() => import("./components/After login/Charging Station/RejectedStation"));
+const StationApproved = lazy(() => import("./components/After login/Charging Station/StationApproved"));
+const AdminDashboard = lazy(() => import("./components/After login/Admin/AdminDashboard"));
+const ManageStations = lazy(() => import("./components/After login/Admin/ManageStations"));
+const ManageUsers = lazy(() => import("./components/After login/Admin/ManageUsers"));
+const Guide = lazy(() => import("./components/Footer link/Guide"));
+const ChargingTips = lazy(() => import("./components/Footer link/ChargingTips"));
+const Contact = lazy(() => import("./components/Footer link/Contact"));
+const TermsOfService = lazy(() => import("./components/Footer link/TermsOfService"));
+const PrivacyPolicy = lazy(() => import("./components/Footer link/PrivacyPolicy"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
-/* Stations */
-import StationList from "./components/Stationlist/StationList";
-import StationDetail from "./components/Stationlist/StationDetail";
+function ConditionalNavbar() {
+  const isStationMapPage = Boolean(useMatch("/stations/:id"));
+  if (isStationMapPage) return null;
+  return <Navbar />;
+}
 
-
-/* User */
-import UserProfile from "./components/After login/User/UserProfile";
-import BookSlotPage from "./components/After login/User/BookSlotPage";
-import MyTickets from "./components/After login/User/MyTickets";
-
-/* Station Management */
-import AddStation from "./components/After login/Charging Station/AddStation";
-import Verification from "./components/After login/Charging Station/Verification";
-import RejectedStation from "./components/After login/Charging Station/RejectedStation";
-import StationApproved from "./components/After login/Charging Station/StationApproved";
-
-/* Admin */
-import AdminDashboard from "./components/After login/Admin/AdminDashboard";
-import ManageStations from "./components/After login/Admin/ManageStations";
-import ManageUsers from "./components/After login/Admin/ManageUsers";
-
-/* Footer Pages */
-import Guide from "./components/Footer link/Guide";
-import ChargingTips from "./components/Footer link/ChargingTips";
-import Contact from "./components/Footer link/Contact";
-import TermsOfService from "./components/Footer link/TermsOfService";
-import PrivacyPolicy from "./components/Footer link/PrivacyPolicy";
-import HelpCenter from "./components/Footer link/HelpCenter";
-
-/* Misc */
-import NotFound from "./components/NotFound";
+function ConditionalFooter() {
+  const isStationMapPage = Boolean(useMatch("/stations/:id"));
+  if (isStationMapPage) return null;
+  return <Footer />;
+}
 
 function App() {
   return (
     <BrowserRouter>
+      {/* Global zero-size SVG gradient used by .ev-icon-gradient (<FontAwesomeIcon />) */}
+      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ev-brand-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#14b8a6" />
+            <stop offset="20%" stopColor="#2dd4a8" />
+            <stop offset="40%" stopColor="#18a59b" />
+            <stop offset="60%" stopColor="#0f7a8a" />
+            <stop offset="80%" stopColor="#0e4e73" />
+            <stop offset="100%" stopColor="#0f2557" />
+          </linearGradient>
+        </defs>
+      </svg>
       <Analytics />
+      <EVToastContainer />
       <ScrollToTop />
-      <Navbar />
+      <ConditionalNavbar />
       <Chatbot />
 
-      <Routes>
+      <Suspense fallback={<EVLoader fullScreen label="Loading..." className="bg-[#f8fafc]" />}>
+        <Routes>
         {/* ── Landing ── */}
         <Route path="/" element={<><Hero /><About /><FAQ /></>} />
 
@@ -138,13 +154,14 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/help" element={<HelpCenter />} />
+        <Route path="/help" element={<Navigate to="/#faq" replace />} />
 
         {/* ── 404 ── */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </Suspense>
 
-      <Footer />
+      <ConditionalFooter />
     </BrowserRouter>
   );
 }

@@ -43,6 +43,24 @@ const userSchema = new mongoose.Schema(
       enum: ["active", "suspended", "banned"],
       default: "active",
     },
+
+    // Strict per-user monthly Mapbox load quota (uniform across all roles: user, station_owner, admin)
+    mapQuota: {
+      period: {
+        type: String,
+        default: "", // "YYYY-MM" in UTC
+      },
+      used: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
+      limit: {
+        type: Number,
+        default: 100,
+        min: 1,
+      },
+    },
   },
   { timestamps: true },
 );

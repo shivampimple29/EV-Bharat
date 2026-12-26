@@ -5,6 +5,7 @@ import {
   faArrowLeft, faBolt, faLocationDot, faStar, faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import BookingSection from "../../Stationlist/BookingSection"; // adjust path if needed
+import EVLoader from "../../EVLoader";
 
 export default function BookSlotPage() {
   const { id }     = useParams();
@@ -23,12 +24,7 @@ export default function BookSlotPage() {
   }, [id]);
 
   // ── Loading ──────────────────────────────────────────────────────────────────
-  if (loading) return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
-      <div className="w-12 h-12 rounded-full border-4 border-emerald-400 border-t-transparent animate-spin" />
-      <p className="text-sm text-gray-400 font-medium">Loading station...</p>
-    </div>
-  );
+  if (loading) return <EVLoader fullScreen label="Loading Station..." />;
 
   // ── Error ────────────────────────────────────────────────────────────────────
   if (error || !station) return (
@@ -61,7 +57,7 @@ export default function BookSlotPage() {
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-900/30">
+          <div className="w-10 h-10 rounded-xl ev-bg-gradient flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-900/30">
             <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
           </div>
           <div className="flex-1 min-w-0">
@@ -72,7 +68,7 @@ export default function BookSlotPage() {
               {station.name}
             </p>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <FontAwesomeIcon icon={faLocationDot} className="text-emerald-400 text-xs" />
+              <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient text-xs" />
               <span className="text-white/50 text-xs">
                 {[station.address?.city, station.address?.state].filter(Boolean).join(", ")}
               </span>

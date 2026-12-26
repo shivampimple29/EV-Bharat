@@ -1,8 +1,7 @@
 import { useState, useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { evToast } from "../../EVToast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt, faLocationDot, faBuilding,
@@ -44,7 +43,7 @@ function AddStation() {
   // ── Submit ──
   const onSubmit = async (data) => {
     if (chargers.length === 0) {
-      toast.error("Add at least one charger");
+      evToast.error("Add at least one charger");
       return;
     }
     setLoading(true);
@@ -75,15 +74,15 @@ function AddStation() {
       });
 
       const result = await res.json();
-      if (!res.ok) { toast.error("Submission failed"); 
+      if (!res.ok) { evToast.error("Submission failed"); 
         console.log(result.error);
         return; }
 
-      toast.success("Station submitted for review! ✅");
+      evToast.success("Station submitted for review.");
       setTimeout(() => navigate("/verification"), 1500);
 
     } catch {
-      toast.error("Server error. Try again.");
+      evToast.error("Server error. Try again.");
     } finally {
       setLoading(false);
     }
@@ -96,13 +95,11 @@ function AddStation() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
-      <ToastContainer position="top-right" autoClose={2000} theme="colored"/>
-
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-gray-900">
-            Add <span className="text-emerald-500">Charging Station</span>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Add <span className="ev-text-gradient whitespace-nowrap">Charging Station</span>
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Your station will be reviewed by admin before going live.
@@ -131,7 +128,7 @@ function AddStation() {
           {/* ── Location ── */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
-              <FontAwesomeIcon icon={faLocationDot} className="text-emerald-500" />
+              <FontAwesomeIcon icon={faLocationDot} className="ev-icon-gradient" />
               Location
             </h2>
 
@@ -160,11 +157,11 @@ function AddStation() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
-                <FontAwesomeIcon icon={faBolt} className="text-emerald-500" />
+                <FontAwesomeIcon icon={faBolt} className="ev-icon-gradient" />
                 Chargers
               </h2>
               <button type="button" onClick={addCharger}
-                className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600
+                className="flex items-center gap-1.5 text-xs font-semibold text-teal-500
                            bg-emerald-50 px-3 py-1.5 rounded-lg hover:bg-emerald-100
                            transition-colors">
                 <FontAwesomeIcon icon={faPlus} />
@@ -224,7 +221,7 @@ function AddStation() {
           {/* ── Amenities ── */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-4 flex items-center gap-2">
-              <FontAwesomeIcon icon={faBuilding} className="text-emerald-500" />
+              <FontAwesomeIcon icon={faBuilding} className="ev-icon-gradient" />
               Amenities
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -244,7 +241,7 @@ function AddStation() {
           {/* ── Submit ── */}
           <button type="submit" disabled={loading}
             className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl
-                       bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold
+                       ev-bg-gradient text-white font-semibold
                        shadow-md shadow-emerald-200 hover:shadow-lg hover:scale-[1.01]
                        active:scale-95 transition-all duration-200 disabled:opacity-60">
             {loading ? "Submitting..." : (

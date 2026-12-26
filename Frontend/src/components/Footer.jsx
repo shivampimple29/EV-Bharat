@@ -1,20 +1,27 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
+import { evToast } from "./EVToast";
 
 function Footer() {
+  const { user } = useContext(AuthContext);
+
+  const handleQuickLinkClick = (e, link) => {
+    if (link.to === "/add-station" && user && user.role === "user") {
+      e.preventDefault();
+      evToast.error("Access restricted. Only Station Owners can add a charging station.");
+    }
+  };
   const quickLinks = [
-    { label: "Find Stations", to: "/stations" },
     { label: "Add Station", to: "/add-station" },
     { label: "EV Guide", to: "/guide" },
     { label: "Charging Tips", to: "/charging-tips" },
-    { label: "Partners", href: "#", external: true },
   ];
 
   const supportLinks = [
-    { label: "Help Center", to: "/help" },
     { label: "Contact Us", to: "/contact" },
     { label: "Privacy Policy", to: "/privacy" },
     { label: "Terms of Service", to: "/terms" },
-    { label: "API Access", href: "#", external: true },
   ];
 
   const socials = [
@@ -56,7 +63,7 @@ function Footer() {
                 />
                 <div
                   className="relative w-11 h-11 rounded-full
-                                bg-gradient-to-br from-teal-500 to-emerald-400
+                                ev-bg-gradient
                                 flex items-center justify-center
                                 text-white shadow-lg shadow-emerald-900/40
                                 group-hover/logo:scale-110
@@ -70,7 +77,7 @@ function Footer() {
                   EV Bharat
                 </h2>
                 <p
-                  className="text-[10px] text-emerald-400/80 font-medium
+                  className="text-[10px] ev-text-gradient-bright font-medium
                               tracking-widest uppercase"
                 >
                   Charging India
@@ -98,8 +105,9 @@ function Footer() {
                  bg-slate-800 border border-slate-700/60
                  flex items-center justify-center
                  text-gray-400
-                 hover:bg-emerald-500/10 hover:border-emerald-500/30
-                 hover:text-emerald-400 hover:scale-110
+                 hover-ev-bg-gradient
+                 hover:border-transparent
+                 hover:text-white hover:scale-110
                  active:scale-95
                  transition-all duration-200"
                 >
@@ -121,10 +129,8 @@ function Footer() {
             <div>
               <h3
                 className="text-white font-bold text-sm
-                             uppercase tracking-widest mb-5
-                             flex items-center justify-center sm:justify-start gap-2"
+                             uppercase tracking-widest mb-5"
               >
-                <span className="w-4 h-px bg-emerald-500" />
                 Quick Links
               </h3>
               <ul className="space-y-3">
@@ -134,7 +140,7 @@ function Footer() {
                       <a
                         href={link.href}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -149,8 +155,9 @@ function Footer() {
                     ) : (
                       <Link
                         to={link.to}
+                        onClick={(e) => handleQuickLinkClick(e, link)}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -167,10 +174,8 @@ function Footer() {
             <div>
               <h3
                 className="text-white font-bold text-sm
-                             uppercase tracking-widest mb-5
-                             flex items-center justify-center sm:justify-start gap-2"
+                             uppercase tracking-widest mb-5"
               >
-                <span className="w-4 h-px bg-teal-500" />
                 Support
               </h3>
               <ul className="space-y-3">
@@ -180,7 +185,7 @@ function Footer() {
                       <a
                         href={link.href}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -190,8 +195,9 @@ function Footer() {
                     ) : (
                       <Link
                         to={link.to}
+                        onClick={(e) => handleQuickLinkClick(e, link)}
                         className="text-sm text-gray-400
-                                   hover:text-emerald-400
+                                   hover-ev-text-gradient-bright
                                    hover:translate-x-1
                                    inline-flex items-center gap-1.5
                                    transition-all duration-200"
@@ -219,10 +225,7 @@ function Footer() {
                         justify-between items-center
                         text-xs text-gray-500 gap-3"
         >
-          <p className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/60" />©
-            2026 EV Bharat. All rights reserved.
-          </p>
+          <p>© 2026 EV Bharat. All rights reserved.</p>
 
           <p className="flex items-center gap-1.5">
             Made with

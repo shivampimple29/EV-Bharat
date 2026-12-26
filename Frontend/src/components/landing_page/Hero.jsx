@@ -1,30 +1,53 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBolt } from "@fortawesome/free-solid-svg-icons";
+import ChargeIntro, { didIntroPlay } from "./ChargeIntro";
 
 function Hero() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() => didIntroPlay());
+  const [logoDocked, setLogoDocked] = useState(() => didIntroPlay());
   const [search, setSearch] = useState("");
+  const badgeLogoRef = useRef(null);
   const navigate = useNavigate();
 
+  const handleReveal = useCallback(() => {
+    setVisible(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setLogoDocked(true);
+  }, []);
+
+  // Safety fallback in case intro is skipped
   useEffect(() => {
-    // Small delay so browser paints first, then animates in
-    const t = setTimeout(() => setVisible(true), 100);
+    if (didIntroPlay()) return;
+    const t = setTimeout(() => {
+      setVisible(true);
+      setLogoDocked(true);
+    }, 6400);
     return () => clearTimeout(t);
   }, []);
 
   const stats = [
     { value: "10,000+", label: "Charging Stations", icon: "fa-solid fa-charging-station" },
     { value: "500+", label: "Cities Covered", icon: "fa-solid fa-city" },
-    { value: "50M+", label: "kWh Delivered", icon: "fa-solid fa-bolt" },
+    { value: "50M+", label: "kWh Delivered", icon: "fa-solid fa-battery-three-quarters" },
     { value: "24/7", label: "Availability", icon: "fa-solid fa-clock" },
   ];
 
   return (
-    <section
-      className="relative overflow-hidden bg-slate-950 text-white
-                 [background-image:linear-gradient(to_right,rgba(148,163,184,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.07)_1px,transparent_1px)]
-                 [background-size:96px_96px]"
-    >
+    <>
+      <ChargeIntro
+        targetRef={badgeLogoRef}
+        onReveal={handleReveal}
+        onComplete={handleIntroComplete}
+      />
+      <section
+        className="relative overflow-hidden bg-slate-950 text-white
+                   [background-image:linear-gradient(to_right,rgba(148,163,184,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.07)_1px,transparent_1px)]
+                   [background-size:96px_96px]"
+      >
       {/* ── Glows ── */}
       <div className="absolute inset-0
                       bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.18),transparent_40%)]
@@ -44,8 +67,8 @@ function Hero() {
           stroke="url(#arcGrad)" strokeWidth="0.5" />
         <defs>
           <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0" />
-            <stop offset="50%" stopColor="#10b981" stopOpacity="1" />
+            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0" />
+            <stop offset="50%" stopColor="#14b8a6" stopOpacity="1" />
             <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -79,29 +102,38 @@ function Hero() {
       {/* ── Content ── */}
       <div className="relative max-w-6xl mx-auto px-6 pt-16 pb-24 text-center">
 
-        {/* Badge */}
-        <div className={`inline-flex items-center gap-2.5
+        {/* Badge — stays at final resting Y so intro logo docks pixel-exact on top of badgeLogoRef */}
+        <div className="inline-flex items-center gap-2.5
                         bg-white/5 border border-white/10
                         backdrop-blur-sm rounded-full
                         px-4 py-2 text-sm text-gray-300 mb-10
                         hover:bg-white/8 hover:border-white/20
-                        transition-all duration-700 ease-out cursor-default
-                        ${visible
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-4"
-          }`}>
-          <span className="w-5 h-5 rounded-full
-                           bg-gradient-to-br from-emerald-400 to-teal-500
-                           flex items-center justify-center
-                           animate-[pulse_2s_ease-in-out_infinite]">
-            <i className="fa-solid fa-bolt text-[9px] text-white" />
+                        transition-colors duration-300 cursor-default">
+          {/* EXACT original EV Bharat logo (green gradient circle + white bolt) with bottom-to-top charging motion */}
+          <span
+            ref={badgeLogoRef}
+            className={`relative w-5 h-5 rounded-full overflow-hidden shrink-0
+                        bg-gradient-to-br from-teal-700 to-emerald-800
+                        flex items-center justify-center shadow-sm
+                        ${logoDocked ? "opacity-100" : "opacity-0"}`}
+          >
+            {/* Rising liquid charge fill restoring the full bright brand gradient bottom -> top */}
+            <span className="ev-badge-liquid absolute inset-0 ev-bg-gradient" />
+            {/* Crisp upward light-sweep energy beam */}
+            <span className="ev-badge-beam absolute -inset-x-2 h-2 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[0.5px]" />
+            {/* Solid white original FontAwesome bolt icon */}
+            <FontAwesomeIcon
+              icon={faBolt}
+              className="relative z-10 text-[9px] text-white"
+            />
           </span>
-          Powering India's EV Revolution
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className={`transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"}`}>
+            Powering India's EV Revolution
+          </span>
         </div>
 
         {/* Heading */}
-        <h1 className={`text-4xl sm:text-5xl md:text-6xl font-extrabold
+        <h1 className={`text-4xl sm:text-5xl md:text-6xl font-bold
                         leading-tight tracking-tight
                         transition-all duration-700 ease-out delay-100
                         ${visible
@@ -111,11 +143,10 @@ function Hero() {
           Find EV Charging
         </h1>
 
-        <span className={`block text-5xl sm:text-6xl md:text-7xl font-extrabold
-                          bg-gradient-to-r from-emerald-300 via-teal-300 to-emerald-400
-                          bg-clip-text text-transparent
+        <span className={`block text-5xl sm:text-6xl md:text-7xl font-bold
+                          ev-text-gradient-bright
                           leading-tight tracking-tight mt-1
-                          drop-shadow-[0_0_60px_rgba(16,185,129,0.4)]
+                          drop-shadow-[0_0_48px_rgba(34,211,238,0.22)]
                           transition-all duration-700 ease-out delay-200
                           ${visible
             ? "opacity-100 translate-y-0 blur-none"
@@ -139,7 +170,7 @@ function Hero() {
             : "opacity-0 translate-y-4"
           }`}>
           Discover{" "}
-          <span className="text-emerald-400 font-semibold">10,000+</span>{" "}
+          <span className="ev-text-gradient-bright font-semibold">10,000+</span>{" "}
           charging stations across India. Fast, reliable, and always available
           when you need them.
         </p>
@@ -153,7 +184,7 @@ function Hero() {
           }`}>
           {/* Glow */}
           <div className="absolute -inset-1 rounded-2xl
-                          bg-gradient-to-r from-emerald-400 to-teal-500
+                          ev-bg-gradient
                           blur opacity-30 group-hover:opacity-60
                           transition-all duration-500 ease-in-out" />
 
@@ -162,9 +193,11 @@ function Hero() {
                           shadow-2xl shadow-emerald-900/20">
 
             <div className="hidden sm:flex w-10 h-10 rounded-xl ml-1
-                            bg-emerald-50 border border-emerald-100
-                            items-center justify-center shrink-0">
-              <i className="fa-solid fa-location-dot text-emerald-500 text-sm" />
+                            bg-slate-50 border border-slate-100
+                            group-hover-ev-bg-gradient
+                            group-hover:border-transparent
+                            items-center justify-center shrink-0 transition-all duration-300">
+              <i className="fa-solid fa-location-dot ev-icon-css-gradient group-hover-ev-icon-css-white text-sm" />
             </div>
 
             <input
@@ -180,12 +213,10 @@ function Hero() {
               className="flex-1 bg-transparent outline-none px-3 py-2.5
                          text-gray-800 placeholder-gray-400 text-sm w-full" />
 
-            <div className="hidden sm:block w-px h-8 bg-gray-200 shrink-0" />
-
             <Link
               to={`/stations?q=${encodeURIComponent(search)}`}
               className="w-full sm:w-auto
-                        bg-gradient-to-r from-emerald-500 to-teal-500
+                        ev-bg-gradient
                       text-white px-6 py-3 rounded-xl
                         text-sm font-semibold
                         shadow-md shadow-emerald-900/20
@@ -228,10 +259,12 @@ function Hero() {
           {stats.map((stat, i) => (
             <div key={stat.label}
               className={`group relative p-5 rounded-2xl
-                          bg-white/3 border border-white/8
-                          hover:bg-white/6 hover:border-emerald-500/20
+                          bg-gradient-to-br from-teal-500/[0.06] via-slate-900/55 to-blue-500/[0.08]
+                          border border-white/10 backdrop-blur-sm
+                          hover:from-teal-500/[0.11] hover:to-blue-500/[0.13]
+                          hover:border-cyan-400/25
                           hover:-translate-y-1
-                          hover:shadow-lg hover:shadow-emerald-900/20
+                          hover:shadow-lg hover:shadow-cyan-950/35
                           transition-all duration-300 cursor-default
                           ${visible
                   ? "opacity-100 translate-y-0"
@@ -242,25 +275,26 @@ function Hero() {
                 transitionDuration: "700ms",
               }}>
 
-              {/* Corner glow */}
+              {/* Soft atmospheric corner sheen */}
               <div className="absolute inset-0 rounded-2xl
-                              bg-gradient-to-br from-emerald-500/5 to-transparent
+                              bg-gradient-to-br from-teal-400/[0.06] via-transparent to-blue-400/[0.06]
                               opacity-0 group-hover:opacity-100
                               transition-opacity duration-300 pointer-events-none" />
 
-              {/* Icon */}
-              <div className="w-8 h-8 rounded-lg
-                              bg-emerald-500/10 border border-emerald-500/20
+              {/* Frosted dark-glass icon lens matching stat number gradient */}
+              <div className="w-9 h-9 rounded-xl
+                              bg-gradient-to-br from-teal-400/[0.14] to-blue-400/[0.14]
+                              border border-cyan-300/20
+                              shadow-[0_0_16px_rgba(34,211,238,0.12)]
                               flex items-center justify-center mx-auto mb-3
-                              group-hover:bg-emerald-500/20
+                              group-hover-ev-bg-gradient
+                              group-hover:border-transparent
                               group-hover:scale-110
                               transition-all duration-300">
-                <i className={`${stat.icon} text-emerald-400 text-xs`} />
+                <i className={`${stat.icon} ev-icon-css-gradient-dark group-hover-ev-icon-css-white text-xs`} />
               </div>
 
-              <p className="text-3xl font-extrabold
-                            bg-gradient-to-r from-emerald-300 to-teal-300
-                            bg-clip-text text-transparent mb-1">
+              <p className="text-3xl font-bold ev-text-gradient-bright mb-1">
                 {stat.value}
               </p>
               <p className="text-gray-400 text-[10px] font-semibold
@@ -273,6 +307,7 @@ function Hero() {
 
       </div>
     </section>
+    </>
   );
 }
 

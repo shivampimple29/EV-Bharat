@@ -7,6 +7,8 @@ import {
   faTrash, faShield, faUserTie, faUser,
   faCircleCheck, faCircleXmark,
 } from "@fortawesome/free-solid-svg-icons";
+import EVLoader from "../../EVLoader";
+import { evToast } from "../../EVToast";
 
 function ManageUsers() {
   const navigate = useNavigate();
@@ -21,7 +23,6 @@ function ManageUsers() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [actionLoading, setActionLoading] = useState(null);
-  const [toast, setToast] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null); // user id to confirm
 
   useEffect(() => {
@@ -51,8 +52,8 @@ function ManageUsers() {
   };
 
   const showToast = (msg, type = "success") => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
+    if (type === "error") evToast.error(msg);
+    else evToast.success(msg);
   };
 
   const handleRoleChange = async (id, role) => {
@@ -135,7 +136,7 @@ function ManageUsers() {
 
   const statusBadge = (status) => {
     const map = {
-      active:    "bg-emerald-50 text-emerald-600 border-emerald-200",
+      active:    "bg-emerald-50 text-teal-500 border-emerald-200",
       suspended: "bg-amber-50 text-amber-600 border-amber-200",
       banned:    "bg-red-50 text-red-500 border-red-200",
     };
@@ -147,17 +148,6 @@ function ManageUsers() {
   return (
     <div className="min-h-screen bg-gray-50/50 pt-24 pb-16 px-4">
       <div className="max-w-6xl mx-auto">
-
-        {/* ── Toast ── */}
-        {toast && (
-          <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg border
-            ${toast.type === "error"
-              ? "bg-red-50 text-red-600 border-red-200"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200"
-            } animate-[fadeInUp_0.3s_ease_forwards]`}>
-            {toast.msg}
-          </div>
-        )}
 
         {/* ── Delete Confirm Modal ── */}
         {confirmDelete && (
@@ -254,10 +244,7 @@ function ManageUsers() {
         {/* ── User List ── */}
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
           {loading ? (
-            <div className="py-20 flex flex-col items-center gap-3 text-gray-400">
-              <div className="w-8 h-8 rounded-full border-4 border-blue-200 border-t-blue-500 animate-spin" />
-              <p className="text-sm">Loading users...</p>
-            </div>
+            <EVLoader label="Loading Users..." className="py-20" />
           ) : users.length === 0 ? (
             <div className="py-20 text-center text-gray-400 text-sm">No users found</div>
           ) : (
@@ -340,7 +327,7 @@ function ManageUsers() {
                                 onClick={() => handleStatusChange(u._id, "active")}
                                 disabled={!!actionLoading}
                                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
-                                  bg-emerald-50 text-emerald-600 border border-emerald-200
+                                  bg-emerald-50 text-teal-500 border border-emerald-200
                                   hover:bg-emerald-500 hover:text-white hover:border-emerald-500
                                   transition-all duration-200 disabled:opacity-40"
                               >
@@ -407,7 +394,7 @@ function ManageUsers() {
                       ) : (
                         <button
                           onClick={() => handleStatusChange(u._id, "active")}
-                          className="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-all"
+                          className="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-teal-500 border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-all"
                         >
                           Activate
                         </button>

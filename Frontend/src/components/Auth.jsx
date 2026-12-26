@@ -1,8 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useNavigate , useLocation } from "react-router-dom";
 import { useEffect, useState, useContext } from "react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { evToast } from "./EVToast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
@@ -45,7 +44,7 @@ function Auth() {
 
   const onSubmit = async (data) => {
     if (!data.email || !data.password || !data.role) {
-      toast.error("Please fill all fields");
+      evToast.error("Please fill all fields");
       return;
     }
 
@@ -67,12 +66,12 @@ function Auth() {
       const result = await res.json();
 
       if (!res.ok) {
-        toast.error(result.error || "Something went wrong");
+        evToast.error(result.error || "Something went wrong");
         return;
       }
 
       login(result.user, result.token);
-      toast.success(isLogin ? "Login Successful!" : "Registration Successful!");
+      evToast.success(isLogin ? "Login Successful!" : "Registration Successful!");
 
       setTimeout(() => {
         const from = location.state?.from?.pathname;
@@ -83,7 +82,7 @@ function Auth() {
       }, 1200);
 
     } catch (err) {
-      toast.error("Server error. Please try again.");
+      evToast.error("Server error. Please try again.");
       console.log(err);
     } finally {
       setLoading(false);
@@ -110,9 +109,6 @@ function Auth() {
                     [background-image:linear-gradient(to_right,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)]
                     [background-size:72px_72px]"
     >
-      <ToastContainer position="top-center" theme="colored" />
-
-      {/* Glows */}
       <div
         className="absolute inset-0 
                       bg-[radial-gradient(circle_at_50%_40%,rgba(16,185,129,0.12),transparent_60%)]
@@ -166,7 +162,7 @@ function Auth() {
                         border border-gray-100 overflow-hidden"
         >
           {/* Top accent bar */}
-          <div className="h-1 w-full bg-gradient-to-r from-emerald-400 to-teal-500" />
+          <div className="h-1 w-full ev-bg-gradient" />
 
           <div className="p-8">
             {/* Logo + title */}
@@ -178,7 +174,7 @@ function Auth() {
                 />
                 <div
                   className="relative w-14 h-14 rounded-full
-                                bg-gradient-to-br from-teal-500 to-emerald-400
+                                ev-bg-gradient
                                 flex items-center justify-center
                                 shadow-lg shadow-emerald-200"
                 >
@@ -188,7 +184,7 @@ function Auth() {
                   />
                 </div>
               </div>
-              <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
                 {isLogin ? "Welcome Back" : "Create Account"}
               </h2>
               <p className="text-gray-400 text-sm mt-1">
@@ -211,7 +207,7 @@ function Auth() {
                   className={`flex-1 py-2 rounded-lg text-sm font-semibold
                               transition-all duration-200
                               ${(tab === "Login") === isLogin
-                      ? "bg-white text-emerald-600 shadow-sm border border-gray-200"
+                      ? "bg-white text-teal-500 shadow-sm border border-gray-200"
                       : "text-gray-400 hover:text-gray-600"
                     }`}
                 >
@@ -293,7 +289,7 @@ function Auth() {
                   type="button"
                   onClick={() => setShowPass(!showPass)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2
-                             text-gray-400 hover:text-emerald-500
+                             text-gray-400 hover:text-teal-500
                              transition-colors duration-200"
                 >
                   <i
@@ -331,7 +327,7 @@ function Auth() {
                 type="submit"
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2
-                           bg-gradient-to-r from-emerald-500 to-teal-500
+                           ev-bg-gradient
                            text-white py-3 rounded-xl text-sm font-semibold
                            shadow-md shadow-emerald-200
                            hover:shadow-lg hover:shadow-emerald-200
@@ -392,7 +388,7 @@ function Auth() {
               className="w-full flex items-center justify-center gap-2
                          border border-dashed border-gray-200
                          text-gray-400 py-3 rounded-xl text-sm font-medium
-                         hover:border-emerald-300 hover:text-emerald-600
+                         hover:border-emerald-300 hover:text-teal-500
                          hover:bg-emerald-50 hover:scale-[1.02]
                          active:scale-95
                          transition-all duration-200"

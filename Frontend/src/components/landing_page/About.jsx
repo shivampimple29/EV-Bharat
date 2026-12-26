@@ -42,7 +42,7 @@ export default function AboutSection() {
 
   const colorMap = {
     emerald: {
-      icon:  "bg-emerald-100 text-emerald-600",
+      icon:  "bg-emerald-100 text-teal-500",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/80",
       glow:  "from-emerald-500/5",
     },
@@ -68,21 +68,27 @@ export default function AboutSection() {
       <div className="relative max-w-6xl mx-auto text-center">
 
         {/* ── Section label — fades in first ── */}
-        <div className={`inline-flex items-center gap-2 px-4 py-1.5
-                        rounded-full bg-emerald-50 border border-emerald-200
-                        text-emerald-600 text-xs font-bold
-                        uppercase tracking-widest mb-6
-                        transition-all duration-500 ease-out
-                        ${visible
-                          ? "opacity-100 translate-y-0"
-                          : "opacity-0 translate-y-3"
-                        }`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          About EV Bharat
+        <div className={`inline-flex items-center justify-center gap-3.5 mb-6
+                         transition-all duration-500 ease-out
+                         ${visible
+                           ? "opacity-100 translate-y-0"
+                           : "opacity-0 translate-y-3"
+                         }`}>
+          <span className={`w-10 h-px bg-gradient-to-r from-transparent to-emerald-400
+                            origin-right transition-transform duration-700 ease-out delay-150
+                            ${visible ? "scale-x-100" : "scale-x-0"}`} />
+          <span className="text-[11px] font-bold uppercase tracking-[0.24em] whitespace-nowrap
+                           ev-bg-gradient
+                           bg-clip-text text-transparent">
+            About EV Bharat
+          </span>
+          <span className={`w-10 h-px bg-gradient-to-l from-transparent to-teal-500
+                            origin-left transition-transform duration-700 ease-out delay-150
+                            ${visible ? "scale-x-100" : "scale-x-0"}`} />
         </div>
 
         {/* ── Heading — slight delay ── */}
-        <h2 className={`text-4xl md:text-5xl font-extrabold text-gray-900
+        <h2 className={`text-4xl md:text-5xl font-bold text-gray-900
                         leading-tight tracking-tight
                         transition-all duration-600 ease-out delay-100
                         ${visible
@@ -90,7 +96,7 @@ export default function AboutSection() {
                           : "opacity-0 translate-y-4"
                         }`}>
           Powering India's{" "}
-          <span className="bg-gradient-to-r from-emerald-400 to-teal-500
+          <span className="whitespace-nowrap ev-bg-gradient
                            bg-clip-text text-transparent">
             Electric Future
           </span>
@@ -106,7 +112,7 @@ export default function AboutSection() {
           EV Bharat is India's comprehensive platform for locating electric vehicle
           charging stations. Our mission is to accelerate EV adoption by making
           charging infrastructure{" "}
-          <span className="text-emerald-600 font-medium">accessible to everyone.</span>
+          <span className="ev-text-gradient font-medium whitespace-nowrap">accessible to everyone.</span>
         </p>
 
         {/* ── Feature Cards — staggered ── */}
@@ -132,7 +138,7 @@ export default function AboutSection() {
 
                 {/* Accent bar */}
                 <div className="absolute top-0 left-0 right-0 h-0.5
-                                bg-gradient-to-r from-emerald-400 to-teal-500
+                                ev-bg-gradient
                                 scale-x-0 group-hover:scale-x-100 origin-left
                                 transition-transform duration-500 ease-out" />
 
@@ -142,16 +148,18 @@ export default function AboutSection() {
                                  rounded-bl-full opacity-0 group-hover:opacity-100
                                  transition-opacity duration-300 pointer-events-none`} />
 
-                {/* Icon */}
-                <div className={`w-11 h-11 rounded-xl ${c.icon}
-                                 flex items-center justify-center mb-4
-                                 group-hover:scale-110
-                                 transition-transform duration-300`}>
-                  <i className={`${feature.icon} text-base`} />
+                {/* Icon — default gradient on neutral box, hover fills gradient with white icon */}
+                <div className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
+                                group-hover-ev-bg-gradient
+                                group-hover:border-transparent
+                                flex items-center justify-center mb-4
+                                group-hover:scale-105
+                                transition-all duration-300">
+                  <i className={`${feature.icon} text-base ev-icon-css-gradient group-hover-ev-icon-css-white`} />
                 </div>
 
                 <h3 className="text-base font-bold text-gray-900 mb-2
-                               group-hover:text-emerald-700
+                               group-hover-ev-text-gradient
                                transition-colors duration-200">
                   {feature.title}
                 </h3>
