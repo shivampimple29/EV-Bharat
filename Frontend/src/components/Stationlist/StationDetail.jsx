@@ -22,8 +22,16 @@ import MapView from "./MapView";
 import MapPanelContent from "./MapPanelContent";
 import MobileBottomSheet from "./MobileBottomSheet";
 import TurnBanner from "./TurnBanner";
+import EVGarageModal from "./EVGarageModal";
 import EVLoader from "../EVLoader";
 import { evToast } from "../EVToast";
+import {
+  loadEvProfile,
+  saveEvProfile,
+  loadRecentTrips,
+  saveRecentTrip,
+  findNearbyBackupStation,
+} from "./evTripHelpers";
 
 function StationDetail() {
   const navigate = useNavigate();
@@ -166,13 +174,39 @@ function StationDetail() {
     distanceToTurn: null,
   });
 
-  // Route planner state owned here
+  // Shared EV vehicle profile (persisted in localStorage, powers live SoC, range ring, AND map avatar!)
+  const [evProfile, setEvProfile] = useState(() => loadEvProfile());
+  const [garageOpen, setGarageOpen] = useState(false);
+  const [recentTrips, setRecentTrips] = useState(() => loadRecentTrips());
+
+  const handleChangeEvProfile = useCallback((nextProfile) => {
+    setEvProfile(nextProfile);
+    saveEvProfile(nextProfile);
+    mapRef.current?.updateUserVehicle(nextProfile);
+    mapRef.current?.updateTripRangeMarker(nextProfile);
+  }, []);
+
+  // Route planner state owned here (full navigation parity + EV smart stops)
   const [plannerState, setPlannerState] = useState({
     sourceInput: "",
     destInput: "",
     loading: false,
+    gpsLoading: false,
+    rerouting: false,
     error: null,
     routeInfo: null,
+    stations: [],
+    waypoints: [],
+    activeFilter: "all",
+    navActive: false,
+    isNavigating: false,
+    isLiveTracking: false,
+    followUser: false,
+    arrived: false,
+    steps: [],
+    currentStep: null,
+    nextStep: null,
+    distanceToTurn: null,
   });
 
   // Mark body so Footer/Chatbot/ScrollToTop stay cleanly hidden on full-viewport map page
@@ -261,6 +295,12 @@ function StationDetail() {
       .slice(0, 6);
   }, [loadedStations, searchQuery]);
 
+  // Backup station recommendation computed locally for single-station Directions (MUST stay above early returns!)
+  const backupStation = useMemo(
+    () => (station && loadedStations.length > 1 ? findNearbyBackupStation(station, loadedStations, 15) : null),
+    [station, loadedStations]
+  );
+
   const handleSetMode = useCallback((mode) => {
     setActiveMode(mode);
     setDesktopCollapsed(false);
@@ -304,9 +344,86 @@ function StationDetail() {
     mapRef.current?.useGPSForSource();
   }, []);
 
-  const handleSearchRoute = useCallback(() => {
-    mapRef.current?.searchAlongRoute(plannerState.sourceInput, plannerState.destInput);
-  }, [plannerState.sourceInput, plannerState.destInput]);
+  const handleSearchRoute = useCallback(
+    (overrideSrc, overrideDst, overrideWaypoints) => {
+      const src = (overrideSrc ?? plannerState.sourceInput).trim();
+      const dst = (overrideDst ?? plannerState.destInput).trim();
+      const wps = overrideWaypoints ?? plannerState.waypoints;
+      if (src && dst) {
+        setRecentTrips(saveRecentTrip(src, dst));
+      }
+      mapRef.current?.searchAlongRoute(src, dst, wps, evProfile, plannerState.activeFilter);
+    },
+    [plannerState.sourceInput, plannerState.destInput, plannerState.waypoints, plannerState.activeFilter, evProfile]
+  );
+
+  const handleSwapPlanner = useCallback(() => {
+    setPlannerState((p) => ({
+      ...p,
+      sourceInput: p.destInput,
+      destInput: p.sourceInput,
+      waypoints: [...p.waypoints].reverse(),
+    }));
+  }, []);
+
+  const handleApplyRecent = useCallback(
+    (trip) => {
+      setPlannerState((p) => ({
+        ...p,
+        sourceInput: trip.src,
+        destInput: trip.dst,
+        waypoints: [],
+      }));
+      mapRef.current?.searchAlongRoute(trip.src, trip.dst, [], evProfile, plannerState.activeFilter);
+    },
+    [evProfile, plannerState.activeFilter]
+  );
+
+  const handleToggleWaypoint = useCallback(
+    (stopStation) => {
+      if (!stopStation?._id) return;
+      const exists = plannerState.waypoints.some((w) => w._id === stopStation._id);
+      let nextWps;
+      if (exists) {
+        nextWps = plannerState.waypoints.filter((w) => w._id !== stopStation._id);
+      } else {
+        if (plannerState.waypoints.length >= 3) {
+          evToast.warning("You can add up to 3 charging stops per trip.");
+          return;
+        }
+        nextWps = [...plannerState.waypoints, stopStation].sort((a, b) => (a.atKm || 0) - (b.atKm || 0));
+      }
+      setPlannerState((p) => ({ ...p, waypoints: nextWps }));
+      if (plannerState.sourceInput.trim() && plannerState.destInput.trim()) {
+        mapRef.current?.searchAlongRoute(
+          plannerState.sourceInput,
+          plannerState.destInput,
+          nextWps,
+          evProfile,
+          plannerState.activeFilter
+        );
+      }
+    },
+    [plannerState.waypoints, plannerState.sourceInput, plannerState.destInput, plannerState.activeFilter, evProfile]
+  );
+
+  const handleFilterChange = useCallback((filterKey) => {
+    setPlannerState((p) => ({ ...p, activeFilter: filterKey }));
+    mapRef.current?.filterRouteStationMarkers(filterKey);
+  }, []);
+
+  const handleBeginPlannerNav = useCallback(() => {
+    setMobileSnap("collapsed");
+    mapRef.current?.beginActiveNavigation("planner");
+  }, []);
+
+  const handleBookStop = useCallback((stopStation) => {
+    if (!stopStation?._id) return;
+    setStation(stopStation);
+    setActiveMode("book");
+    setDesktopCollapsed(false);
+    setMobileSnap("expanded");
+  }, []);
 
   const handleClearPlanner = useCallback(() => {
     mapRef.current?.clearRoutePlanner();
@@ -314,8 +431,22 @@ function StationDetail() {
       sourceInput: "",
       destInput: "",
       loading: false,
+      gpsLoading: false,
+      rerouting: false,
       error: null,
       routeInfo: null,
+      stations: [],
+      waypoints: [],
+      activeFilter: "all",
+      navActive: false,
+      isNavigating: false,
+      isLiveTracking: false,
+      followUser: false,
+      arrived: false,
+      steps: [],
+      currentStep: null,
+      nextStep: null,
+      distanceToTurn: null,
     });
   }, []);
 
@@ -327,6 +458,7 @@ function StationDetail() {
 
   const handlePlannerUpdate = useCallback((patch) => {
     if (patch.error) evToast.error(patch.error);
+    if (patch.arrived) setMobileSnap("half");
     setPlannerState((prev) => ({ ...prev, ...patch }));
   }, []);
 
@@ -439,28 +571,48 @@ function StationDetail() {
 
   const plannerApi = {
     ...plannerState,
+    recentTrips,
     setSourceInput: (v) => setPlannerState((p) => ({ ...p, sourceInput: v })),
     setDestInput: (v) => setPlannerState((p) => ({ ...p, destInput: v })),
     onUseGPS: handleUseGPSForSource,
-    onSearch: handleSearchRoute,
+    onSwap: handleSwapPlanner,
+    onSearch: () => handleSearchRoute(),
     onClear: handleClearPlanner,
+    onBeginNav: handleBeginPlannerNav,
+    onExitNav: handleExitNav,
+    onRecenter: handleRecenter,
+    onStepsToggle: handleStepsToggle,
+    onFilterChange: handleFilterChange,
+    onToggleWaypoint: handleToggleWaypoint,
+    onApplyRecent: handleApplyRecent,
   };
+
+  // Unified active turn-by-turn state across BOTH Directions AND Plan Route
+  const activeNavIsRunning = Boolean(
+    (activeMode === "directions" && directionsState.isNavigating) ||
+      (activeMode === "planner" && plannerState.isNavigating)
+  );
+  const activeNavState = activeMode === "planner" ? plannerState : directionsState;
+  const activeNavLabel =
+    activeMode === "planner"
+      ? plannerState.destInput || "Active EV Trip"
+      : station.name;
 
   // Compact header shown inside the mobile sheet drag handle
   const mobileSheetHeader =
-    activeMode === "directions" && directionsState.isNavigating ? (
+    activeNavIsRunning ? (
       <div className="flex items-center justify-between gap-3 py-0.5">
         <div className="min-w-0">
           <p className="text-lg font-bold text-slate-900 leading-none tabular-nums">
-            {directionsState.routeInfo ? `${directionsState.routeInfo.duration} min` : "Navigating"}
+            {activeNavState.routeInfo ? `${activeNavState.routeInfo.duration} min` : "Navigating"}
           </p>
           <p className="text-xs text-slate-500 mt-1 truncate tabular-nums">
-            {directionsState.routeInfo ? `${directionsState.routeInfo.distance} km · ` : ""}
-            {station.name}
+            {activeNavState.routeInfo ? `${activeNavState.routeInfo.distance} km · ` : ""}
+            {activeNavLabel}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {!directionsState.followUser && (
+          {!activeNavState.followUser && (
             <button
               type="button"
               onClick={handleRecenter}
@@ -551,26 +703,28 @@ function StationDetail() {
       <MapView
         ref={mapRef}
         selectedStation={station}
+        evProfile={evProfile}
         mobileSheetOffset={mobileSheetOffset}
         mobileSheetSnap={mobileSnap}
         onSelectStation={handleSelectStation}
         onStationsLoaded={setLoadedStations}
         onDirectionsUpdate={handleDirectionsUpdate}
         onPlannerUpdate={handlePlannerUpdate}
+        onOpenGarage={() => setGarageOpen(true)}
       />
 
-      {/* ── FLOATING TURN-BY-TURN BANNER (active navigation only) ── */}
-      {directionsState.isNavigating && (
+      {/* ── FLOATING TURN-BY-TURN BANNER (shared by Directions AND Plan Route) ── */}
+      {activeNavIsRunning && (
         <TurnBanner
-          currentStep={directionsState.currentStep}
-          nextStep={directionsState.nextStep}
-          distanceToTurn={directionsState.distanceToTurn}
-          rerouting={directionsState.rerouting}
+          currentStep={activeNavState.currentStep}
+          nextStep={activeNavState.nextStep}
+          distanceToTurn={activeNavState.distanceToTurn}
+          rerouting={activeNavState.rerouting}
         />
       )}
 
       {/* ── MOBILE Top Floating Pill Bar + Quick Action Chips (hidden while navigating so TurnBanner owns top edge) ── */}
-      {!directionsState.isNavigating && (
+      {!activeNavIsRunning && (
       <div className="lg:hidden fixed inset-x-0 top-3 z-20 px-3 pointer-events-none">
         {/* Top interactive search bar — station name acts as temporary placeholder until tapped */}
         <div ref={searchBoxRef} className="pointer-events-auto relative group">
@@ -746,6 +900,11 @@ function StationDetail() {
           onSetMode={handleSetMode}
           directionsState={directionsApi}
           plannerState={plannerApi}
+          evProfile={evProfile}
+          onOpenGarage={() => setGarageOpen(true)}
+          backupStation={backupStation}
+          onSelectStation={handleSelectStation}
+          onBookStop={handleBookStop}
           variant="mobile"
         />
       </MobileBottomSheet>
@@ -767,6 +926,11 @@ function StationDetail() {
             onBack={() => navigate("/stations")}
             directionsState={directionsApi}
             plannerState={plannerApi}
+            evProfile={evProfile}
+            onOpenGarage={() => setGarageOpen(true)}
+            backupStation={backupStation}
+            onSelectStation={handleSelectStation}
+            onBookStop={handleBookStop}
             variant="desktop"
           />
         </div>
@@ -785,6 +949,14 @@ function StationDetail() {
           />
         </button>
       </div>
+
+      {/* ── EV-BHARAT 3D VIRTUAL GARAGE LOBBY ── */}
+      <EVGarageModal
+        open={garageOpen}
+        profile={evProfile}
+        onClose={() => setGarageOpen(false)}
+        onConfirm={handleChangeEvProfile}
+      />
     </div>
   );
 }

@@ -26,6 +26,12 @@ import {
   closestPointOnRoute,
   parseMapboxStep,
 } from "./navHelpers";
+import {
+  findBufferPointOnRoute,
+  matchesStationFilter,
+  enrichRouteStations,
+} from "./evTripHelpers";
+import { getTopDownVehicleSvg } from "./vehicleSpriteSvg";
 
 // Exact FontAwesome bolt geometry for map markers (100% consistent with Navbar/Hero logo)
 const [BOLT_W, BOLT_H, , , BOLT_PATH] = faBolt.icon;
@@ -39,16 +45,27 @@ const MAP_STYLES = [
   { key: "light", label: "Light", icon: faLightbulb, url: "mapbox://styles/mapbox/light-v11" },
 ];
 
-// ─── Persistent live GPS marker (smooth .setLngLat + heading arrow + pulse) ──
-const mkUserDot = () => {
+// ─── Persistent live vehicle marker (replaces blue dot with chosen EV sprite) ──
+const createUserVehicleEl = (profile, isNavigating = false, onTap = null) => {
   const el = document.createElement("div");
+  el.title = "Tap to customize your EV in Virtual Garage";
   el.style.cssText =
-    "position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;pointer-events:none;";
+    "position:relative;width:48px;height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;";
+  const silhouette = profile?.avatarStyle === "arrow" ? "arrow" : profile?.silhouette || "suv";
+  const colorId = profile?.colorId || "teal";
+  const customPaint = profile?.customPaint || null;
   el.innerHTML = `
-    <span data-role="pulse" class="animate-ping" style="position:absolute;inset:0;border-radius:9999px;background:rgba(59,130,246,0.28);"></span>
-    <span data-role="heading" style="position:absolute;top:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #2563eb;transform-origin:6px 20px;display:none;filter:drop-shadow(0 1px 2px rgba(15,23,42,0.35));"></span>
-    <span style="position:relative;width:16px;height:16px;background:#2563eb;border:3px solid #ffffff;border-radius:9999px;box-shadow:0 2px 8px rgba(37,99,235,0.45);"></span>
+    <span data-role="pulse" class="animate-ping" style="position:absolute;width:36px;height:36px;border-radius:9999px;background:rgba(20,184,166,0.26);pointer-events:none;"></span>
+    <span data-role="vehicle-sprite" style="position:relative;display:flex;align-items:center;justify-content:center;transition:transform 0.25s linear;">
+      ${getTopDownVehicleSvg(silhouette, colorId, { isNavigating, customPaint })}
+    </span>
   `;
+  if (onTap) {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onTap();
+    });
+  }
   return el;
 };
 
@@ -79,6 +96,22 @@ const mkSourcePin = () => {
   return el;
 };
 
+const mkWaypointPin = (num) => {
+  const el = document.createElement("div");
+  el.style.cssText =
+    "width:28px;height:28px;background:linear-gradient(135deg,#14b8a6 0%,#18a59b 45%,#0f7a8a 75%,#0f2557 100%);border:2.5px solid #ffffff;border-radius:9999px;display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(15,118,110,0.42);";
+  el.textContent = String(num);
+  return el;
+};
+
+const mkRangeBufferPin = (socPct) => {
+  const el = document.createElement("div");
+  el.style.cssText =
+    "padding:4px 9px;border-radius:9999px;background:#ffffff;border:2px solid #f59e0b;color:#b45309;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(15,23,42,0.18);pointer-events:none;";
+  el.textContent = `~${socPct}% left`;
+  return el;
+};
+
 const geocode = async (query) => {
   const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
     query
@@ -99,12 +132,14 @@ const geocode = async (query) => {
 const MapView = forwardRef(function MapView(
   {
     selectedStation = null,
+    evProfile = null,
     mobileSheetOffset = 0,
     mobileSheetSnap = "half",
     onSelectStation,
     onStationsLoaded,
     onDirectionsUpdate,
     onPlannerUpdate,
+    onOpenGarage,
   },
   ref
 ) {
@@ -130,6 +165,11 @@ const MapView = forwardRef(function MapView(
   const navStepsRef = useRef([]);
   const currentStepIdxRef = useRef(0);
   const isNavigatingRef = useRef(false);
+  const navOriginModeRef = useRef("directions"); // "directions" | "planner"
+  const activeTripEndpointsRef = useRef(null); // { src: {lng,lat,name}, dst: {lng,lat,name}, waypoints: [...] }
+  const rangeMarkerRef = useRef(null);
+  const waypointMarkersRef = useRef([]);
+  const rawTripStationsRef = useRef([]);
   const offRouteStreakRef = useRef(0);
   const arrivedRef = useRef(false);
   const mobileStyleRef = useRef(null);
@@ -146,7 +186,16 @@ const MapView = forwardRef(function MapView(
   const onStationsLoadedRef = useRef(onStationsLoaded);
   const onDirectionsUpdateRef = useRef(onDirectionsUpdate);
   const onPlannerUpdateRef = useRef(onPlannerUpdate);
+  const onOpenGarageRef = useRef(onOpenGarage);
+  const evProfileRef = useRef(evProfile);
   const lastCenteredIdRef = useRef(null);
+
+  useEffect(() => {
+    evProfileRef.current = evProfile;
+  }, [evProfile]);
+  useEffect(() => {
+    onOpenGarageRef.current = onOpenGarage;
+  }, [onOpenGarage]);
 
   useEffect(() => {
     selectedStationRef.current = selectedStation;
@@ -206,6 +255,43 @@ const MapView = forwardRef(function MapView(
   const clearRouteStationMarkers = useCallback(() => {
     routeStationEntriesRef.current.forEach(({ marker }) => marker.remove());
     routeStationEntriesRef.current = [];
+  }, []);
+
+  const clearWaypointMarkers = useCallback(() => {
+    waypointMarkersRef.current.forEach((m) => m.remove());
+    waypointMarkersRef.current = [];
+  }, []);
+
+  const clearRangeMarker = useCallback(() => {
+    if (rangeMarkerRef.current) {
+      rangeMarkerRef.current.remove();
+      rangeMarkerRef.current = null;
+    }
+  }, []);
+
+  const updateRangeMarker = useCallback(
+    (coords, profile) => {
+      clearRangeMarker();
+      const map = mapRef.current;
+      if (!map || !coords?.length || !profile) return;
+      const pt = findBufferPointOnRoute(coords, profile);
+      if (!pt) return;
+      rangeMarkerRef.current = new mapboxgl.Marker({ element: mkRangeBufferPin(pt.bufferSoc), anchor: "bottom" })
+        .setLngLat(pt.lngLat)
+        .addTo(map);
+    },
+    [clearRangeMarker]
+  );
+
+  const filterRouteStationMarkers = useCallback((filterKey) => {
+    routeStationEntriesRef.current.forEach(({ marker, station }) => {
+      const el = marker.getElement();
+      const matched = matchesStationFilter(station, filterKey);
+      el.style.opacity = matched ? "1" : "0.22";
+      el.style.transform = matched ? "" : "scale(0.85)";
+      el.style.pointerEvents = matched ? "auto" : "none";
+      el.style.zIndex = matched ? "4" : "1";
+    });
   }, []);
 
   const clearTripRoute = useCallback(() => {
@@ -292,24 +378,41 @@ const MapView = forwardRef(function MapView(
     []
   );
 
-  // Smoothly update ONE persistent marker in place (zero DOM teardown)
+  // Smoothly update ONE persistent vehicle marker in place (zero DOM teardown)
+  const updateUserVehicle = useCallback((nextProfile = null, isNavigatingOverride = null) => {
+    const profile = nextProfile || evProfileRef.current;
+    if (nextProfile) evProfileRef.current = nextProfile;
+    if (!userMarkerRef.current) return;
+    const spriteHost = userMarkerRef.current.getElement().querySelector("[data-role='vehicle-sprite']");
+    if (!spriteHost) return;
+    const silhouette = profile?.avatarStyle === "arrow" ? "arrow" : profile?.silhouette || "suv";
+    const colorId = profile?.colorId || "teal";
+    const customPaint = profile?.customPaint || null;
+    const navigating = isNavigatingOverride ?? isNavigatingRef.current;
+    spriteHost.innerHTML = getTopDownVehicleSvg(silhouette, colorId, {
+      isNavigating: navigating,
+      customPaint,
+    });
+  }, []);
+
   const placeUserMarker = useCallback((loc, heading = null) => {
     if (!mapRef.current) return;
     if (!userMarkerRef.current) {
-      userMarkerRef.current = new mapboxgl.Marker({ element: mkUserDot(), anchor: "center" })
+      const el = createUserVehicleEl(evProfileRef.current, isNavigatingRef.current, () => {
+        onOpenGarageRef.current?.();
+      });
+      userMarkerRef.current = new mapboxgl.Marker({
+        element: el,
+        anchor: "center",
+        rotationAlignment: "map",
+      })
         .setLngLat([loc.lng, loc.lat])
         .addTo(mapRef.current);
     } else {
       userMarkerRef.current.setLngLat([loc.lng, loc.lat]);
     }
-    const headingEl = userMarkerRef.current.getElement().querySelector("[data-role='heading']");
-    if (headingEl) {
-      if (typeof heading === "number" && !Number.isNaN(heading)) {
-        headingEl.style.display = "block";
-        headingEl.style.transform = `rotate(${heading}deg)`;
-      } else {
-        headingEl.style.display = "none";
-      }
+    if (typeof heading === "number" && !Number.isNaN(heading)) {
+      userMarkerRef.current.setRotation(heading);
     }
   }, []);
 
@@ -332,7 +435,11 @@ const MapView = forwardRef(function MapView(
     followUserRef.current = false;
     setFollowUser(false);
     setIsTrackingLive(false);
-    onDirectionsUpdateRef.current?.({ isLiveTracking: false, followUser: false });
+    if (navOriginModeRef.current === "planner") {
+      onPlannerUpdateRef.current?.({ isLiveTracking: false, followUser: false });
+    } else {
+      onDirectionsUpdateRef.current?.({ isLiveTracking: false, followUser: false });
+    }
   }, []);
 
   // ── 4-layer blue traffic-aware route + turn-by-turn steps ──────────────────
@@ -405,13 +512,22 @@ const MapView = forwardRef(function MapView(
     }
   }, [addRouteLayers]);
 
+  const emitActiveNavUpdate = useCallback((patch) => {
+    if (navOriginModeRef.current === "planner") {
+      onPlannerUpdateRef.current?.(patch);
+    } else {
+      onDirectionsUpdateRef.current?.(patch);
+    }
+  }, []);
+
   // Continuous real-time GPS watch (heading-up alignment + polyline ETA + 2-tick reroute)
+  // Shared seamlessly by both single-station Directions AND multi-stop Plan Route!
   const startWatchingLocation = useCallback(() => {
     if (!navigator.geolocation) return;
     if (watchIdRef.current !== null) return;
 
     setIsTrackingLive(true);
-    onDirectionsUpdateRef.current?.({ isLiveTracking: true });
+    emitActiveNavUpdate({ isLiveTracking: true });
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
@@ -425,7 +541,10 @@ const MapView = forwardRef(function MapView(
         userLocationRef.current = nextLoc;
         setUserLocation(nextLoc);
 
-        const coords = activeNavGeometryRef.current?.coordinates || [];
+        const isPlannerMode = navOriginModeRef.current === "planner";
+        const coords = isPlannerMode
+          ? activeTripGeometryRef.current?.coordinates || []
+          : activeNavGeometryRef.current?.coordinates || [];
         const { index: closestIdx, distanceToRouteM, remainingMeters } = closestPointOnRoute(
           nextLoc,
           coords,
@@ -440,7 +559,7 @@ const MapView = forwardRef(function MapView(
         const activeBearing = hasGpsHeading ? pos.coords.heading : roadBearing;
 
         placeUserMarker(nextLoc, isNavigatingRef.current ? activeBearing : pos.coords.heading);
-        onDirectionsUpdateRef.current?.({ userLocation: nextLoc, isLiveTracking: true });
+        emitActiveNavUpdate({ userLocation: nextLoc, isLiveTracking: true });
 
         // Smooth camera follow (heading-up 3D pitch during active navigation!)
         if (followUserRef.current && mapRef.current) {
@@ -460,27 +579,40 @@ const MapView = forwardRef(function MapView(
           }
         }
 
-        // Turn-by-turn progression, arrival & off-route detection
+        // Resolve active destination (final stop in planner OR selected station in directions)
+        const plannerEp = activeTripEndpointsRef.current;
         const target = selectedStationRef.current;
-        if (navActiveRef.current && target?.location?.coordinates) {
-          const [dLng, dLat] = target.location.coordinates;
-          const distToDestM = haversineMeters(nextLoc, { lng: dLng, lat: dLat });
+        const destCoord = isPlannerMode
+          ? plannerEp?.dst
+          : target?.location?.coordinates
+            ? { lng: target.location.coordinates[0], lat: target.location.coordinates[1] }
+            : null;
+        const destName = isPlannerMode
+          ? plannerEp?.dst?.name || "your destination"
+          : target?.name || "your station";
 
-          // Arrival check (<= 35m from charging station)
+        if ((navActiveRef.current || isPlannerMode) && destCoord) {
+          const distToDestM = haversineMeters(nextLoc, { lng: destCoord.lng, lat: destCoord.lat });
+
+          // Arrival check (<= 35m)
           if (isNavigatingRef.current && distToDestM <= 35 && !arrivedRef.current) {
             arrivedRef.current = true;
             isNavigatingRef.current = false;
-            evToast.success(`You have arrived at ${target.name}.`);
+            evToast.success(`You have arrived at ${destName}.`);
             if (mapRef.current) {
               mapRef.current.easeTo({ pitch: 0, bearing: 0, zoom: 16, duration: 700 });
             }
-            onDirectionsUpdateRef.current?.({
+            emitActiveNavUpdate({
               isNavigating: false,
               arrived: true,
-              routeInfo: { distance: "0.0", duration: 0 },
+              routeInfo: {
+                ...(isPlannerMode ? { stationCount: rawTripStationsRef.current.length } : {}),
+                distance: "0.0",
+                duration: 0,
+              },
               currentStep: {
                 arrow: "arrive",
-                instruction: `Arrived at ${target.name}`,
+                instruction: `Arrived at ${destName}`,
                 distance: 0,
               },
               nextStep: null,
@@ -514,8 +646,9 @@ const MapView = forwardRef(function MapView(
             }
 
             currentStepIdxRef.current = stepIdx;
-            onDirectionsUpdateRef.current?.({
+            emitActiveNavUpdate({
               routeInfo: {
+                ...(isPlannerMode ? { stationCount: rawTripStationsRef.current.length } : {}),
                 distance: (effectiveRemainingM / 1000).toFixed(1),
                 duration: Math.max(1, Math.round(effectiveRemainingM / speedMps / 60)),
               },
@@ -524,8 +657,9 @@ const MapView = forwardRef(function MapView(
               distanceToTurn: distToTurn,
             });
           } else {
-            onDirectionsUpdateRef.current?.({
+            emitActiveNavUpdate({
               routeInfo: {
+                ...(isPlannerMode ? { stationCount: rawTripStationsRef.current.length } : {}),
                 distance: (effectiveRemainingM / 1000).toFixed(1),
                 duration: Math.max(1, Math.round(effectiveRemainingM / speedMps / 60)),
               },
@@ -543,7 +677,51 @@ const MapView = forwardRef(function MapView(
                 offRouteStreakRef.current = 0;
                 lastRerouteAtRef.current = Date.now();
                 evToast.success("Rerouting to fastest path...");
-                drawRoute(nextLoc, { lng: dLng, lat: dLat }, { isReroute: true });
+                if (isPlannerMode && plannerEp?.dst) {
+                  const wps = plannerEp.waypoints || [];
+                  const coordStr = [
+                    `${nextLoc.lng},${nextLoc.lat}`,
+                    ...wps.map((w) => `${w.location.coordinates[0]},${w.location.coordinates[1]}`),
+                    `${plannerEp.dst.lng},${plannerEp.dst.lat}`,
+                  ].join(";");
+                  emitActiveNavUpdate({ rerouting: true });
+                  const tryFetch = async (profile) =>
+                    (
+                      await fetch(
+                        `https://api.mapbox.com/directions/v5/mapbox/${profile}/${coordStr}?geometries=geojson&overview=full&steps=true&access_token=${mapboxgl.accessToken}`
+                      )
+                    ).json();
+                  tryFetch("driving-traffic")
+                    .then((d) => (d.routes?.length ? d : tryFetch("driving")))
+                    .then((d) => {
+                      const r = d.routes?.[0];
+                      if (!r) return;
+                      activeTripGeometryRef.current = r.geometry;
+                      addRouteLayers("trip", r.geometry);
+                      const mergedSteps = (r.legs || []).flatMap((l) => l.steps || []).map(parseMapboxStep);
+                      navStepsRef.current = mergedSteps;
+                      currentStepIdxRef.current =
+                        mergedSteps.length > 1 && mergedSteps[0].type === "depart" ? 1 : 0;
+                      const cur = mergedSteps[currentStepIdxRef.current] || null;
+                      emitActiveNavUpdate({
+                        steps: mergedSteps,
+                        currentStep: cur,
+                        nextStep: mergedSteps[currentStepIdxRef.current + 1] || null,
+                        distanceToTurn: cur?.location
+                          ? haversineMeters(nextLoc, cur.location)
+                          : cur?.distance ?? null,
+                        routeInfo: {
+                          distance: (r.distance / 1000).toFixed(1),
+                          duration: Math.max(1, Math.round(r.duration / 60)),
+                          stationCount: rawTripStationsRef.current.length,
+                        },
+                      });
+                    })
+                    .catch(() => {})
+                    .finally(() => emitActiveNavUpdate({ rerouting: false }));
+                } else {
+                  drawRoute(nextLoc, destCoord, { isReroute: true });
+                }
               }
             } else {
               offRouteStreakRef.current = 0;
@@ -556,66 +734,88 @@ const MapView = forwardRef(function MapView(
       },
       { enableHighAccuracy: true, maximumAge: 2500, timeout: 15000 }
     );
-  }, [placeUserMarker, drawRoute, stopWatchingLocation, getRoadAheadBearing]);
+  }, [emitActiveNavUpdate, placeUserMarker, drawRoute, stopWatchingLocation, getRoadAheadBearing, addRouteLayers]);
 
-  const beginActiveNavigation = useCallback(() => {
-    const map = mapRef.current;
-    const loc = userLocationRef.current;
-    if (!map || !loc) return;
+  const beginActiveNavigation = useCallback(
+    (mode = "directions") => {
+      const map = mapRef.current;
+      if (!map) return;
 
-    isNavigatingRef.current = true;
-    followUserRef.current = true;
-    arrivedRef.current = false;
-    setFollowUser(true);
+      navOriginModeRef.current = mode;
+      const isPlannerMode = mode === "planner";
+      const coords = isPlannerMode
+        ? activeTripGeometryRef.current?.coordinates || []
+        : activeNavGeometryRef.current?.coordinates || [];
 
-    const coords = activeNavGeometryRef.current?.coordinates || [];
-    const { index: closestIdx } = closestPointOnRoute(loc, coords);
-    const roadBearing = coords.length > 1 ? getRoadAheadBearing(loc, coords, closestIdx) : 0;
+      const fallbackOrigin = coords.length > 0 ? { lng: coords[0][0], lat: coords[0][1] } : null;
+      const loc = userLocationRef.current || fallbackOrigin;
+      if (!loc) return;
 
-    placeUserMarker(loc, roadBearing);
-    map.easeTo({
-      center: [loc.lng, loc.lat],
-      zoom: 16.8,
-      pitch: 50,
-      bearing: roadBearing,
-      duration: 850,
-    });
+      isNavigatingRef.current = true;
+      followUserRef.current = true;
+      arrivedRef.current = false;
+      setFollowUser(true);
 
-    onDirectionsUpdateRef.current?.({
-      isNavigating: true,
-      followUser: true,
-      arrived: false,
-    });
-    startWatchingLocation();
-  }, [getRoadAheadBearing, placeUserMarker, startWatchingLocation]);
+      const { index: closestIdx } = closestPointOnRoute(loc, coords);
+      const roadBearing = coords.length > 1 ? getRoadAheadBearing(loc, coords, closestIdx) : 0;
+
+      placeUserMarker(loc, roadBearing);
+      updateUserVehicle(null, true);
+      map.easeTo({
+        center: [loc.lng, loc.lat],
+        zoom: 16.8,
+        pitch: 50,
+        bearing: roadBearing,
+        duration: 850,
+      });
+
+      emitActiveNavUpdate({
+        isNavigating: true,
+        followUser: true,
+        arrived: false,
+      });
+      startWatchingLocation();
+    },
+    [getRoadAheadBearing, placeUserMarker, updateUserVehicle, startWatchingLocation, emitActiveNavUpdate]
+  );
 
   const exitActiveNavigation = useCallback(() => {
+    const isPlannerMode = navOriginModeRef.current === "planner";
     isNavigatingRef.current = false;
     followUserRef.current = false;
     setFollowUser(false);
+    updateUserVehicle(null, false);
     stopWatchingLocation();
 
     const map = mapRef.current;
-    const target = selectedStationRef.current;
-    const loc = userLocationRef.current;
     if (map) {
       map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
-      if (loc && target?.location?.coordinates) {
-        const [dLng, dLat] = target.location.coordinates;
+      if (isPlannerMode && activeTripGeometryRef.current?.coordinates?.length) {
         const bounds = new mapboxgl.LngLatBounds();
-        bounds.extend([loc.lng, loc.lat]);
-        bounds.extend([dLng, dLat]);
+        activeTripGeometryRef.current.coordinates.forEach(([lng, lat]) => bounds.extend([lng, lat]));
         setTimeout(() => {
           map.fitBounds(bounds, { padding: getMapPadding(), duration: 750 });
         }, 120);
+      } else {
+        const target = selectedStationRef.current;
+        const loc = userLocationRef.current;
+        if (loc && target?.location?.coordinates) {
+          const [dLng, dLat] = target.location.coordinates;
+          const bounds = new mapboxgl.LngLatBounds();
+          bounds.extend([loc.lng, loc.lat]);
+          bounds.extend([dLng, dLat]);
+          setTimeout(() => {
+            map.fitBounds(bounds, { padding: getMapPadding(), duration: 750 });
+          }, 120);
+        }
       }
     }
 
-    onDirectionsUpdateRef.current?.({
+    emitActiveNavUpdate({
       isNavigating: false,
       followUser: false,
     });
-  }, [stopWatchingLocation, getMapPadding]);
+  }, [stopWatchingLocation, updateUserVehicle, getMapPadding, emitActiveNavUpdate]);
 
   const clearNavigation = useCallback(() => {
     isNavigatingRef.current = false;
@@ -656,6 +856,7 @@ const MapView = forwardRef(function MapView(
     async (stationOverride = null) => {
       const target = stationOverride || selectedStationRef.current;
       if (!target?.location?.coordinates) return;
+      navOriginModeRef.current = "directions";
 
       onDirectionsUpdateRef.current?.({ gpsLoading: true, error: null });
       try {
@@ -671,6 +872,8 @@ const MapView = forwardRef(function MapView(
         // Clear any trip-planner route first
         clearTripRoute();
         clearRouteStationMarkers();
+        clearWaypointMarkers();
+        clearRangeMarker();
         if (sourcePinRef.current) {
           sourcePinRef.current.remove();
           sourcePinRef.current = null;
@@ -712,16 +915,29 @@ const MapView = forwardRef(function MapView(
       placeUserMarker,
       hideStationMarkers,
       drawRoute,
-      startWatchingLocation,
       getMapPadding,
       clearTripRoute,
       clearRouteStationMarkers,
+      clearWaypointMarkers,
+      clearRangeMarker,
     ]
   );
 
   const clearRoutePlanner = useCallback(() => {
+    if (navOriginModeRef.current === "planner") {
+      isNavigatingRef.current = false;
+      arrivedRef.current = false;
+      stopWatchingLocation();
+      if (mapRef.current) {
+        mapRef.current.easeTo({ pitch: 0, bearing: 0, duration: 450 });
+      }
+    }
     clearTripRoute();
     clearRouteStationMarkers();
+    clearWaypointMarkers();
+    clearRangeMarker();
+    activeTripEndpointsRef.current = null;
+    rawTripStationsRef.current = [];
     if (sourcePinRef.current) {
       sourcePinRef.current.remove();
       sourcePinRef.current = null;
@@ -732,8 +948,25 @@ const MapView = forwardRef(function MapView(
     }
     setRouteStationCount(null);
     showStationMarkers();
-    onPlannerUpdateRef.current?.({ loading: false, error: null, routeInfo: null });
-  }, [clearTripRoute, clearRouteStationMarkers, showStationMarkers]);
+    onPlannerUpdateRef.current?.({
+      loading: false,
+      gpsLoading: false,
+      rerouting: false,
+      error: null,
+      routeInfo: null,
+      stations: [],
+      waypoints: [],
+      steps: [],
+      currentStep: null,
+      nextStep: null,
+      distanceToTurn: null,
+      isNavigating: false,
+      isLiveTracking: false,
+      followUser: false,
+      arrived: false,
+      navActive: false,
+    });
+  }, [stopWatchingLocation, clearTripRoute, clearRouteStationMarkers, clearWaypointMarkers, clearRangeMarker, showStationMarkers]);
 
   const useGPSForSource = useCallback(async () => {
     onPlannerUpdateRef.current?.({ loading: true, error: null });
@@ -754,17 +987,16 @@ const MapView = forwardRef(function MapView(
   }, [getGPS, placeUserMarker]);
 
   const searchAlongRoute = useCallback(
-    async (srcText, dstText) => {
+    async (srcText, dstText, waypoints = [], evProfile = null, activeFilter = "all") => {
       if (!srcText?.trim() || !dstText?.trim()) {
         onPlannerUpdateRef.current?.({ error: "Please enter both source and destination." });
         return;
       }
-      onPlannerUpdateRef.current?.({ loading: true, error: null, routeInfo: null });
+      onPlannerUpdateRef.current?.({ loading: true, error: null, arrived: false });
       const map = mapRef.current;
       if (!map) return;
 
       try {
-        // Clear any active single-station nav line & stop live watch
         stopWatchingLocation();
         clearNavLayers();
         if (destMarkerRef.current) {
@@ -772,23 +1004,62 @@ const MapView = forwardRef(function MapView(
           destMarkerRef.current = null;
         }
         navActiveRef.current = false;
+        navOriginModeRef.current = "planner";
+        isNavigatingRef.current = false;
+        arrivedRef.current = false;
 
         const [src, dst] = await Promise.all([geocode(srcText.trim()), geocode(dstText.trim())]);
-        const dirUrl = `https://api.mapbox.com/directions/v5/mapbox/driving/${src.lng},${src.lat};${dst.lng},${dst.lat}?geometries=geojson&overview=full&access_token=${mapboxgl.accessToken}`;
-        const dirData = await (await fetch(dirUrl)).json();
+        const validWaypoints = (waypoints || [])
+          .filter((w) => w?.location?.coordinates?.length === 2)
+          .slice(0, 3);
+
+        activeTripEndpointsRef.current = { src, dst, waypoints: validWaypoints };
+
+        const coordParts = [
+          `${src.lng},${src.lat}`,
+          ...validWaypoints.map((w) => `${w.location.coordinates[0]},${w.location.coordinates[1]}`),
+          `${dst.lng},${dst.lat}`,
+        ].join(";");
+
+        const fetchDir = async (profileName) =>
+          (
+            await fetch(
+              `https://api.mapbox.com/directions/v5/mapbox/${profileName}/${coordParts}?geometries=geojson&overview=full&steps=true&access_token=${mapboxgl.accessToken}`
+            )
+          ).json();
+
+        let dirData = await fetchDir("driving-traffic");
+        if (!dirData.routes?.length) {
+          dirData = await fetchDir("driving");
+        }
         if (!dirData.routes?.length) {
           throw new Error("No route found between these locations.");
         }
         const route = dirData.routes[0];
         const coordinates = route.geometry.coordinates;
+        if (route.duration > 0) {
+          initialSpeedMpsRef.current = route.distance / route.duration;
+        }
 
-        // Draw 4-layer navigation-blue trip route (unified with Directions)
+        const mergedRawSteps = (route.legs || []).flatMap((leg) => leg.steps || []);
+        const parsedSteps = mergedRawSteps.map(parseMapboxStep);
+        navStepsRef.current = parsedSteps;
+        const firstActiveIdx =
+          parsedSteps.length > 1 && parsedSteps[0].type === "depart" ? 1 : 0;
+        currentStepIdxRef.current = firstActiveIdx;
+        const curStep = parsedSteps[firstActiveIdx] || null;
+        const nxtStep = parsedSteps[firstActiveIdx + 1] || null;
+        const distToTurn = curStep?.location
+          ? haversineMeters({ lng: src.lng, lat: src.lat }, curStep.location)
+          : curStep?.distance ?? null;
+
         clearTripRoute();
         activeTripGeometryRef.current = route.geometry;
         addRouteLayers("trip", route.geometry);
 
         if (sourcePinRef.current) sourcePinRef.current.remove();
         if (tripDestPinRef.current) tripDestPinRef.current.remove();
+        clearWaypointMarkers();
 
         sourcePinRef.current = new mapboxgl.Marker({ element: mkSourcePin() })
           .setLngLat([src.lng, src.lat])
@@ -797,6 +1068,16 @@ const MapView = forwardRef(function MapView(
           .setLngLat([dst.lng, dst.lat])
           .addTo(map);
 
+        validWaypoints.forEach((wp, idx) => {
+          const [wLng, wLat] = wp.location.coordinates;
+          const m = new mapboxgl.Marker({ element: mkWaypointPin(idx + 1) })
+            .setLngLat([wLng, wLat])
+            .addTo(map);
+          waypointMarkersRef.current.push(m);
+        });
+
+        updateRangeMarker(coordinates, evProfile);
+
         const bounds = new mapboxgl.LngLatBounds();
         coordinates.forEach(([lng, lat]) => bounds.extend([lng, lat]));
         map.fitBounds(bounds, { padding: getMapPadding(), duration: 1100 });
@@ -804,7 +1085,6 @@ const MapView = forwardRef(function MapView(
         hideStationMarkers();
         clearRouteStationMarkers();
 
-        // Sample coords before POST — prevents 413 payload limit
         const MAX_SEND = 150;
         const sendStep = Math.max(1, Math.floor(coordinates.length / MAX_SEND));
         const sampledCoords = coordinates.filter((_, i) => i % sendStep === 0);
@@ -835,8 +1115,11 @@ const MapView = forwardRef(function MapView(
 
         const stData = await stRes.json();
         const routeStations = stData.stations || [];
+        rawTripStationsRef.current = routeStations;
 
-        routeStations.forEach((station) => {
+        const enriched = enrichRouteStations(routeStations, coordinates, evProfile);
+
+        enriched.forEach((station) => {
           const [sLng, sLat] = station.location.coordinates;
           const el = mkStationDot();
           const dot = el.querySelector("[data-role='marker-dot']");
@@ -845,15 +1128,25 @@ const MapView = forwardRef(function MapView(
             onSelectStationRef.current?.(station);
           });
           const marker = new mapboxgl.Marker({ element: el }).setLngLat([sLng, sLat]).addTo(map);
-          routeStationEntriesRef.current.push({ id: station._id, marker, dot });
+          routeStationEntriesRef.current.push({ id: station._id, marker, dot, station });
         });
 
-        setRouteStationCount(routeStations.length);
+        filterRouteStationMarkers(activeFilter);
+        setRouteStationCount(enriched.length);
         onPlannerUpdateRef.current?.({
+          navActive: true,
+          isNavigating: false,
+          followUser: false,
+          arrived: false,
+          steps: parsedSteps,
+          currentStep: curStep,
+          nextStep: nxtStep,
+          distanceToTurn: distToTurn,
+          stations: enriched,
           routeInfo: {
             distance: (route.distance / 1000).toFixed(1),
-            duration: Math.round(route.duration / 60),
-            stationCount: routeStations.length,
+            duration: Math.max(1, Math.round(route.duration / 60)),
+            stationCount: enriched.length,
           },
         });
       } catch (err) {
@@ -863,7 +1156,18 @@ const MapView = forwardRef(function MapView(
         onPlannerUpdateRef.current?.({ loading: false });
       }
     },
-    [clearNavLayers, clearTripRoute, addRouteLayers, clearRouteStationMarkers, hideStationMarkers, getMapPadding]
+    [
+      stopWatchingLocation,
+      clearNavLayers,
+      clearTripRoute,
+      addRouteLayers,
+      clearWaypointMarkers,
+      updateRangeMarker,
+      clearRouteStationMarkers,
+      hideStationMarkers,
+      filterRouteStationMarkers,
+      getMapPadding,
+    ]
   );
 
   const recenter = useCallback(async () => {
@@ -873,10 +1177,13 @@ const MapView = forwardRef(function MapView(
       const loc = userLocationRef.current;
       followUserRef.current = true;
       setFollowUser(true);
-      onDirectionsUpdateRef.current?.({ followUser: true });
+      emitActiveNavUpdate({ followUser: true });
 
       if (isNavigatingRef.current) {
-        const coords = activeNavGeometryRef.current?.coordinates || [];
+        const coords =
+          navOriginModeRef.current === "planner"
+            ? activeTripGeometryRef.current?.coordinates || []
+            : activeNavGeometryRef.current?.coordinates || [];
         const { index: closestIdx } = closestPointOnRoute(loc, coords);
         const roadBearing = coords.length > 1 ? getRoadAheadBearing(loc, coords, closestIdx) : 0;
         map.easeTo({
@@ -909,7 +1216,7 @@ const MapView = forwardRef(function MapView(
       const coords = selectedStationRef.current?.location?.coordinates;
       if (coords) map.flyTo({ center: coords, zoom: 13 });
     }
-  }, [getGPS, placeUserMarker, startWatchingLocation, getRoadAheadBearing]);
+  }, [getGPS, placeUserMarker, startWatchingLocation, getRoadAheadBearing, emitActiveNavUpdate]);
 
   const flyToStation = useCallback(
     (station) => {
@@ -934,6 +1241,10 @@ const MapView = forwardRef(function MapView(
     useGPSForSource,
     searchAlongRoute,
     clearRoutePlanner,
+    filterRouteStationMarkers,
+    updateUserVehicle,
+    updateTripRangeMarker: (profile) =>
+      updateRangeMarker(activeTripGeometryRef.current?.coordinates || [], profile),
     recenter,
     flyToStation,
   }));
@@ -954,7 +1265,7 @@ const MapView = forwardRef(function MapView(
       if (followUserRef.current) {
         followUserRef.current = false;
         setFollowUser(false);
-        onDirectionsUpdateRef.current?.({ followUser: false });
+        emitActiveNavUpdate({ followUser: false });
       }
     });
 
@@ -1040,7 +1351,7 @@ const MapView = forwardRef(function MapView(
       map.remove();
       mapRef.current = null;
     };
-  }, [placeUserMarker, highlightSelectedMarker]);
+  }, [placeUserMarker, highlightSelectedMarker, emitActiveNavUpdate]);
 
   // ── Smoothly highlight + fly to selected station on the SAME Mapbox instance ──
   useEffect(() => {
