@@ -1,10 +1,96 @@
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faScroll, faShieldHalved, faBolt, faUserShield,
-  faTriangleExclamation, faCircleCheck, faGavel,
-  faEnvelope, faChevronDown,
+  faScroll,
+  faShieldHalved,
+  faBolt,
+  faUserShield,
+  faTriangleExclamation,
+  faCircleCheck,
+  faGavel,
+  faEnvelope,
+  faChevronDown,
 } from "@fortawesome/free-solid-svg-icons";
+
+const SECTIONS = [
+  {
+    icon: faCircleCheck,
+    title: "Acceptance of Terms",
+    short: "By using EV Bharat, you agree to these terms.",
+    content: [
+      "By accessing or using EV Bharat's platform or any associated services, you agree to be bound by these Terms of Service.",
+      "If you do not agree, please discontinue use of the platform immediately.",
+      "We reserve the right to update these terms at any time. Continued use after changes constitutes acceptance.",
+      "Users must be at least 18 years of age or have parental/guardian consent.",
+    ],
+  },
+  {
+    icon: faBolt,
+    title: "Use of the Platform",
+    short: "Personal, non-commercial use only.",
+    content: [
+      "EV Bharat grants you a limited, non-exclusive, non-transferable license for personal, non-commercial use.",
+      "You may not scrape data, upload malicious content, or attempt unauthorized access.",
+      "Station data submitted must be accurate. Knowingly submitting false information is a violation.",
+      "Station listings may not be used for commercial resale without explicit written permission.",
+    ],
+  },
+  {
+    icon: faUserShield,
+    title: "Account Responsibilities",
+    short: "You are responsible for your account activity.",
+    content: [
+      "You are responsible for maintaining the confidentiality of your credentials and all account activity.",
+      "Notify us at support@evbharat.com immediately if you suspect unauthorized account access.",
+      "EV Bharat may suspend accounts that violate these terms or engage in fraudulent activity.",
+      "One person may not maintain multiple accounts. Duplicates are subject to removal.",
+    ],
+  },
+  {
+    icon: faShieldHalved,
+    title: "User-Generated Content",
+    short: "You own your content; we can display it.",
+    content: [
+      "By submitting station listings, reviews, or photos, you grant EV Bharat a royalty-free license to display that content.",
+      "You retain ownership but are responsible for ensuring it doesn't infringe third-party rights.",
+      "We reserve the right to remove misleading or offensive content without prior notice.",
+      "Reviews must reflect genuine first-hand experiences. Fake reviews are strictly prohibited.",
+    ],
+  },
+  {
+    icon: faTriangleExclamation,
+    title: "Limitation of Liability",
+    short: "Station data is provided as-is.",
+    content: [
+      "EV Bharat provides station data on an 'as-is' basis with no guarantee of accuracy or availability.",
+      "We are not liable for any damage to your vehicle or property arising from use of a listed station.",
+      "Charging costs displayed are indicative — actual costs are set by individual operators.",
+      "Our total liability shall not exceed the amount paid by you in the 12 months preceding any claim.",
+    ],
+  },
+  {
+    icon: faScroll,
+    title: "Privacy & Data",
+    short: "We don't sell your data.",
+    content: [
+      "Your use of EV Bharat is governed by our Privacy Policy, incorporated here by reference.",
+      "We collect usage data, location data (when permitted), and account information to improve the platform.",
+      "We do not sell your personal data to third parties.",
+      "You may request deletion of your account and data by contacting support@evbharat.com.",
+    ],
+  },
+  {
+    icon: faGavel,
+    title: "Governing Law",
+    short: "Indian law applies, courts in Mumbai.",
+    content: [
+      "These Terms are governed by the laws of India.",
+      "Disputes shall be subject to the exclusive jurisdiction of courts in Mumbai, Maharashtra.",
+      "If any provision is found unenforceable, remaining provisions continue in full effect.",
+      "These Terms constitute the entire agreement between you and EV Bharat.",
+    ],
+  },
+];
 
 function TermsOfService() {
   const [visible, setVisible] = useState(false);
@@ -12,301 +98,139 @@ function TermsOfService() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const t = setTimeout(() => setVisible(true), 100);
+    const t = setTimeout(() => setVisible(true), 80);
     return () => clearTimeout(t);
   }, []);
 
-  const sections = [
-    {
-      icon: faCircleCheck,
-      title: "Acceptance of Terms",
-      short: "By using EV Bharat, you agree to these terms.",
-      content: [
-        "By accessing or using EV Bharat's platform or any associated services, you agree to be bound by these Terms of Service.",
-        "If you do not agree, please discontinue use of the platform immediately.",
-        "We reserve the right to update these terms at any time. Continued use after changes constitutes acceptance.",
-        "Users must be at least 18 years of age or have parental/guardian consent.",
-      ],
-    },
-    {
-      icon: faBolt,
-      title: "Use of the Platform",
-      short: "Personal, non-commercial use only.",
-      content: [
-        "EV Bharat grants you a limited, non-exclusive, non-transferable license for personal, non-commercial use.",
-        "You may not scrape data, upload malicious content, or attempt unauthorized access.",
-        "Station data submitted must be accurate. Knowingly submitting false information is a violation.",
-        "Station listings may not be used for commercial resale without explicit written permission.",
-      ],
-    },
-    {
-      icon: faUserShield,
-      title: "Account Responsibilities",
-      short: "You are responsible for your account activity.",
-      content: [
-        "You are responsible for maintaining the confidentiality of your credentials and all account activity.",
-        "Notify us at support@evbharat.com immediately if you suspect unauthorized account access.",
-        "EV Bharat may suspend accounts that violate these terms or engage in fraudulent activity.",
-        "One person may not maintain multiple accounts. Duplicates are subject to removal.",
-      ],
-    },
-    {
-      icon: faShieldHalved,
-      title: "User-Generated Content",
-      short: "You own your content; we can display it.",
-      content: [
-        "By submitting station listings, reviews, or photos, you grant EV Bharat a royalty-free license to display that content.",
-        "You retain ownership but are responsible for ensuring it doesn't infringe third-party rights.",
-        "We reserve the right to remove misleading or offensive content without prior notice.",
-        "Reviews must reflect genuine first-hand experiences. Fake reviews are strictly prohibited.",
-      ],
-    },
-    {
-      icon: faTriangleExclamation,
-      title: "Limitation of Liability",
-      short: "Station data is provided as-is.",
-      content: [
-        "EV Bharat provides station data on an 'as-is' basis with no guarantee of accuracy or availability.",
-        "We are not liable for any damage to your vehicle or property arising from use of a listed station.",
-        "Charging costs displayed are indicative — actual costs are set by individual operators.",
-        "Our total liability shall not exceed the amount paid by you in the 12 months preceding any claim.",
-      ],
-    },
-    {
-      icon: faScroll,
-      title: "Privacy & Data",
-      short: "We don't sell your data.",
-      content: [
-        "Your use of EV Bharat is governed by our Privacy Policy, incorporated here by reference.",
-        "We collect usage data, location data (when permitted), and account information to improve the platform.",
-        "We do not sell your personal data to third parties.",
-        "You may request deletion of your account and data by contacting support@evbharat.com.",
-      ],
-    },
-    {
-      icon: faGavel,
-      title: "Governing Law",
-      short: "Indian law applies, courts in Mumbai.",
-      content: [
-        "These Terms are governed by the laws of India.",
-        "Disputes shall be subject to the exclusive jurisdiction of courts in Mumbai, Maharashtra.",
-        "If any provision is found unenforceable, remaining provisions continue in full effect.",
-        "These Terms constitute the entire agreement between you and EV Bharat.",
-      ],
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-gray-50 pt-20 pb-24 px-6 relative overflow-hidden">
-
-      {/* Bg blobs */}
-      <div className="absolute top-0 left-1/4 w-96 h-96
-                      bg-emerald-100/40 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-72 h-72
-                      bg-teal-100/30 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#f8fafc] pt-24 pb-28 md:pb-24 px-4 sm:px-6 relative overflow-hidden">
+      {/* Subtle brand atmosphere */}
+      <div className="absolute -top-24 left-1/4 w-[28rem] h-[28rem] bg-[#14b8a6]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[22rem] h-[22rem] bg-[#0f2557]/[0.06] rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto">
-
         {/* ── Header ── */}
-        <div className="text-center mb-14">
-
-          <div className={`inline-flex items-center gap-2 px-4 py-1.5
-                           rounded-full bg-emerald-50 border border-emerald-200
-                           text-teal-500 text-xs font-bold uppercase tracking-widest mb-6
-                           transition-all duration-500
-                           ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Legal · EV Bharat
-          </div>
-
-          <h1 className={`text-4xl md:text-6xl font-bold text-gray-900
-                          tracking-tight leading-tight
-                          transition-all duration-700 ease-out delay-100
-                          ${visible ? "opacity-100 translate-y-0 blur-none" : "opacity-0 translate-y-5 blur-sm"}`}>
+        <header className="text-center mb-10 md:mb-12">
+          <h1
+            className={`text-4xl sm:text-5xl font-bold text-[#0b1220] tracking-tight leading-tight transition-all duration-600 ease-out delay-75 ${
+              visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            }`}
+          >
             Terms of{" "}
-            <span className="ev-bg-gradient
-                             bg-clip-text text-transparent">
-              Service
-            </span>
+            <span className="ev-text-gradient whitespace-nowrap">Service</span>
           </h1>
 
-          {/* Electric underline */}
-          <div className={`h-px w-32 mx-auto mt-4 mb-6
-                           bg-gradient-to-r from-transparent via-emerald-400 to-transparent
-                           transition-all duration-1000 ease-out delay-400
-                           ${visible ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"}`} />
+          <div
+            className={`h-[2px] w-20 mx-auto mt-3.5 mb-4 rounded-full ev-bg-gradient transition-all duration-700 ease-out delay-200 ${
+              visible ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"
+            }`}
+          />
 
-          {/* Meta pill */}
-          <div className={`inline-flex items-center gap-4
-                           bg-white border border-gray-200 rounded-2xl
-                           px-5 py-3 text-xs text-gray-400
-                           shadow-sm
-                           transition-all duration-600 ease-out delay-200
-                           ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Effective: March 15, 2026
-            </span>
-            <span className="w-px h-4 bg-gray-200" />
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
-              {sections.length} Sections
-            </span>
-            <span className="w-px h-4 bg-gray-200" />
-            <span className="flex items-center gap-1.5">
-              <FontAwesomeIcon icon={faGavel} className="ev-icon-gradient text-[9px]" />
-              Indian Law
-            </span>
-          </div>
-        </div>
+          <p
+            className={`text-xs text-slate-500 transition-all duration-600 ease-out delay-150 ${
+              visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+            }`}
+          >
+            Effective March 15, 2026 · {SECTIONS.length} Sections · Indian Law
+          </p>
+        </header>
 
-        {/* ── Accordion ── */}
-        <div className="space-y-3 mb-10">
-          {sections.map((section, i) => {
+        {/* ── 7-Section Accordion ── */}
+        <section className="space-y-3 mb-8">
+          {SECTIONS.map((section, i) => {
             const isOpen = openIdx === i;
             return (
-              <div key={i}
-                className={`rounded-2xl border overflow-hidden
-                             transition-all duration-500 ease-out
-                             ${isOpen
-                    ? "border-emerald-200 shadow-lg shadow-emerald-100/60 bg-white"
-                    : "border-gray-100 bg-white hover:border-emerald-100 hover:shadow-md hover:shadow-emerald-50"
-                  }
-                             ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
-                style={{
-                  transitionDelay: visible ? `${300 + i * 70}ms` : "0ms",
-                  transitionDuration: "600ms",
-                }}>
+              <div
+                key={section.title}
+                className={`bg-white rounded-2xl border overflow-hidden shadow-sm transition-colors duration-200 ${
+                  isOpen
+                    ? "border-[#14b8a6]/35"
+                    : "border-[#14b8a6]/15 hover:border-[#14b8a6]/30"
+                }`}
+              >
+                <div
+                  className={`h-[2px] w-full ev-bg-gradient transition-opacity duration-200 ${
+                    isOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                />
 
-                {/* Top accent bar — visible when open */}
-                <div className={`h-0.5 w-full ev-bg-gradient
-                                 transition-all duration-300
-                                 ${isOpen ? "opacity-100" : "opacity-0"}`} />
-
-                {/* Row button */}
-                <button onClick={() => setOpenIdx(isOpen ? null : i)}
-                  className="w-full flex items-center gap-4 px-6 py-5 text-left">
-
-                  {/* Step number */}
-                  <div className={`w-8 h-8 rounded-lg shrink-0
-                                   flex items-center justify-center
-                                   text-[10px] font-black
-                                   transition-all duration-300
-                                   ${isOpen
-                      ? "ev-bg-gradient text-white shadow-md shadow-emerald-200"
-                      : "bg-gray-50 text-gray-400 border border-gray-200"
-                    }`}>
-                    {String(i + 1).padStart(2, "0")}
-                  </div>
-
-                  {/* Icon */}
-                  <div className={`w-9 h-9 rounded-xl shrink-0
-                                   flex items-center justify-center
-                                   transition-all duration-300
-                                   ${isOpen
-                      ? "bg-emerald-100 text-teal-500 scale-110"
-                      : "bg-gray-50 text-gray-400 border border-gray-100"
-                    }`}>
-                    <FontAwesomeIcon icon={section.icon} className="text-xs" />
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => setOpenIdx(isOpen ? null : i)}
+                  className="w-full flex items-center gap-3.5 px-5 py-4 text-left cursor-pointer"
+                >
+                  <FontAwesomeIcon
+                    icon={section.icon}
+                    className="ev-icon-gradient text-sm shrink-0"
+                  />
 
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-bold leading-tight
-                                   transition-colors duration-200
-                                   ${isOpen ? "text-teal-600" : "text-gray-800"}`}>
+                    <p className="text-sm font-bold text-[#0b1220] leading-snug">
                       {section.title}
                     </p>
                     {!isOpen && (
-                      <p className="text-gray-400 text-xs mt-0.5 truncate">
+                      <p className="text-xs text-slate-500 mt-0.5 truncate">
                         {section.short}
                       </p>
                     )}
                   </div>
 
-                  {/* Chevron */}
-                  <div className={`w-7 h-7 rounded-lg shrink-0
-                                   flex items-center justify-center
-                                   transition-all duration-300
-                                   ${isOpen
-                      ? "bg-emerald-100 text-teal-500 rotate-180"
-                      : "bg-gray-50 text-gray-400 border border-gray-100"
-                    }`}>
-                    <FontAwesomeIcon icon={faChevronDown} className="text-[10px]" />
-                  </div>
+                  <FontAwesomeIcon
+                    icon={faChevronDown}
+                    className={`ev-icon-gradient text-xs shrink-0 transition-transform duration-300 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
                 </button>
 
-                {/* Content */}
-                <div className={`overflow-hidden transition-all duration-400 ease-in-out
-                                 ${isOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"}`}>
-                  <div className="px-6 pb-6">
-                    <div className="h-px bg-gradient-to-r from-emerald-100
-                                    via-gray-100 to-transparent mb-5" />
-                    <ul className="space-y-3">
-                      {section.content.map((point, j) => (
-                        <li key={j}
-                          className="flex items-start gap-3"
-                          style={{
-                            opacity: isOpen ? 1 : 0,
-                            transform: isOpen ? "translateX(0)" : "translateX(-8px)",
-                            transition: `all 0.4s ease ${j * 60}ms`,
-                          }}>
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400
-                                           shrink-0 mt-1.5" />
-                          <p className="text-gray-500 text-sm leading-relaxed">
-                            {point}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
+                <div
+                  className={`grid transition-all duration-300 ease-in-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-5 pb-5">
+                      <div className="h-px bg-gradient-to-r from-[#14b8a6]/25 via-[#14b8a6]/10 to-transparent mb-4" />
+                      <ul className="space-y-2.5 pl-[26px]">
+                        {section.content.map((point) => (
+                          <li key={point} className="flex items-start gap-2.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#14b8a6] shrink-0 mt-2" />
+                            <p className="text-slate-600 text-sm leading-relaxed">
+                              {point}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-
               </div>
             );
           })}
-        </div>
+        </section>
 
-        {/* ── Contact banner ── */}
-        <div className={`relative bg-gradient-to-br from-emerald-50 to-teal-50
-                         rounded-2xl border border-emerald-100
-                         overflow-hidden p-8 text-center
-                         transition-all duration-700 ease-out
-                         ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
-          style={{ transitionDelay: "900ms" }}>
-
-          {/* Soft glow */}
-          <div className="absolute inset-0
-                          bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.08),transparent_60%)]
-                          pointer-events-none" />
-
-          <div className="relative">
-            <div className="w-14 h-14 rounded-full
-                            bg-white border border-emerald-200
-                            shadow-sm flex items-center justify-center mx-auto mb-4">
-              <FontAwesomeIcon icon={faEnvelope} className="ev-icon-gradient text-lg" />
-            </div>
-
-            <h3 className="text-gray-900 font-bold text-lg mb-2">
+        {/* ── Legal Contact Card ── */}
+        <section className="bg-white rounded-2xl border border-[#14b8a6]/15 shadow-sm overflow-hidden">
+          <div className="h-[3px] w-full ev-bg-gradient" />
+          <div className="p-6 sm:p-8 text-center">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0b1220] mb-2">
               Questions about these terms?
-            </h3>
-            <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto leading-relaxed">
-              Our legal team will respond within 2 business days.
-              We're here to help you understand your rights.
+            </h2>
+            <p className="text-slate-600 text-sm mb-6 max-w-md mx-auto leading-relaxed">
+              Our legal team will respond within 2 business days. We&apos;re
+              here to help you understand your rights.
             </p>
-
-            <a href="mailto:legal@evbharat.com"
-              className="inline-flex items-center gap-2
-                         ev-bg-gradient
-                         text-white px-7 py-3 rounded-xl text-sm font-semibold
-                         shadow-md shadow-emerald-200
-                         hover:shadow-lg hover:brightness-110
-                         hover:scale-105 active:scale-95
-                         transition-all duration-200">
+            <a
+              href="mailto:legal@evbharat.com"
+              className="inline-flex items-center gap-2 ev-bg-gradient text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-sm hover:brightness-110 transition-all duration-200"
+            >
               <FontAwesomeIcon icon={faEnvelope} className="text-xs" />
               legal@evbharat.com
             </a>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
