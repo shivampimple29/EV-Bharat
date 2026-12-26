@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   /* Single source of truth for the EV Bharat brand gradient (smooth Teal -> Emerald -> Deep Navy) */
   --ev-gradient: linear-gradient(
     135deg,
@@ -70,6 +71,12 @@
 
 .ev-toast-exit {
   animation: evToastOut 0.26s ease-in forwards;
+}
+
+html,
+body {
+  background-color: #ffffff;
+  color-scheme: light;
 }
 
 html {

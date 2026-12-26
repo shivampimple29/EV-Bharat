@@ -4,7 +4,7 @@
 // - Network-first for HTML navigations so every Vercel deploy updates immediately.
 // - Stale-while-revalidate for same-origin hashed static assets & app icons.
 
-const CACHE_NAME = "ev-bharat-shell-v2";
+const CACHE_NAME = "ev-bharat-shell-v3";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
