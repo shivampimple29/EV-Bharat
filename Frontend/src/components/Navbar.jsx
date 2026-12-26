@@ -14,29 +14,104 @@ import navFaqImg from "../assets/nav-faq.png";
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState("");
   const [revealOrigin, setRevealOrigin] = useState({ x: "calc(100% - 36px)", y: "32px" });
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useContext(AuthContext);
   const dropdownRef = useRef(null);
   const triggerRef = useRef(null);
+  const clickLockRef = useRef(0);
+
+  const handleLogoClick = (e) => {
+    setActiveHash("");
+    clickLockRef.current = Date.now() + 800;
+    if (location.pathname === "/") {
+      e.preventDefault();
+      if (location.hash) navigate("/", { replace: true });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const handleNavClick = (e, link) => {
     if (link.href.startsWith("/#")) {
       e.preventDefault();
       const id = link.href.replace("/#", "");
+      setActiveHash(id);
+      clickLockRef.current = Date.now() + 850;
       const el = document.getElementById(id);
       if (el) {
+        if (location.hash !== `#${id}`) {
+          window.history.replaceState(null, "", `/#${id}`);
+        }
         el.scrollIntoView({ behavior: "smooth" });
       } else {
-        // Not on home page yet — navigate then scroll
-        navigate("/");
+        // Not on home page yet — navigate with hash then scroll
+        navigate(link.href);
         setTimeout(() => {
           document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
         }, 300);
       }
+    } else {
+      setActiveHash("");
+      clickLockRef.current = 0;
     }
   };
+
+  // Sync active section with URL hash and live scroll-spy on the landing page
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setActiveHash("");
+      return;
+    }
+
+    if (location.hash) {
+      const id = location.hash.replace("#", "");
+      if (id === "about" || id === "faq") {
+        setActiveHash(id);
+        clickLockRef.current = Date.now() + 700;
+      }
+    }
+
+    let rafId = null;
+
+    const detectSection = () => {
+      rafId = null;
+      if (Date.now() < clickLockRef.current) return;
+
+      const aboutEl = document.getElementById("about");
+      const faqEl = document.getElementById("faq");
+      const triggerY = Math.max(140, Math.min(240, window.innerHeight * 0.28));
+
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+
+      let next = "";
+      if (faqEl && (faqEl.getBoundingClientRect().top <= triggerY || atBottom)) {
+        next = "faq";
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= triggerY) {
+        next = "about";
+      }
+
+      setActiveHash((prev) => (prev === next ? prev : next));
+    };
+
+    const scheduleDetect = () => {
+      if (rafId === null) rafId = requestAnimationFrame(detectSection);
+    };
+
+    // Initial check on mount (unless a click/hash lock is active)
+    scheduleDetect();
+    window.addEventListener("scroll", scheduleDetect, { passive: true });
+    window.addEventListener("resize", scheduleDetect);
+
+    return () => {
+      window.removeEventListener("scroll", scheduleDetect);
+      window.removeEventListener("resize", scheduleDetect);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [location.pathname, location.hash]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -142,7 +217,7 @@ function Navbar() {
         <div className="flex items-center justify-between h-16">
 
           {/* ── Logo ── */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" onClick={handleLogoClick} className="flex items-center gap-2.5 group">
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-emerald-300/30 blur-md group-hover:blur-lg transition-all duration-300" />
               <div className="relative w-9 h-9 rounded-full ev-bg-gradient flex items-center justify-center shadow-md">
@@ -156,21 +231,34 @@ function Navbar() {
           </Link>
 
           {/* ── Desktop Links ── */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                to={link.href}
-                onClick={(e) => handleNavClick(e, link)}
-                className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                  ${location.pathname === link.href
-                    ? "text-teal-500 bg-emerald-50"
-                    : "text-gray-600 hover:text-teal-500 hover:bg-emerald-50"
+          <div className="hidden md:flex items-center gap-1.5">
+            {navLinks.map((link) => {
+              const isHashLink = link.href.startsWith("/#");
+              const isActive = isHashLink
+                ? location.pathname === "/" && activeHash === link.href.replace("/#", "")
+                : location.pathname === link.href;
+
+              return (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  onClick={(e) => handleNavClick(e, link)}
+                  className={`relative overflow-hidden px-4 py-2 rounded-xl text-sm font-semibold ${
+                    isActive
+                      ? "text-white shadow-sm"
+                      : "text-gray-600 hover:text-gray-900"
                   }`}
-              >
-                {link.label}
-              </Link>
-            ))}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 ev-bg-gradient origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                  <span className="relative z-10">{link.label}</span>
+                </Link>
+              );
+            })}
           </div>
 
           {/* ── Desktop CTA ── */}
