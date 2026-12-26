@@ -168,7 +168,7 @@ function ChargingTips() {
               }}
             >
               <div>
-                <h2 className="text-base font-bold ev-text-gradient leading-snug mb-2.5 inline-block">
+                <h2 className="text-base font-bold text-[#0b1220] leading-snug mb-2.5">
                   {tip.title}
                 </h2>
                 <p className="text-xs text-slate-600 leading-relaxed mb-5">

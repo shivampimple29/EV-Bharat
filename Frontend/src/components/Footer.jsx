@@ -10,7 +10,6 @@ function Footer() {
   ];
 
   const supportLinks = [
-    { label: "Help Center", to: "/help" },
     { label: "Contact Us", to: "/contact" },
     { label: "Privacy Policy", to: "/privacy" },
     { label: "Terms of Service", to: "/terms" },

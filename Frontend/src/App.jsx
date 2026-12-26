@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useMatch } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useMatch } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -44,7 +44,6 @@ import ChargingTips from "./components/Footer link/ChargingTips";
 import Contact from "./components/Footer link/Contact";
 import TermsOfService from "./components/Footer link/TermsOfService";
 import PrivacyPolicy from "./components/Footer link/PrivacyPolicy";
-import HelpCenter from "./components/Footer link/HelpCenter";
 
 /* Misc */
 import NotFound from "./components/NotFound";
@@ -165,7 +164,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/help" element={<HelpCenter />} />
+        <Route path="/help" element={<Navigate to="/#faq" replace />} />
 
         {/* ── 404 ── */}
         <Route path="*" element={<NotFound />} />

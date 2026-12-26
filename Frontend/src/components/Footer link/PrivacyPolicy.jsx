@@ -201,7 +201,7 @@ function PrivacyPolicy() {
                 This policy explains what we collect, why we collect it,
                 and how you can control it — in plain language, no legalese.
                 We comply with India's{" "}
-                <span className="ev-text-gradient font-semibold">
+                <span className="text-gray-900 font-semibold">
                   Digital Personal Data Protection Act, 2023
                 </span>.
               </p>

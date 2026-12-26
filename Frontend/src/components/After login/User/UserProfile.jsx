@@ -169,7 +169,7 @@ function UserProfile() {
   const quickActions = [
     { title: "My Tickets", subtitle: "Passes & QR", icon: faTicket, path: "/my-tickets" },
     { title: "Find Stations", subtitle: "Explore map", icon: faMapLocationDot, path: "/stations" },
-    { title: "Help Center", subtitle: "FAQs & guides", icon: faCircleQuestion, path: "/help" },
+    { title: "FAQs", subtitle: "Common questions", icon: faCircleQuestion, path: "/#faq" },
     fourthTile,
   ];
 
