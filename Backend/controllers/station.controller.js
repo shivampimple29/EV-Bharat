@@ -1,5 +1,52 @@
 const EVStation = require("../models/evStation.model");
+const User = require("../models/user.model");
 const ExpressError = require("../utils/expressError");
+const {
+  addOwnerClient,
+  addAdminClient,
+  emitStationChanged,
+} = require("../utils/stationEvents");
+
+// ── GET MY LATEST STATION (station_owner / admin) ──
+module.exports.getMyStation = async (req, res) => {
+  const station = await EVStation.findOne({ createdBy: req.user.id })
+    .sort({ createdAt: -1 })
+    .select("-__v");
+  res.status(200).json({ success: true, station: station || null });
+};
+
+// ── STREAM MY STATION STATUS (SSE) ──
+module.exports.streamMyStation = async (req, res) => {
+  addOwnerClient(req.user.id, res);
+};
+
+// ── STREAM ADMIN STATION UPDATES (SSE) ──
+module.exports.streamAdminStations = async (req, res) => {
+  addAdminClient(res);
+};
+
+// ── GET TRUE ADMIN STATS ACROSS ENTIRE DB ──
+module.exports.getAdminStats = async (req, res) => {
+  const [totalStations, pendingStations, verifiedStations, rejectedStations, totalUsers] =
+    await Promise.all([
+      EVStation.countDocuments({}),
+      EVStation.countDocuments({ status: "pending" }),
+      EVStation.countDocuments({ $or: [{ isVerified: true }, { status: "approved" }] }),
+      EVStation.countDocuments({ status: "rejected" }),
+      User.countDocuments({}),
+    ]);
+
+  res.status(200).json({
+    success: true,
+    stats: {
+      totalStations,
+      pendingStations,
+      verifiedStations,
+      rejectedStations,
+      totalUsers,
+    },
+  });
+};
 
 // ── GET STATION BY ID ──
 module.exports.getStationById = async (req, res) => {
@@ -102,6 +149,7 @@ module.exports.getAllStations = async (req, res) => {
     minRating   = "",
     city        = "",
     state       = "",
+    status      = "",
     sortBy      = "rating",
     lat         = "",
     lng         = "",
@@ -146,6 +194,10 @@ module.exports.getAllStations = async (req, res) => {
   }
 
   if (verified === "true") baseFilter.isVerified = true;
+
+  if (["pending", "approved", "rejected"].includes(status.trim())) {
+    baseFilter.status = status.trim();
+  }
 
   if (minRating && !isNaN(parseFloat(minRating))) {
     baseFilter.averageRating = { $gte: parseFloat(minRating) };
@@ -201,6 +253,7 @@ module.exports.getAllStations = async (req, res) => {
     total,
     page: parsedPage,
     limit: parsedLimit,
+    totalPages: Math.max(1, Math.ceil(total / parsedLimit)),
     hasMore: skip + stations.length < total,
     stations,
   });
@@ -235,6 +288,8 @@ module.exports.createStation = async (req, res) => {
     createdBy: req.user.id,
   });
 
+  emitStationChanged(station, "submitted");
+
   res.status(201).json({
     success: true,
     message: "Station submitted for review.",
@@ -251,6 +306,8 @@ module.exports.approveStation = async (req, res) => {
   station.status = "approved";
   await station.save();
 
+  emitStationChanged(station, "approved");
+
   res.status(200).json({ success: true, message: "Station approved.", station });
 };
 
@@ -262,6 +319,8 @@ module.exports.rejectStation = async (req, res) => {
   station.status = "rejected";
   station.isVerified = false;
   await station.save();
+
+  emitStationChanged(station, "rejected");
 
   res.status(200).json({ success: true, message: "Station rejected.", station });
 };

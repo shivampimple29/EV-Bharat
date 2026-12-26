@@ -1,11 +1,18 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faBolt, faCircleXmark, faArrowsRotate,
-  faLocationDot, faChevronRight,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowsRotate, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import EVLoader from "../../EVLoader";
+import { evToast } from "../../EVToast";
+
+const API_BASE = "https://ev-bharat-backend-j5s4.onrender.com";
+
+const COMMON_REASONS = [
+  "Incorrect or incomplete address",
+  "Invalid charger specifications",
+  "Missing or wrong operator details",
+  "Duplicate station entry",
+];
 
 function RejectedStation() {
   const navigate = useNavigate();
@@ -13,105 +20,141 @@ function RejectedStation() {
   const [station, setStation] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    fetchMyStation();
-  }, []);
+  const handleStatusSync = useCallback(
+    (s, showToast = false) => {
+      if (!s) return;
+      if (s.status === "approved" || s.isVerified) {
+        if (showToast) evToast.success("Your station has been approved and is now live.");
+        navigate("/station-approved", { replace: true });
+      } else if (s.status === "pending") {
+        navigate("/verification", { replace: true });
+      }
+    },
+    [navigate],
+  );
 
-  const fetchMyStation = async () => {
+  const fetchMyStation = useCallback(async () => {
     try {
-      const res = await fetch("https://ev-bharat-backend-j5s4.onrender.com/api/stations/my-station", {
+      const res = await fetch(`${API_BASE}/api/stations/my-station`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) return;
       const data = await res.json();
-      setStation(data.station || null);
+      const s = data.station || null;
+      setStation(s);
+      handleStatusSync(s, false);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, handleStatusSync]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    fetchMyStation();
+
+    let es;
+    if (token) {
+      es = new EventSource(
+        `${API_BASE}/api/stations/my-station/stream?token=${encodeURIComponent(token)}`,
+      );
+      es.addEventListener("station_update", (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload?.station) {
+            setStation(payload.station);
+            handleStatusSync(payload.station, true);
+          }
+        } catch {
+          fetchMyStation();
+        }
+      });
+    }
+
+    return () => {
+      if (es) es.close();
+    };
+  }, [token, fetchMyStation, handleStatusSync]);
 
   if (loading) {
-    return <EVLoader fullScreen label="Checking Status..." className="bg-white" />;
+    return <EVLoader fullScreen label="Checking Status..." className="bg-[#f8fafc]" />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pt-24 pb-16 px-4 flex items-center justify-center">
-      <div className="max-w-md w-full">
+    <div className="min-h-screen bg-[#f8fafc] pt-24 pb-28 md:pb-20 px-4 flex items-center justify-center relative overflow-hidden">
+      <div className="absolute -top-24 left-1/4 w-[24rem] h-[24rem] bg-rose-200/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[20rem] h-[20rem] bg-[#0f2557]/[0.05] rounded-full blur-3xl pointer-events-none" />
 
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8 flex flex-col items-center gap-5 text-center">
+      <div className="relative max-w-md w-full">
+        <div className="bg-white border border-rose-200/70 rounded-2xl shadow-sm overflow-hidden">
+          <div className="h-[3px] w-full bg-gradient-to-r from-red-400 to-rose-500" />
 
-          {/* Icon */}
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-400 to-rose-500 flex items-center justify-center shadow-md shadow-red-200">
-            <FontAwesomeIcon icon={faCircleXmark} className="text-white text-3xl" />
-          </div>
-
-          <div>
-            <h1 className="text-xl font-bold text-gray-800 mb-1">Station Rejected</h1>
-            <p className="text-sm text-gray-400 leading-relaxed">
-              Unfortunately your station did not pass our review. Please check your details and resubmit with accurate information.
-            </p>
-          </div>
-
-          {/* Station Info */}
-          {station && (
-            <div className="w-full bg-red-50 border border-red-100 rounded-2xl p-4 text-left flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-400 to-rose-500 flex items-center justify-center shadow-sm shadow-red-100 shrink-0">
-                <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
+          <div className="p-6 sm:p-8 flex flex-col gap-6">
+            <div className="text-center">
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-red-400 to-rose-500 text-white text-[11px] font-bold uppercase tracking-wider mb-4">
+                Needs Revision
               </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-800">{station.name}</p>
-                <div className="flex items-center gap-1.5 text-xs text-gray-400 mt-0.5">
-                  <FontAwesomeIcon icon={faLocationDot} className="text-red-400 text-[10px]" />
-                  {station.address?.city}, {station.address?.state}
+              <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-br from-red-400 to-rose-500 bg-clip-text text-transparent inline-block mb-1.5">
+                Station Rejected
+              </h1>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Your submission did not pass verification. Review the details
+                below and resubmit with accurate information.
+              </p>
+            </div>
+
+            {station && (
+              <div className="rounded-2xl bg-rose-50/60 border border-rose-200/70 p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0b1220] truncate">
+                    {station.name}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 truncate">
+                    <FontAwesomeIcon icon={faLocationDot} className="text-rose-500 text-[11px] shrink-0" />
+                    <span className="truncate">
+                      {[station.address?.city, station.address?.state].filter(Boolean).join(", ") || "—"}
+                    </span>
+                  </p>
                 </div>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-600 border border-rose-200 shrink-0">
+                  Rejected
+                </span>
               </div>
-              <span className="ml-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-500 border border-red-200">
-                Rejected
-              </span>
-            </div>
-          )}
+            )}
 
-          {/* Common reasons */}
-          <div className="w-full bg-gray-50 border border-gray-100 rounded-2xl p-4 text-left">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2.5">Common Reasons</p>
-            <div className="flex flex-col gap-2">
-              {[
-                "Incorrect or incomplete address",
-                "Invalid charger specifications",
-                "Missing or wrong operator details",
-                "Duplicate station entry",
-              ].map((r, i) => (
-                <div key={i} className="flex items-center gap-2 text-xs text-gray-500">
-                  <div className="w-1.5 h-1.5 rounded-full bg-red-300 shrink-0" />
-                  {r}
-                </div>
-              ))}
+            <div className="rounded-2xl bg-[#f8fafc] border border-slate-200/70 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0b1220] mb-2.5">
+                Common Reasons
+              </p>
+              <ul className="space-y-2">
+                {COMMON_REASONS.map((reason) => (
+                  <li key={reason} className="flex items-start gap-2.5 text-xs text-slate-600">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0 mt-1.5" />
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => navigate("/add-station")}
+                className="w-full py-3 rounded-xl ev-bg-gradient text-white text-sm font-semibold shadow-sm hover:brightness-110 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faArrowsRotate} className="text-xs" />
+                Resubmit Station
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="w-full py-3 rounded-xl bg-white border border-[#14b8a6]/25 text-sm font-semibold text-[#0f7a8a] hover:border-[#0f7a8a]/45 transition-colors cursor-pointer"
+              >
+                Back to Home
+              </button>
             </div>
           </div>
-
-          {/* Actions */}
-          <div className="w-full flex flex-col gap-2.5">
-            <button
-              onClick={() => navigate("/add-station")}
-              className="w-full py-3 rounded-xl ev-bg-gradient
-                text-white text-sm font-semibold shadow-sm shadow-emerald-200
-                hover:opacity-90 active:scale-95 transition-all duration-200
-                flex items-center justify-center gap-2"
-            >
-              <FontAwesomeIcon icon={faArrowsRotate} />
-              Resubmit Station
-            </button>
-            <button
-              onClick={() => navigate("/")}
-              className="w-full py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600
-                hover:bg-gray-50 transition-all duration-200"
-            >
-              Back to Home
-            </button>
-          </div>
-
         </div>
       </div>
     </div>

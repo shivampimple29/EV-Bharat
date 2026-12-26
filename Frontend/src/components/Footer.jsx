@@ -1,6 +1,17 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
+import { evToast } from "./EVToast";
 
 function Footer() {
+  const { user } = useContext(AuthContext);
+
+  const handleQuickLinkClick = (e, link) => {
+    if (link.to === "/add-station" && user && user.role === "user") {
+      e.preventDefault();
+      evToast.error("Access restricted. Only Station Owners can add a charging station.");
+    }
+  };
   const quickLinks = [
     { label: "Add Station", to: "/add-station" },
     { label: "EV Guide", to: "/guide" },
@@ -144,6 +155,7 @@ function Footer() {
                     ) : (
                       <Link
                         to={link.to}
+                        onClick={(e) => handleQuickLinkClick(e, link)}
                         className="text-sm text-gray-400
                                    hover-ev-text-gradient-bright
                                    hover:translate-x-1
@@ -183,6 +195,7 @@ function Footer() {
                     ) : (
                       <Link
                         to={link.to}
+                        onClick={(e) => handleQuickLinkClick(e, link)}
                         className="text-sm text-gray-400
                                    hover-ev-text-gradient-bright
                                    hover:translate-x-1
