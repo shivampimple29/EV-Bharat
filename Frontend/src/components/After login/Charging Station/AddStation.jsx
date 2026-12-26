@@ -99,7 +99,7 @@ function AddStation() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-gray-900">
-            Add <span className="ev-text-gradient">Charging Station</span>
+            Add <span className="ev-text-gradient whitespace-nowrap">Charging Station</span>
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Your station will be reviewed by admin before going live.

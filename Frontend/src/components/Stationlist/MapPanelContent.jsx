@@ -412,7 +412,7 @@ function MapPanelContent({
                 <FontAwesomeIcon icon={faIndianRupeeSign} className="ev-icon-gradient text-[11px]" />
                 Charging Rate
               </span>
-              <span className="ev-text-gradient font-bold">₹{station.pricePerUnit}/kWh</span>
+              <span className="ev-text-gradient font-bold whitespace-nowrap">₹{station.pricePerUnit}/kWh</span>
             </div>
           )}
           {station.openingHours && (

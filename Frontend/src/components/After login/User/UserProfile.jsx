@@ -486,7 +486,7 @@ function UserProfile() {
               </div>
               <h3
                 id="logout-dialog-title"
-                className="text-base font-bold bg-gradient-to-br from-red-400 to-rose-500 bg-clip-text text-transparent"
+                className="text-base font-bold whitespace-nowrap bg-gradient-to-br from-red-400 to-rose-500 bg-clip-text text-transparent"
               >
                 Log out of EV Bharat?
               </h3>

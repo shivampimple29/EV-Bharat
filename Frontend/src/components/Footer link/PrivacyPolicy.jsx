@@ -338,7 +338,7 @@ function PrivacyPolicy() {
             <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto leading-relaxed">
               Contact our Data Protection Officer. We respond to all
               privacy requests within{" "}
-              <span className="ev-text-gradient font-semibold">
+              <span className="ev-text-gradient font-semibold whitespace-nowrap">
                 30 days
               </span>{" "}
               as required under DPDP Act 2023.

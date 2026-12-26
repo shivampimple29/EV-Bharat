@@ -122,10 +122,8 @@ function Footer() {
             <div>
               <h3
                 className="text-white font-bold text-sm
-                             uppercase tracking-widest mb-5
-                             flex items-center justify-center sm:justify-start gap-2"
+                             uppercase tracking-widest mb-5"
               >
-                <span className="w-4 h-px bg-emerald-500" />
                 Quick Links
               </h3>
               <ul className="space-y-3">
@@ -168,10 +166,8 @@ function Footer() {
             <div>
               <h3
                 className="text-white font-bold text-sm
-                             uppercase tracking-widest mb-5
-                             flex items-center justify-center sm:justify-start gap-2"
+                             uppercase tracking-widest mb-5"
               >
-                <span className="w-4 h-px bg-teal-500" />
                 Support
               </h3>
               <ul className="space-y-3">
@@ -220,10 +216,7 @@ function Footer() {
                         justify-between items-center
                         text-xs text-gray-500 gap-3"
         >
-          <p className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/60" />©
-            2026 EV Bharat. All rights reserved.
-          </p>
+          <p>© 2026 EV Bharat. All rights reserved.</p>
 
           <p className="flex items-center gap-1.5">
             Made with

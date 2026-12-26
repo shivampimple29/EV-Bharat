@@ -186,7 +186,7 @@ function HelpCenter() {
           >
             How can we{" "}
             <span
-              className="ev-bg-gradient
+              className="ev-bg-gradient whitespace-nowrap
                              bg-clip-text text-transparent"
             >
               help you?

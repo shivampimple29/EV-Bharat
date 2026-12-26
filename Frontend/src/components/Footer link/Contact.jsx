@@ -146,7 +146,7 @@ function Contact() {
           >
             Have questions about EV charging stations, partnerships, or need
             technical support? Our team is{" "}
-            <span className="ev-text-gradient font-semibold">
+            <span className="ev-text-gradient font-semibold whitespace-nowrap">
               always plugged in
             </span>
             .

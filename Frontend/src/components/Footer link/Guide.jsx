@@ -160,7 +160,7 @@ function Guide() {
           >
             How to Use{" "}
             <span
-              className="ev-bg-gradient
+              className="ev-bg-gradient whitespace-nowrap
                              bg-clip-text text-transparent"
             >
               EV Bharat
@@ -181,7 +181,7 @@ function Guide() {
           >
             Get from zero to charged in four simple steps. Finding, filtering,
             and contributing to India's EV network has never been{" "}
-            <span className="ev-text-gradient font-semibold">this easy</span>.
+            <span className="ev-text-gradient font-semibold whitespace-nowrap">this easy</span>.
           </p>
         </div>
 

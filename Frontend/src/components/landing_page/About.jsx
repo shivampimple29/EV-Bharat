@@ -77,7 +77,7 @@ export default function AboutSection() {
           <span className={`w-10 h-px bg-gradient-to-r from-transparent to-emerald-400
                             origin-right transition-transform duration-700 ease-out delay-150
                             ${visible ? "scale-x-100" : "scale-x-0"}`} />
-          <span className="text-[11px] font-bold uppercase tracking-[0.24em]
+          <span className="text-[11px] font-bold uppercase tracking-[0.24em] whitespace-nowrap
                            ev-bg-gradient
                            bg-clip-text text-transparent">
             About EV Bharat
@@ -96,7 +96,7 @@ export default function AboutSection() {
                           : "opacity-0 translate-y-4"
                         }`}>
           Powering India's{" "}
-          <span className="ev-bg-gradient
+          <span className="whitespace-nowrap ev-bg-gradient
                            bg-clip-text text-transparent">
             Electric Future
           </span>
@@ -112,7 +112,7 @@ export default function AboutSection() {
           EV Bharat is India's comprehensive platform for locating electric vehicle
           charging stations. Our mission is to accelerate EV adoption by making
           charging infrastructure{" "}
-          <span className="ev-text-gradient font-medium">accessible to everyone.</span>
+          <span className="ev-text-gradient font-medium whitespace-nowrap">accessible to everyone.</span>
         </p>
 
         {/* ── Feature Cards — staggered ── */}

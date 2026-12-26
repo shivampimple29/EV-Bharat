@@ -197,7 +197,7 @@ function ChargingTips() {
           >
             Smarter EV{" "}
             <span
-              className="ev-bg-gradient
+              className="ev-bg-gradient whitespace-nowrap
                              bg-clip-text text-transparent"
             >
               Charging Tips
@@ -218,7 +218,7 @@ function ChargingTips() {
           >
             Maximize your EV's battery life, cut charging costs, and charge
             safely with these{" "}
-            <span className="ev-text-gradient font-semibold">
+            <span className="ev-text-gradient font-semibold whitespace-nowrap">
               expert-backed tips
             </span>{" "}
             built for Indian conditions.

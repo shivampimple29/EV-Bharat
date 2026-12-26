@@ -298,6 +298,8 @@ body.ev-map-page .ev-scroll-top {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Bright teal-emerald gradient strictly for text on dark (bg-slate-950) backgrounds */
@@ -308,6 +310,8 @@ body.ev-map-page .ev-scroll-top {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Vector <FontAwesomeIcon /> SVGs — zero clipping at any resolution */
