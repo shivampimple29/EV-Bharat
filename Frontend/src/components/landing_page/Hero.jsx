@@ -32,7 +32,7 @@ function Hero() {
   const stats = [
     { value: "10,000+", label: "Charging Stations", icon: "fa-solid fa-charging-station" },
     { value: "500+", label: "Cities Covered", icon: "fa-solid fa-city" },
-    { value: "50M+", label: "kWh Delivered", icon: "fa-solid fa-bolt" },
+    { value: "50M+", label: "kWh Delivered", icon: "fa-solid fa-battery-three-quarters" },
     { value: "24/7", label: "Availability", icon: "fa-solid fa-clock" },
   ];
 
@@ -146,7 +146,7 @@ function Hero() {
         <span className={`block text-5xl sm:text-6xl md:text-7xl font-bold
                           ev-text-gradient-bright
                           leading-tight tracking-tight mt-1
-                          drop-shadow-[0_0_60px_rgba(16,185,129,0.4)]
+                          drop-shadow-[0_0_48px_rgba(34,211,238,0.22)]
                           transition-all duration-700 ease-out delay-200
                           ${visible
             ? "opacity-100 translate-y-0 blur-none"
@@ -213,8 +213,6 @@ function Hero() {
               className="flex-1 bg-transparent outline-none px-3 py-2.5
                          text-gray-800 placeholder-gray-400 text-sm w-full" />
 
-            <div className="hidden sm:block w-px h-8 bg-gray-200 shrink-0" />
-
             <Link
               to={`/stations?q=${encodeURIComponent(search)}`}
               className="w-full sm:w-auto
@@ -261,10 +259,12 @@ function Hero() {
           {stats.map((stat, i) => (
             <div key={stat.label}
               className={`group relative p-5 rounded-2xl
-                          bg-white/3 border border-white/8
-                          hover:bg-white/6 hover:border-emerald-500/20
+                          bg-gradient-to-br from-teal-500/[0.06] via-slate-900/55 to-blue-500/[0.08]
+                          border border-white/10 backdrop-blur-sm
+                          hover:from-teal-500/[0.11] hover:to-blue-500/[0.13]
+                          hover:border-cyan-400/25
                           hover:-translate-y-1
-                          hover:shadow-lg hover:shadow-emerald-900/20
+                          hover:shadow-lg hover:shadow-cyan-950/35
                           transition-all duration-300 cursor-default
                           ${visible
                   ? "opacity-100 translate-y-0"
@@ -275,21 +275,23 @@ function Hero() {
                 transitionDuration: "700ms",
               }}>
 
-              {/* Corner glow */}
+              {/* Soft atmospheric corner sheen */}
               <div className="absolute inset-0 rounded-2xl
-                              bg-gradient-to-br from-emerald-500/5 to-transparent
+                              bg-gradient-to-br from-teal-400/[0.06] via-transparent to-blue-400/[0.06]
                               opacity-0 group-hover:opacity-100
                               transition-opacity duration-300 pointer-events-none" />
 
-              {/* Icon */}
-              <div className="w-8 h-8 rounded-lg
-                              bg-white/5 border border-white/10
+              {/* Frosted dark-glass icon lens matching stat number gradient */}
+              <div className="w-9 h-9 rounded-xl
+                              bg-gradient-to-br from-teal-400/[0.14] to-blue-400/[0.14]
+                              border border-cyan-300/20
+                              shadow-[0_0_16px_rgba(34,211,238,0.12)]
                               flex items-center justify-center mx-auto mb-3
                               group-hover-ev-bg-gradient
                               group-hover:border-transparent
                               group-hover:scale-110
                               transition-all duration-300">
-                <i className={`${stat.icon} ev-icon-css-gradient group-hover-ev-icon-css-white text-xs`} />
+                <i className={`${stat.icon} ev-icon-css-gradient-dark group-hover-ev-icon-css-white text-xs`} />
               </div>
 
               <p className="text-3xl font-bold ev-text-gradient-bright mb-1">

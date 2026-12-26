@@ -11,6 +11,14 @@
     #0e4e73 80%,
     #0f2557 100%
   );
+  /* Luminance-lifted dark-surface sibling (Teal -> Emerald -> Cyan -> Cobalt) for readability on #020617 */
+  --ev-gradient-dark: linear-gradient(
+    135deg,
+    #2dd4bf 0%,
+    #34d399 28%,
+    #22d3ee 58%,
+    #3b82f6 100%
+  );
 }
 
 @theme {
@@ -302,16 +310,31 @@ body.ev-map-page .ev-scroll-top {
   box-decoration-break: clone;
 }
 
-/* Bright teal-emerald gradient strictly for text on dark (bg-slate-950) backgrounds */
+/* Luminance-lifted Teal -> Emerald -> Cyan -> Cobalt gradient strictly for dark (#020617) backgrounds */
 .ev-text-gradient-bright,
 .hover-ev-text-gradient-bright:hover {
-  background: linear-gradient(135deg, #14b8a6, #34d399);
+  background: var(--ev-gradient-dark);
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+.ev-icon-css-gradient-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  line-height: 1;
+  background: var(--ev-gradient-dark);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 /* Vector <FontAwesomeIcon /> SVGs — zero clipping at any resolution */
