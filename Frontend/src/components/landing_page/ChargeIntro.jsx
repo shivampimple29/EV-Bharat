@@ -447,7 +447,7 @@ export default function ChargeIntro({ targetRef, onReveal, onComplete }) {
               style={{ width: BIG_LOGO_SIZE, height: BIG_LOGO_SIZE }}
             >
               {/* Matches exact post-intro liquid charge sweep */}
-              <span className="ev-badge-liquid absolute inset-0 bg-gradient-to-br from-teal-500 to-emerald-400" />
+              <span className="ev-badge-liquid absolute inset-0 ev-bg-gradient" />
               <span className="ev-badge-beam absolute -inset-x-6 h-8 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[1.5px]" />
               <FontAwesomeIcon
                 icon={faBolt}

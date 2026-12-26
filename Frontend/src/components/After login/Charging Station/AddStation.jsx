@@ -241,7 +241,7 @@ function AddStation() {
           {/* ── Submit ── */}
           <button type="submit" disabled={loading}
             className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl
-                       bg-gradient-to-br from-teal-500 to-emerald-400 text-white font-semibold
+                       ev-bg-gradient text-white font-semibold
                        shadow-md shadow-emerald-200 hover:shadow-lg hover:scale-[1.01]
                        active:scale-95 transition-all duration-200 disabled:opacity-60">
             {loading ? "Submitting..." : (

@@ -69,7 +69,11 @@ function App() {
         <defs>
           <linearGradient id="ev-brand-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#14b8a6" />
-            <stop offset="100%" stopColor="#34d399" />
+            <stop offset="20%" stopColor="#2dd4a8" />
+            <stop offset="40%" stopColor="#18a59b" />
+            <stop offset="60%" stopColor="#0f7a8a" />
+            <stop offset="80%" stopColor="#0e4e73" />
+            <stop offset="100%" stopColor="#0f2557" />
           </linearGradient>
         </defs>
       </svg>

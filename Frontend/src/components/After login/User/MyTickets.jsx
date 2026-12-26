@@ -103,7 +103,7 @@ function ObsidianPassCard({
       : "linear-gradient(160deg, #334155 0%, #1e293b 100%)";
 
   const crownClass = isPaid
-    ? "bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500"
+    ? "ev-bg-gradient"
     : isPending
       ? "bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400"
       : "bg-slate-400/60";
@@ -137,7 +137,7 @@ function ObsidianPassCard({
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
-                isCancelled ? "bg-white/15" : "bg-gradient-to-br from-teal-500 to-emerald-400"
+                isCancelled ? "bg-white/15" : "ev-bg-gradient"
               }`}
             >
               <FontAwesomeIcon icon={faBolt} className="text-white text-[10px]" />
@@ -388,7 +388,7 @@ function ObsidianPassCard({
             <button
               type="button"
               onClick={() => onPay(b)}
-              className="flex items-center justify-center gap-1.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/60 active:scale-[0.98] transition-all cursor-pointer"
+              className="flex items-center justify-center gap-1.5 ev-bg-gradient text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/60 active:scale-[0.98] transition-all cursor-pointer"
             >
               <FontAwesomeIcon icon={faQrcode} className="text-[11px]" />
               Pay ₹{b.amount}
@@ -410,7 +410,7 @@ function CompactTicketRow({ booking: b, onOpen, onQuickPay }) {
   const isCancelled = b.paymentStatus === "cancelled";
 
   const accentBar = isPaid
-    ? "bg-gradient-to-b from-teal-500 to-emerald-400"
+    ? "ev-bg-gradient"
     : isPending
       ? "bg-amber-400"
       : "bg-slate-300";
@@ -462,7 +462,7 @@ function CompactTicketRow({ booking: b, onOpen, onQuickPay }) {
               e.stopPropagation();
               onQuickPay(b);
             }}
-            className="px-3 py-1.5 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 text-white text-xs font-bold shadow-sm shadow-emerald-200/70 active:scale-95 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl ev-bg-gradient text-white text-xs font-bold shadow-sm shadow-emerald-200/70 active:scale-95 transition-all cursor-pointer"
           >
             Pay ₹{b.amount}
           </button>
@@ -727,7 +727,7 @@ export default function MyTickets() {
           <div className="relative group">
             <div
               aria-hidden="true"
-              className="absolute -inset-0.5 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 blur-sm opacity-15 group-hover:opacity-25 group-focus-within:opacity-45 transition-all duration-300"
+              className="absolute -inset-0.5 rounded-2xl ev-bg-gradient blur-sm opacity-15 group-hover:opacity-25 group-focus-within:opacity-45 transition-all duration-300"
             />
             <div className="relative bg-white rounded-2xl pl-3.5 pr-2 py-2.5 flex items-center gap-2.5 border border-slate-200/70 shadow-[0_8px_24px_rgba(6,78,59,0.08)]">
               <FontAwesomeIcon
@@ -815,7 +815,7 @@ export default function MyTickets() {
               <button
                 type="button"
                 onClick={() => navigate("/stations")}
-                className="mt-2 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all cursor-pointer"
+                className="mt-2 ev-bg-gradient text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all cursor-pointer"
               >
                 Browse Stations
               </button>
@@ -1088,7 +1088,7 @@ export default function MyTickets() {
                         type="button"
                         onClick={handleConfirmPayment}
                         disabled={payLoad}
-                        className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+                        className="w-full ev-bg-gradient text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
                       >
                         {payLoad ? (
                           <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Verifying...</>

@@ -60,7 +60,7 @@ function ScrollToTop() {
       aria-label="Scroll to top"
       className={`ev-scroll-top fixed bottom-4 left-4 min-[421px]:bottom-6 min-[421px]:left-6 z-50
                   w-11 h-11 rounded-full
-                  bg-gradient-to-br from-teal-500 to-emerald-400
+                  ev-bg-gradient
                   text-white shadow-lg shadow-emerald-200/60
                   ${isStationList ? "flex" : "hidden md:flex"}
                   items-center justify-center

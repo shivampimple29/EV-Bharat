@@ -70,7 +70,7 @@ function FAQ() {
                               origin-right transition-transform duration-700 ease-out delay-150
                               ${visible ? "scale-x-100" : "scale-x-0"}`} />
             <span className="text-[11px] font-bold uppercase tracking-[0.24em]
-                             bg-gradient-to-br from-teal-500 to-emerald-400
+                             ev-bg-gradient
                              bg-clip-text text-transparent">
               FAQ
             </span>
@@ -89,7 +89,7 @@ function FAQ() {
                           : "opacity-0 translate-y-4"
                         }`}>
           Frequently Asked{" "}
-          <span className="bg-gradient-to-br from-teal-500 to-emerald-400
+          <span className="ev-bg-gradient
                            bg-clip-text text-transparent">
             Questions
           </span>
@@ -128,7 +128,7 @@ function FAQ() {
                 }}>
 
                 {/* Top accent bar */}
-                <div className={`h-0.5 w-full bg-gradient-to-br from-teal-500 to-emerald-400
+                <div className={`h-0.5 w-full ev-bg-gradient
                                  transition-all duration-300
                                  ${isOpen ? "opacity-100" : "opacity-0"}`} />
 
@@ -142,8 +142,8 @@ function FAQ() {
                                    flex items-center justify-center
                                    transition-all duration-300
                                    ${isOpen
-                                     ? "bg-gradient-to-br from-teal-500 to-emerald-400 border-transparent scale-105"
-                                     : "bg-slate-50 border-slate-100 group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400 group-hover:border-transparent"
+                                     ? "ev-bg-gradient border-transparent scale-105"
+                                     : "bg-slate-50 border-slate-100 group-hover-ev-bg-gradient group-hover:border-transparent"
                                    }`}>
                     <i className={`${faq.icon} text-xs ${isOpen ? "ev-icon-css-white" : "ev-icon-css-gradient group-hover-ev-icon-css-white"}`} />
                   </div>
@@ -159,8 +159,8 @@ function FAQ() {
                                    flex items-center justify-center
                                    transition-all duration-300
                                    ${isOpen
-                                     ? "bg-gradient-to-br from-teal-500 to-emerald-400 border-transparent rotate-180"
-                                     : "bg-slate-50 border-slate-100 text-slate-400 group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400 group-hover:border-transparent"
+                                     ? "ev-bg-gradient border-transparent rotate-180"
+                                     : "bg-slate-50 border-slate-100 text-slate-400 group-hover-ev-bg-gradient group-hover:border-transparent"
                                    }`}>
                     <i className={`fa-solid fa-chevron-down text-[10px] ${isOpen ? "ev-icon-css-white" : "group-hover-ev-icon-css-white"}`} />
                   </div>

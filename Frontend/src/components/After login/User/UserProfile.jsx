@@ -12,9 +12,8 @@ import {
 import { AuthContext } from "../../../context/AuthContext";
 import { evToast } from "../../EVToast";
 
-// Centralized single-page palette: ultra-smooth EV Bharat Teal -> Emerald -> Deep Navy-Blue (zero banding)
-const SMOOTH_TEAL_NAVY =
-  "linear-gradient(135deg, #14b8a6 0%, #2dd4a8 20%, #18a59b 40%, #0f7a8a 60%, #0e4e73 80%, #0f2557 100%)";
+// Centralized single-page palette referencing the global EV Bharat gradient (var(--ev-gradient))
+const SMOOTH_TEAL_NAVY = "var(--ev-gradient)";
 
 const PROFILE_THEME = {
   heroBg:

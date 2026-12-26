@@ -118,7 +118,7 @@ function Hero() {
                         ${logoDocked ? "opacity-100" : "opacity-0"}`}
           >
             {/* Rising liquid charge fill restoring the full bright brand gradient bottom -> top */}
-            <span className="ev-badge-liquid absolute inset-0 bg-gradient-to-br from-teal-500 to-emerald-400" />
+            <span className="ev-badge-liquid absolute inset-0 ev-bg-gradient" />
             {/* Crisp upward light-sweep energy beam */}
             <span className="ev-badge-beam absolute -inset-x-2 h-2 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[0.5px]" />
             {/* Solid white original FontAwesome bolt icon */}
@@ -144,7 +144,7 @@ function Hero() {
         </h1>
 
         <span className={`block text-5xl sm:text-6xl md:text-7xl font-bold
-                          bg-gradient-to-br from-teal-500 to-emerald-400
+                          ev-bg-gradient
                           bg-clip-text text-transparent
                           leading-tight tracking-tight mt-1
                           drop-shadow-[0_0_60px_rgba(16,185,129,0.4)]
@@ -185,7 +185,7 @@ function Hero() {
           }`}>
           {/* Glow */}
           <div className="absolute -inset-1 rounded-2xl
-                          bg-gradient-to-br from-teal-500 to-emerald-400
+                          ev-bg-gradient
                           blur opacity-30 group-hover:opacity-60
                           transition-all duration-500 ease-in-out" />
 
@@ -195,7 +195,7 @@ function Hero() {
 
             <div className="hidden sm:flex w-10 h-10 rounded-xl ml-1
                             bg-slate-50 border border-slate-100
-                            group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                            group-hover-ev-bg-gradient
                             group-hover:border-transparent
                             items-center justify-center shrink-0 transition-all duration-300">
               <i className="fa-solid fa-location-dot ev-icon-css-gradient group-hover-ev-icon-css-white text-sm" />
@@ -219,7 +219,7 @@ function Hero() {
             <Link
               to={`/stations?q=${encodeURIComponent(search)}`}
               className="w-full sm:w-auto
-                        bg-gradient-to-br from-teal-500 to-emerald-400
+                        ev-bg-gradient
                       text-white px-6 py-3 rounded-xl
                         text-sm font-semibold
                         shadow-md shadow-emerald-900/20
@@ -286,7 +286,7 @@ function Hero() {
               <div className="w-8 h-8 rounded-lg
                               bg-white/5 border border-white/10
                               flex items-center justify-center mx-auto mb-3
-                              group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                              group-hover-ev-bg-gradient
                               group-hover:border-transparent
                               group-hover:scale-110
                               transition-all duration-300">
@@ -294,7 +294,7 @@ function Hero() {
               </div>
 
               <p className="text-3xl font-bold
-                            bg-gradient-to-br from-teal-500 to-emerald-400
+                            ev-bg-gradient
                             bg-clip-text text-transparent mb-1">
                 {stat.value}
               </p>

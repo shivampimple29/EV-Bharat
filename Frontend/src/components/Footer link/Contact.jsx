@@ -125,7 +125,7 @@ function Contact() {
           >
             We're Here to{" "}
             <span
-              className="bg-gradient-to-br from-teal-500 to-emerald-400
+              className="ev-bg-gradient
                              bg-clip-text text-transparent"
             >
               Help
@@ -223,14 +223,14 @@ function Contact() {
                     {/* Accent bar */}
                     <div
                       className="absolute top-0 left-0 right-0 h-0.5
-                                    bg-gradient-to-br from-teal-500 to-emerald-400
+                                    ev-bg-gradient
                                     scale-x-0 group-hover:scale-x-100 origin-left
                                     transition-transform duration-500"
                     />
 
                     <div
                       className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100
-                                    group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                    group-hover-ev-bg-gradient
                                     group-hover:border-transparent
                                     flex items-center justify-center mb-3
                                     group-hover:scale-105
@@ -269,7 +269,7 @@ function Contact() {
               className="bg-white rounded-2xl border border-gray-100
                             shadow-sm overflow-hidden h-full"
             >
-              <div className="h-1 w-full bg-gradient-to-br from-teal-500 to-emerald-400" />
+              <div className="h-1 w-full ev-bg-gradient" />
 
               <div className="p-8">
                 <div className="flex items-center gap-3 mb-7">
@@ -412,7 +412,7 @@ function Contact() {
                       type="submit"
                       disabled={loading}
                       className="w-full flex items-center justify-center gap-2
-                                 bg-gradient-to-br from-teal-500 to-emerald-400
+                                 ev-bg-gradient
                                  text-white py-3 rounded-xl text-sm font-semibold
                                  shadow-md shadow-emerald-200
                                  hover:shadow-lg hover:shadow-emerald-200

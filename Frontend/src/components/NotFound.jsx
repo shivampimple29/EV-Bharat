@@ -95,7 +95,7 @@ function NotFound() {
                            ? "opacity-100 translate-y-0 blur-none"
                            : "opacity-0 translate-y-4 blur-sm"
                          }`}>
-          <span className="text-8xl bg-gradient-to-br from-teal-500 to-emerald-400
+          <span className="text-8xl ev-bg-gradient
                            bg-clip-text text-transparent
                            drop-shadow-[0_0_40px_rgba(16,185,129,0.4)]">
             404
@@ -139,7 +139,7 @@ function NotFound() {
 
           <button onClick={() => navigate("/")}
             className="flex items-center gap-2
-                       bg-gradient-to-br from-teal-500 to-emerald-400
+                       ev-bg-gradient
                        text-white px-6 py-3 rounded-xl
                        text-sm font-semibold
                        shadow-lg shadow-emerald-900/30

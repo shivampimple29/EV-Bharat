@@ -123,7 +123,7 @@ function MapPanelContent({
               onClick={plannerState.onUseGPS}
               disabled={plannerState.loading}
               className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg
-                         bg-gradient-to-br from-teal-500 to-emerald-400 text-white text-[11px] font-semibold
+                         ev-bg-gradient text-white text-[11px] font-semibold
                          hover:opacity-90 disabled:opacity-50 flex items-center gap-1 cursor-pointer transition-opacity"
             >
               <FontAwesomeIcon icon={faLocationCrosshairs} className="text-[10px]" />
@@ -159,7 +159,7 @@ function MapPanelContent({
               !plannerState.destInput.trim()
             }
             className="w-full py-2.5 rounded-xl text-sm font-semibold
-                       bg-gradient-to-br from-teal-500 to-emerald-400 text-white
+                       ev-bg-gradient text-white
                        flex items-center justify-center gap-2 shadow-sm shadow-emerald-200/60
                        active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed
                        transition-all cursor-pointer"
@@ -278,7 +278,7 @@ function MapPanelContent({
             disabled={directionsState.gpsLoading || directionsState.loading}
             onClick={directionsState.onStart}
             className="flex-1 py-2.5 rounded-xl text-sm font-semibold
-                       bg-gradient-to-br from-teal-500 to-emerald-400 text-white
+                       ev-bg-gradient text-white
                        flex items-center justify-center gap-2 active:scale-[0.98]
                        disabled:opacity-60 transition-all cursor-pointer"
           >
@@ -360,7 +360,7 @@ function MapPanelContent({
               directionsState.onStart();
             }}
             className="flex items-center justify-center gap-2 py-2.5 rounded-xl
-                       text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
+                       text-sm font-semibold ev-bg-gradient
                        text-white shadow-sm shadow-emerald-200/70
                        active:scale-[0.98] transition-all cursor-pointer"
           >
@@ -472,7 +472,7 @@ function MapPanelContent({
                 {tab.count}
               </span>
               <span
-                className={`absolute bottom-0 inset-x-4 h-0.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-opacity
+                className={`absolute bottom-0 inset-x-4 h-0.5 rounded-full ev-bg-gradient transition-opacity
                   ${activeTab === tab.key ? "opacity-100" : "opacity-0"}`}
               />
             </button>
@@ -534,7 +534,7 @@ function MapPanelContent({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                      <div className="w-7 h-7 rounded-full ev-bg-gradient text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-sm">
                         {review.userName?.[0]?.toUpperCase() || "U"}
                       </div>
                       <div className="min-w-0">

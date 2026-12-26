@@ -145,7 +145,7 @@ function Navbar() {
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-emerald-300/30 blur-md group-hover:blur-lg transition-all duration-300" />
-              <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-md">
+              <div className="relative w-9 h-9 rounded-full ev-bg-gradient flex items-center justify-center shadow-md">
                 <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
               </div>
             </div>
@@ -185,7 +185,7 @@ function Navbar() {
                              transition-all duration-200"
                 >
                   {/* Avatar circle */}
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400
+                  <div className="w-7 h-7 rounded-full ev-bg-gradient
                                   flex items-center justify-center text-white text-xs font-bold">
                     {avatar}
                   </div>
@@ -283,7 +283,7 @@ function Navbar() {
               <Link
                 to="/auth"
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold
-                           bg-gradient-to-br from-teal-500 to-emerald-400 text-white
+                           ev-bg-gradient text-white
                            shadow-md shadow-emerald-200 hover:shadow-lg hover:scale-[1.02]
                            active:scale-95 transition-all duration-200"
               >
@@ -303,11 +303,11 @@ function Navbar() {
                        transition-transform duration-200"
           >
             <div className="space-y-1.5">
-              <span className={`block w-5 h-[3px] rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-200
+              <span className={`block w-5 h-[3px] rounded-full ev-bg-gradient transition-all duration-200
                                 ${isMenuOpen ? "rotate-45 translate-y-[9px]" : ""}`} />
-              <span className={`block w-5 h-[3px] rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-200
+              <span className={`block w-5 h-[3px] rounded-full ev-bg-gradient transition-all duration-200
                                 ${isMenuOpen ? "opacity-0" : ""}`} />
-              <span className={`block w-5 h-[3px] rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 transition-all duration-200
+              <span className={`block w-5 h-[3px] rounded-full ev-bg-gradient transition-all duration-200
                                 ${isMenuOpen ? "-rotate-45 -translate-y-[9px]" : ""}`} />
             </div>
           </button>
@@ -589,7 +589,7 @@ function Navbar() {
                     tabIndex={isMenuOpen ? 0 : -1}
                     onClick={() => setIsMenuOpen(false)}
                     className="flex items-center justify-center w-full py-3.5 rounded-xl
-                               text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400
+                               text-sm font-semibold ev-bg-gradient
                                text-white shadow-md shadow-emerald-200/60
                                active:scale-[0.98] transition-transform"
                   >

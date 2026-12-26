@@ -72,7 +72,7 @@ function Verification() {
           {/* Station Info */}
           {station && (
             <div className="w-full bg-amber-50 border border-amber-100 rounded-2xl p-4 text-left flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-100 shrink-0">
+              <div className="w-10 h-10 rounded-xl ev-bg-gradient flex items-center justify-center shadow-sm shadow-emerald-100 shrink-0">
                 <FontAwesomeIcon icon={faBolt} className="text-white text-sm" />
               </div>
               <div>

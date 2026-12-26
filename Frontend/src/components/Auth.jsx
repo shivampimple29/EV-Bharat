@@ -162,7 +162,7 @@ function Auth() {
                         border border-gray-100 overflow-hidden"
         >
           {/* Top accent bar */}
-          <div className="h-1 w-full bg-gradient-to-br from-teal-500 to-emerald-400" />
+          <div className="h-1 w-full ev-bg-gradient" />
 
           <div className="p-8">
             {/* Logo + title */}
@@ -174,7 +174,7 @@ function Auth() {
                 />
                 <div
                   className="relative w-14 h-14 rounded-full
-                                bg-gradient-to-br from-teal-500 to-emerald-400
+                                ev-bg-gradient
                                 flex items-center justify-center
                                 shadow-lg shadow-emerald-200"
                 >
@@ -327,7 +327,7 @@ function Auth() {
                 type="submit"
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2
-                           bg-gradient-to-br from-teal-500 to-emerald-400
+                           ev-bg-gradient
                            text-white py-3 rounded-xl text-sm font-semibold
                            shadow-md shadow-emerald-200
                            hover:shadow-lg hover:shadow-emerald-200

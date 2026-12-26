@@ -95,7 +95,7 @@ function RejectedStation() {
           <div className="w-full flex flex-col gap-2.5">
             <button
               onClick={() => navigate("/add-station")}
-              className="w-full py-3 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400
+              className="w-full py-3 rounded-xl ev-bg-gradient
                 text-white text-sm font-semibold shadow-sm shadow-emerald-200
                 hover:opacity-90 active:scale-95 transition-all duration-200
                 flex items-center justify-center gap-2"

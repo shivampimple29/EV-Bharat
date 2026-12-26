@@ -111,7 +111,7 @@ function Guide() {
       step: "text-emerald-200",
       hover: "hover:border-emerald-200 hover:shadow-emerald-100/80",
       glow: "from-emerald-500/5",
-      accent: "from-teal-500 to-emerald-400",
+      accent: "ev-bg-gradient",
       check: "text-teal-500",
       why: "bg-emerald-50 text-teal-500 border-emerald-100",
     },
@@ -120,7 +120,7 @@ function Guide() {
       step: "text-teal-200",
       hover: "hover:border-teal-200 hover:shadow-teal-100/80",
       glow: "from-teal-500/5",
-      accent: "from-teal-500 to-emerald-400",
+      accent: "ev-bg-gradient",
       check: "text-teal-500",
       why: "bg-teal-50 text-teal-600 border-teal-100",
     },
@@ -160,7 +160,7 @@ function Guide() {
           >
             How to Use{" "}
             <span
-              className="bg-gradient-to-br from-teal-500 to-emerald-400
+              className="ev-bg-gradient
                              bg-clip-text text-transparent"
             >
               EV Bharat
@@ -231,7 +231,7 @@ function Guide() {
                 {/* Icon — default gradient on neutral box, hover fills gradient with white icon */}
                 <div
                   className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100
-                                group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-400
+                                group-hover-ev-bg-gradient
                                 group-hover:border-transparent
                                 flex items-center justify-center mb-4
                                 group-hover:scale-105 transition-all duration-300"
@@ -281,7 +281,7 @@ function Guide() {
                       transition-all duration-700 ease-out
                       ${whyVis ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
         >
-          <div className="h-1 w-full bg-gradient-to-br from-teal-500 to-emerald-400" />
+          <div className="h-1 w-full ev-bg-gradient" />
 
           <div className="p-8">
             {/* Header */}

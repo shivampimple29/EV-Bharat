@@ -19,7 +19,7 @@ export default function EVLoader({
                       flex items-center justify-center
                       shadow-[0_4px_18px_rgba(20,184,166,0.35)]">
         {/* Rising liquid charge fill (teal-500 -> emerald-400) */}
-        <span className="ev-badge-liquid absolute inset-0 bg-gradient-to-br from-teal-500 to-emerald-400" />
+        <span className="ev-badge-liquid absolute inset-0 ev-bg-gradient" />
         {/* Crisp upward light-sweep energy beam */}
         <span className="ev-badge-beam absolute -inset-x-4 h-5 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[1px]" />
         {/* Solid white original FontAwesome bolt icon */}
@@ -31,7 +31,7 @@ export default function EVLoader({
 
       {label && (
         <p className="text-xs font-bold tracking-[0.2em] uppercase
-                      bg-gradient-to-br from-teal-500 to-emerald-400
+                      ev-bg-gradient
                       bg-clip-text text-transparent">
           {label}
         </p>

@@ -461,7 +461,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
       {/* ── Section header ── */}
       <div className="flex items-center justify-between gap-2 mb-5">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg ev-bg-gradient flex items-center justify-center flex-shrink-0">
             <FontAwesomeIcon icon={faTicket} className="text-white text-sm" />
           </div>
           <div className="min-w-0">
@@ -509,7 +509,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                       ${disabled
                         ? "bg-slate-50 border-slate-200/70 text-slate-400 cursor-not-allowed opacity-70"
                         : active
-                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-md shadow-emerald-200/70 cursor-pointer"
+                          ? "ev-bg-gradient text-white border-transparent shadow-md shadow-emerald-200/70 cursor-pointer"
                           : "bg-slate-50/70 border-slate-200 text-slate-900 hover:border-teal-300 hover:bg-emerald-50/40 cursor-pointer"
                       }`}
                   >
@@ -561,7 +561,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   onClick={() => setSlotTime(slot.label)}
                   className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer
                     ${slotTime === slot.label
-                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                      ? "ev-bg-gradient text-white border-transparent shadow-sm"
                       : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:bg-emerald-50"
                     }`}
                 >
@@ -577,7 +577,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
               <button
                 type="button"
                 onClick={() => setSlotDate(tomorrowStr)}
-                className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-br from-teal-500 to-emerald-400 text-white active:scale-95 transition-all cursor-pointer"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold ev-bg-gradient text-white active:scale-95 transition-all cursor-pointer"
               >
                 Book for Tomorrow
               </button>
@@ -598,7 +598,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                 onClick={() => setCharger(ct)}
                 className={`px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer
                   ${charger === ct
-                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                    ? "ev-bg-gradient text-white border-transparent shadow-sm"
                     : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300"
                   }`}
               >
@@ -621,7 +621,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                 onClick={() => setDuration(h)}
                 className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer
                   ${duration === h
-                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                    ? "ev-bg-gradient text-white border-transparent"
                     : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300"
                   }`}
               >
@@ -650,7 +650,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
           type="button"
           onClick={handleBook}
           disabled={bookingLoading || availableSlots.length === 0}
-          className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-emerald-200 cursor-pointer"
+          className="w-full ev-bg-gradient text-white py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-lg hover:shadow-emerald-200 cursor-pointer"
         >
           {bookingLoading ? (
             <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Confirming...</>
@@ -690,14 +690,14 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   aria-hidden="true"
                   className={`absolute top-0 inset-x-0 h-[3px]
                     ${isPaid
-                      ? "bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500"
+                      ? "ev-bg-gradient"
                       : "bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400"
                     }`}
                 />
                 {/* Micro brand row */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-md bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-md ev-bg-gradient flex items-center justify-center shrink-0">
                       <FontAwesomeIcon icon={faBolt} className="text-white text-[10px]" />
                     </span>
                     <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 truncate">
@@ -909,7 +909,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                         <button
                           type="button"
                           onClick={() => setModalStep("methods")}
-                          className="flex items-center gap-1.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all shrink-0 cursor-pointer"
+                          className="flex items-center gap-1.5 ev-bg-gradient text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-emerald-200/70 active:scale-95 transition-all shrink-0 cursor-pointer"
                         >
                           <FontAwesomeIcon icon={faQrcode} /> Pay Now
                           <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
@@ -926,7 +926,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                       <button
                         type="button"
                         onClick={handleViewMyTickets}
-                        className="group w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-200/60 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                        className="group w-full ev-bg-gradient text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-200/60 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
                       >
                         <FontAwesomeIcon icon={faTicket} className="text-xs" />
                         <span>View My Tickets</span>
@@ -1167,7 +1167,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   type="button"
                   onClick={() => submitPayment(selectedUpi.label)}
                   disabled={payLoading}
-                  className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+                  className="w-full ev-bg-gradient text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {payLoading ? (
                     <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Verifying...</>
@@ -1375,7 +1375,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                 <button
                   type="submit"
                   disabled={payLoading}
-                  className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+                  className="w-full ev-bg-gradient text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {payLoading ? (
                     <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Processing...</>
@@ -1453,7 +1453,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
                   type="button"
                   disabled={!selectedBank || payLoading}
                   onClick={() => selectedBank && submitPayment(`Net Banking · ${selectedBank.name}`)}
-                  className="w-full bg-gradient-to-br from-teal-500 to-emerald-400 text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full ev-bg-gradient text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {payLoading ? (
                     <><FontAwesomeIcon icon={faSpinner} className="animate-spin" /> Redirecting...</>

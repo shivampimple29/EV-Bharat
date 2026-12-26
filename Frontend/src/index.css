@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+:root {
+  /* Single source of truth for the EV Bharat brand gradient (smooth Teal -> Emerald -> Deep Navy) */
+  --ev-gradient: linear-gradient(
+    135deg,
+    #14b8a6 0%,
+    #2dd4a8 20%,
+    #18a59b 40%,
+    #0f7a8a 60%,
+    #0e4e73 80%,
+    #0f2557 100%
+  );
+}
+
 @theme {
   --font-sans: "Poppins", sans-serif;
 
@@ -56,11 +69,18 @@ html {
 }
 
 .nav-link {
-  @apply bg-gradient-to-br from-teal-500 to-emerald-400 bg-clip-text text-transparent font-semibold transition-all duration-300 hover:brightness-110 hover:scale-105;
+  background-image: var(--ev-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  @apply font-semibold transition-all duration-300 hover:brightness-110 hover:scale-105;
 }
 
 .btn-green {
-  @apply bg-gradient-to-br from-teal-500 to-emerald-400 text-white px-4 py-2 cursor-pointer rounded-lg transition hover:brightness-110 hover:scale-105;
+  background-image: var(--ev-gradient);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  @apply text-white px-4 py-2 cursor-pointer rounded-lg transition hover:brightness-110 hover:scale-105;
 }
 
 /* Prevent Mapbox markers from bleeding outside their container */
@@ -260,11 +280,20 @@ body.ev-map-page .ev-scroll-top {
   animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* ── Global True Brand Gradient Utilities (135deg #14b8a6 -> #34d399) ── */
+/* ── Global True Brand Gradient Utilities (var(--ev-gradient)) ── */
+/* background-origin: border-box + no-repeat prevents dark end-stop wrapping into 1px transparent borders */
+.ev-bg-gradient,
+.hover-ev-bg-gradient:hover,
+.group:hover .group-hover-ev-bg-gradient {
+  background-image: var(--ev-gradient);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+}
+
 .ev-text-gradient,
 .hover-ev-text-gradient:hover,
 .group:hover .group-hover-ev-text-gradient {
-  background: linear-gradient(135deg, #14b8a6, #34d399);
+  background: var(--ev-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -293,7 +322,7 @@ body.ev-map-page .ev-scroll-top {
   justify-content: center;
   padding: 2px;
   line-height: 1;
-  background: linear-gradient(135deg, #14b8a6, #34d399);
+  background: var(--ev-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

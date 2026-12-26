@@ -138,7 +138,7 @@ export default function EVToastContainer() {
             role={isSuccess ? "status" : "alert"}
             className={`pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl text-white text-sm font-medium shadow-lg max-w-sm w-full sm:w-auto sm:min-w-[280px]
               ${isSuccess
-                ? "bg-gradient-to-br from-teal-500 to-emerald-400 shadow-emerald-500/25"
+                ? "ev-bg-gradient shadow-emerald-500/25"
                 : "bg-gradient-to-br from-red-400 to-rose-500 shadow-rose-500/25"
               }
               ${item.exiting ? "ev-toast-exit" : "ev-toast-enter"}`}

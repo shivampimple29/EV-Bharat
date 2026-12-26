@@ -165,7 +165,7 @@ function AdminDashboard() {
         {/* ── Header ── */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-200">
+            <div className="w-9 h-9 rounded-xl ev-bg-gradient flex items-center justify-center shadow-sm shadow-emerald-200">
               <FontAwesomeIcon icon={faGauge} className="text-white text-sm" />
             </div>
             <div>
@@ -225,7 +225,7 @@ function AdminDashboard() {
                   className="flex items-center justify-between px-5 py-3.5 hover:bg-gray-50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-100">
+                    <div className="w-8 h-8 rounded-xl ev-bg-gradient flex items-center justify-center shadow-sm shadow-emerald-100">
                       <FontAwesomeIcon icon={faBolt} className="text-white text-xs" />
                     </div>
                     <div>
@@ -277,7 +277,7 @@ function AdminDashboard() {
               hover:border-emerald-200 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-200">
+              <div className="w-10 h-10 rounded-xl ev-bg-gradient flex items-center justify-center shadow-sm shadow-emerald-200">
                 <FontAwesomeIcon icon={faListCheck} className="text-white text-sm" />
               </div>
               <div>

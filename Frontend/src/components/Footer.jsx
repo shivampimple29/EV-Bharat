@@ -56,7 +56,7 @@ function Footer() {
                 />
                 <div
                   className="relative w-11 h-11 rounded-full
-                                bg-gradient-to-br from-teal-500 to-emerald-400
+                                ev-bg-gradient
                                 flex items-center justify-center
                                 text-white shadow-lg shadow-emerald-900/40
                                 group-hover/logo:scale-110
@@ -98,7 +98,7 @@ function Footer() {
                  bg-slate-800 border border-slate-700/60
                  flex items-center justify-center
                  text-gray-400
-                 hover:bg-gradient-to-br hover:from-teal-500 hover:to-emerald-400
+                 hover-ev-bg-gradient
                  hover:border-transparent
                  hover:text-white hover:scale-110
                  active:scale-95

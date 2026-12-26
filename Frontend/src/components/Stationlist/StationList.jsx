@@ -339,7 +339,7 @@ function StationList() {
           <h1 className="text-[clamp(1.3rem,6.2vw,1.875rem)] sm:text-3xl font-bold text-gray-900 whitespace-nowrap leading-tight">
             EV Charging{" "}
             <span
-              className="bg-gradient-to-br from-teal-500 to-emerald-400
+              className="ev-bg-gradient
                              bg-clip-text text-transparent"
             >
               Stations
@@ -355,7 +355,7 @@ function StationList() {
           {/* Glow ring on focus */}
           <div
             className={`absolute -inset-0.5 rounded-xl
-                          bg-gradient-to-br from-teal-500 to-emerald-400
+                          ev-bg-gradient
                           blur transition-all duration-500 ease-in-out
                           ${searchFocused ? "opacity-40 scale-100" : "opacity-0 scale-95"}`}
           />
@@ -435,7 +435,7 @@ function StationList() {
             onClick={() => setShowMobileFilters(true)}
             className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap cursor-pointer
               ${activeFilterCount > 0
-                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                 : "bg-white text-gray-700 border-gray-200"
               }`}
           >
@@ -452,7 +452,7 @@ function StationList() {
             onClick={() => setAvailable((p) => !p)}
             className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap leading-none cursor-pointer
               ${available
-                ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                 : "bg-white text-gray-600 border-gray-200"
               }`}
           >
@@ -487,7 +487,7 @@ function StationList() {
               onClick={() => setShowMobileFilters(true)}
               className={`text-xs px-4 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer
                 ${activeFilterCount > 0
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                  ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                   : "bg-white text-gray-700 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                 }`}
             >
@@ -505,7 +505,7 @@ function StationList() {
                 onClick={() => setAvailable((p) => !p)}
                 className={`text-xs px-3.5 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 leading-none cursor-pointer
                   ${available
-                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                    ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                     : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                   }`}
               >
@@ -519,7 +519,7 @@ function StationList() {
                 onClick={() => setVerified((p) => !p)}
                 className={`text-xs px-3.5 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 leading-none cursor-pointer
                   ${verified
-                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                    ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                     : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                   }`}
               >
@@ -535,7 +535,7 @@ function StationList() {
                   onChange={(e) => setChargerType(e.target.value)}
                   className={`block h-9 text-xs pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
                     ${chargerType
-                      ? "pl-3.5 bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      ? "pl-3.5 ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                       : "pl-8 bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                     }`}
                 >
@@ -562,7 +562,7 @@ function StationList() {
                   onChange={(e) => setMinPower(e.target.value)}
                   className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
                     ${minPower
-                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                       : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                     }`}
                 >
@@ -586,7 +586,7 @@ function StationList() {
                   onChange={(e) => setMinRating(e.target.value)}
                   className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
                     ${minRating
-                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                       : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                     }`}
                 >
@@ -609,7 +609,7 @@ function StationList() {
                   onChange={(e) => setSortBy(e.target.value)}
                   className={`block h-9 text-xs pl-8 pr-7 rounded-full border font-semibold cursor-pointer appearance-none transition-all duration-200 outline-none shadow-sm leading-none
                     ${sortBy !== "rating"
-                      ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-emerald-200 shadow-md"
+                      ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                       : "bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:shadow-md"
                     }`}
                 >
@@ -757,7 +757,7 @@ function StationList() {
               <button
                 onClick={() => setSearch("")}
                 className="mt-4 px-4 py-2 rounded-xl text-sm font-medium
-                           bg-gradient-to-br from-teal-500 to-emerald-400
+                           ev-bg-gradient
                            text-white shadow-sm
                            hover:shadow-md hover:scale-105 active:scale-95
                            transition-all duration-200"
@@ -828,7 +828,7 @@ function StationList() {
                       onClick={() => setChargerType(opt.value)}
                       className={`px-3.5 h-9 rounded-full text-xs font-semibold border transition-all active:scale-95
                         ${chargerType === opt.value
-                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          ? "ev-bg-gradient text-white border-transparent shadow-sm"
                           : "bg-gray-50 text-gray-600 border-gray-200"
                         }`}
                     >
@@ -856,7 +856,7 @@ function StationList() {
                       onClick={() => setMinPower(opt.value)}
                       className={`px-3.5 h-9 rounded-full text-xs font-semibold border transition-all active:scale-95
                         ${minPower === opt.value
-                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          ? "ev-bg-gradient text-white border-transparent shadow-sm"
                           : "bg-gray-50 text-gray-600 border-gray-200"
                         }`}
                     >
@@ -883,7 +883,7 @@ function StationList() {
                       onClick={() => setMinRating(opt.value)}
                       className={`px-3.5 h-9 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all active:scale-95
                         ${minRating === opt.value
-                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          ? "ev-bg-gradient text-white border-transparent shadow-sm"
                           : "bg-gray-50 text-gray-600 border-gray-200"
                         }`}
                     >
@@ -911,7 +911,7 @@ function StationList() {
                       onClick={() => setSortBy(opt.value)}
                       className={`px-3.5 h-9 rounded-full text-xs font-semibold border transition-all active:scale-95
                         ${sortBy === opt.value
-                          ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                          ? "ev-bg-gradient text-white border-transparent shadow-sm"
                           : "bg-gray-50 text-gray-600 border-gray-200"
                         }`}
                     >
@@ -931,7 +931,7 @@ function StationList() {
                     onClick={() => setAvailable((p) => !p)}
                     className={`px-3.5 h-9 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all active:scale-95
                       ${available
-                        ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                        ? "ev-bg-gradient text-white border-transparent shadow-sm"
                         : "bg-gray-50 text-gray-600 border-gray-200"
                       }`}
                   >
@@ -942,7 +942,7 @@ function StationList() {
                     onClick={() => setVerified((p) => !p)}
                     className={`px-3.5 h-9 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all active:scale-95
                       ${verified
-                        ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent shadow-sm"
+                        ? "ev-bg-gradient text-white border-transparent shadow-sm"
                         : "bg-gray-50 text-gray-600 border-gray-200"
                       }`}
                   >
@@ -964,7 +964,7 @@ function StationList() {
               </button>
               <button
                 onClick={() => setShowMobileFilters(false)}
-                className="flex-1 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-br from-teal-500 to-emerald-400 shadow-md active:scale-95 transition"
+                className="flex-1 py-3 rounded-xl text-sm font-semibold text-white ev-bg-gradient shadow-md active:scale-95 transition"
               >
                 {loading
                   ? "Updating..."
@@ -991,7 +991,7 @@ function StationList() {
             aria-label="Enable location for nearby charging stations"
             className="relative w-full max-w-md bg-white rounded-3xl border border-gray-100 shadow-2xl p-6 sm:p-7 text-center animate-[fadeInUp_0.25s_ease_forwards]"
           >
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-200/70">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl ev-bg-gradient flex items-center justify-center shadow-lg shadow-emerald-200/70">
               <i className="fa-solid fa-location-crosshairs text-white text-xl leading-none" />
             </div>
 
@@ -1005,7 +1005,7 @@ function StationList() {
             <button
               onClick={requestGPS}
               className="mt-6 w-full py-3.5 rounded-xl text-sm font-semibold text-white
-                         bg-gradient-to-br from-teal-500 to-emerald-400
+                         ev-bg-gradient
                          shadow-md shadow-emerald-200/60
                          hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
             >
@@ -1023,7 +1023,7 @@ function StationList() {
                     onClick={() => selectFallbackCity(c)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer active:scale-95
                       ${city === c
-                        ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                        ? "ev-bg-gradient text-white border-transparent"
                         : "bg-gray-50 text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-teal-500"
                       }`}
                   >

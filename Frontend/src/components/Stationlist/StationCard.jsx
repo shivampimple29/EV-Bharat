@@ -44,7 +44,7 @@ function StationCard({ station, onClick }) {
       {/* Gradient hover glow — opacity-only GPU transition */}
       <div
         className="absolute -inset-0.5 rounded-2xl
-                      bg-gradient-to-br from-teal-500 to-emerald-400
+                      ev-bg-gradient
                       blur-md opacity-0 group-hover:opacity-20
                       transition-opacity duration-300 ease-out pointer-events-none"
       />
@@ -62,7 +62,7 @@ function StationCard({ station, onClick }) {
         <div className="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-2xl overflow-hidden pointer-events-none">
           <div
             className="h-full w-full origin-left scale-x-0 group-hover:scale-x-100
-                          bg-gradient-to-r from-teal-500 to-emerald-400
+                          ev-bg-gradient
                           transition-transform duration-300 ease-out will-change-transform"
           />
         </div>

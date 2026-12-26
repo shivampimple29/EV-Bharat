@@ -247,7 +247,7 @@ function StationDetail() {
           <button
             type="button"
             onClick={() => navigate("/stations")}
-            className="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-sm active:scale-95 transition-all cursor-pointer"
+            className="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold ev-bg-gradient text-white shadow-sm active:scale-95 transition-all cursor-pointer"
           >
             Back to Stations
           </button>
@@ -366,7 +366,7 @@ function StationDetail() {
         <div ref={searchBoxRef} className="pointer-events-auto relative group">
           <div
             aria-hidden="true"
-            className="absolute -inset-1 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 blur opacity-0 group-focus-within:opacity-55 group-active:opacity-50 transition-all duration-500 ease-in-out pointer-events-none"
+            className="absolute -inset-1 rounded-full ev-bg-gradient blur opacity-0 group-focus-within:opacity-55 group-active:opacity-50 transition-all duration-500 ease-in-out pointer-events-none"
           />
           <div className="relative flex items-center gap-2 h-12 px-2 rounded-full bg-white/95 backdrop-blur-md shadow-[0_6px_20px_rgba(15,23,42,0.14)] group-focus-within:shadow-2xl group-focus-within:shadow-emerald-900/20 border border-slate-200/70 transition-shadow duration-300">
             <button
@@ -467,7 +467,7 @@ function StationDetail() {
             className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
               ${
                 activeMode === "directions"
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                  ? "ev-bg-gradient text-white border-transparent"
                   : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/70"
               }`}
           >
@@ -484,7 +484,7 @@ function StationDetail() {
             className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
               ${
                 activeMode === "planner"
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                  ? "ev-bg-gradient text-white border-transparent"
                   : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/70"
               }`}
           >
@@ -501,7 +501,7 @@ function StationDetail() {
             className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
               ${
                 activeMode === "book"
-                  ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white border-transparent"
+                  ? "ev-bg-gradient text-white border-transparent"
                   : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/70"
               }`}
           >

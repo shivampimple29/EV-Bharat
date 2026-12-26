@@ -47,7 +47,7 @@ const mkStationDot = () => {
   dot.className = "ev-map-marker";
   dot.dataset.role = "marker-dot";
   dot.style.cssText =
-    "width:32px;height:32px;background:linear-gradient(135deg,#14b8a6,#34d399);border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(20,184,166,0.42);";
+    "width:32px;height:32px;background:linear-gradient(135deg,#14b8a6 0%,#2dd4a8 20%,#18a59b 40%,#0f7a8a 60%,#0e4e73 80%,#0f2557 100%);background-origin:border-box;background-repeat:no-repeat;border:2.5px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(15,37,87,0.35);";
   dot.innerHTML = BOLT_SVG;
   wrapper.appendChild(dot);
   return wrapper;
@@ -777,7 +777,7 @@ const MapView = forwardRef(function MapView(
         <div className="hidden lg:flex items-start gap-2 absolute top-4 right-4 z-20">
           {routeStationCount !== null && (
             <div className="h-10 pl-2 pr-3.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200/70 flex items-center gap-2 text-xs font-semibold text-slate-700">
-              <span className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full ev-bg-gradient flex items-center justify-center shrink-0">
                 <FontAwesomeIcon icon={faBolt} className="text-white text-[10px]" />
               </span>
               <span>{routeStationCount} stops along route</span>
@@ -943,7 +943,7 @@ const MapView = forwardRef(function MapView(
               className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition
                 ${
                   showStylePicker
-                    ? "bg-gradient-to-br from-teal-500 to-emerald-400 text-white shadow-[0_4px_14px_rgba(20,184,166,0.4)]"
+                    ? "ev-bg-gradient text-white shadow-[0_4px_14px_rgba(20,184,166,0.4)]"
                     : "bg-white/95 backdrop-blur-md shadow-[0_4px_14px_rgba(15,23,42,0.16)] border border-slate-200/60"
                 }`}
             >
