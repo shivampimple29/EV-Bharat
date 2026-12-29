@@ -10,10 +10,60 @@ import {
   faUser,
   faChevronDown,
   faArrowRight,
+  faArrowLeft,
   faPhone,
+  faCircleCheck,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { AuthContext } from "../context/AuthContext";
+
+// Official Google 4-color "G" mark (inline SVG — crisp at every zoom, never depends on external CDN)
+function GoogleIcon({ className = "w-[18px] h-[18px]" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
+
+// Dynamically load official Google Identity Services SDK only when user clicks Google button
+function loadGoogleGsiScript() {
+  return new Promise((resolve, reject) => {
+    if (window.google?.accounts?.oauth2) {
+      resolve(window.google);
+      return;
+    }
+    const existing = document.getElementById("google-gsi-sdk");
+    if (existing) {
+      existing.addEventListener("load", () => resolve(window.google));
+      existing.addEventListener("error", () => reject(new Error("Could not load Google Sign-In.")));
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "google-gsi-sdk";
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve(window.google);
+    script.onerror = () => reject(new Error("Could not load Google Sign-In."));
+    document.head.appendChild(script);
+  });
+}
 
 function Auth() {
 
@@ -26,21 +76,125 @@ function Auth() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    getValues,
   } = useForm();
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useContext(AuthContext);
 
   const [isLogin, setIsLogin] = useState(true);
+  const [isForgot, setIsForgot] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
 
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 100);
-    return () => clearTimeout(t);
-  }, []);
+  const redirectAfterAuth = (user) => {
+    setTimeout(() => {
+      const from = location.state?.from?.pathname;
+      if (from) return navigate(from, { replace: true });
+      if (user.role === "user") navigate("/stations");
+      if (user.role === "admin") navigate("/admin");
+      if (user.role === "station_owner") navigate("/add-station");
+    }, 1000);
+  };
+
+  const handleForgotSubmit = async (e) => {
+    e.preventDefault();
+    const targetEmail = forgotEmail.trim();
+    if (!targetEmail) {
+      evToast.error("Please enter your email address.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch(
+        "https://ev-bharat-backend-j5s4.onrender.com/api/auth/forgot-password",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: targetEmail }),
+        }
+      );
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        evToast.error(result.error || "Could not send reset email. Please try again.");
+        return;
+      }
+      setForgotSent(true);
+      evToast.success("If that email is registered, a reset link has been sent.");
+    } catch {
+      evToast.error("Server error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      evToast.error("Google Sign-In is not configured yet. Please add VITE_GOOGLE_CLIENT_ID.");
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      const google = await loadGoogleGsiScript();
+      if (!google?.accounts?.oauth2) {
+        throw new Error("Google Sign-In is unavailable right now.");
+      }
+
+      const selectedRole = getValues("role");
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "openid email profile",
+        callback: async (tokenResponse) => {
+          if (tokenResponse?.error || !tokenResponse?.access_token) {
+            setGoogleLoading(false);
+            if (tokenResponse?.error !== "popup_closed_by_user") {
+              evToast.error("Google sign-in was cancelled.");
+            }
+            return;
+          }
+          try {
+            const res = await fetch(
+              "https://ev-bharat-backend-j5s4.onrender.com/api/auth/google",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  accessToken: tokenResponse.access_token,
+                  role: selectedRole === "station_owner" ? "station_owner" : "user",
+                }),
+              }
+            );
+            const result = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              evToast.error(result.error || "Google sign-in failed.");
+              return;
+            }
+            login(result.user, result.token);
+            evToast.success("Signed in with Google!");
+            redirectAfterAuth(result.user);
+          } catch {
+            evToast.error("Server error. Please try again.");
+          } finally {
+            setGoogleLoading(false);
+          }
+        },
+        error_callback: () => {
+          setGoogleLoading(false);
+        },
+      });
+
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+    } catch (err) {
+      setGoogleLoading(false);
+      evToast.error(err.message || "Could not start Google Sign-In.");
+    }
+  };
 
   const onSubmit = async (data) => {
     if (!data.email || !data.password || !data.role) {
@@ -72,14 +226,7 @@ function Auth() {
 
       login(result.user, result.token);
       evToast.success(isLogin ? "Login Successful!" : "Registration Successful!");
-
-      setTimeout(() => {
-        const from = location.state?.from?.pathname;
-        if (from) return navigate(from, { replace: true });
-        if (result.user.role === "user") navigate("/stations");
-        if (result.user.role === "admin") navigate("/admin");
-        if (result.user.role === "station_owner") navigate("/add-station");
-      }, 1200);
+      redirectAfterAuth(result.user);
 
     } catch (err) {
       evToast.error("Server error. Please try again.");
@@ -185,15 +332,101 @@ function Auth() {
                 </div>
               </div>
               <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
-                {isLogin ? "Welcome Back" : "Create Account"}
+                {isForgot
+                  ? "Forgot Password"
+                  : isLogin
+                    ? "Welcome Back"
+                    : "Create Account"}
               </h2>
-              <p className="text-gray-400 text-sm mt-1">
-                {isLogin
-                  ? "Sign in to your EV Bharat account"
-                  : "Join India's EV charging network"}
+              <p className="text-gray-400 text-sm mt-1 text-center">
+                {isForgot
+                  ? "Enter your email to receive a reset link"
+                  : isLogin
+                    ? "Sign in to your EV Bharat account"
+                    : "Join India's EV charging network"}
               </p>
             </div>
 
+            {isForgot ? (
+              <div className="space-y-4">
+                {forgotSent ? (
+                  <div className="text-center space-y-4 py-2">
+                    <div className="w-12 h-12 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center mx-auto">
+                      <FontAwesomeIcon icon={faCircleCheck} className="ev-icon-gradient text-xl" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-gray-900">Check your inbox</p>
+                      <p className="text-xs text-gray-500 leading-relaxed">
+                        If an account exists for <span className="font-semibold text-gray-700">{forgotEmail}</span>, we sent a password reset link (valid for 15 minutes).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsForgot(false);
+                        setForgotSent(false);
+                        setIsLogin(true);
+                      }}
+                      className="w-full flex items-center justify-center gap-2 ev-bg-gradient text-white py-3 rounded-xl text-sm font-semibold shadow-md shadow-emerald-200 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                    >
+                      <FontAwesomeIcon icon={faArrowLeft} className="text-xs" />
+                      Back to Login
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleForgotSubmit} className="space-y-4">
+                    <div className="relative">
+                      <FontAwesomeIcon
+                        icon={faEnvelope}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"
+                      />
+                      <input
+                        type="email"
+                        placeholder="Registered Email Address"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        className={inputBase}
+                        autoComplete="email"
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full flex items-center justify-center gap-2 ev-bg-gradient text-white py-3 rounded-xl text-sm font-semibold shadow-md shadow-emerald-200 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all cursor-pointer mt-2"
+                    >
+                      {loading ? (
+                        <>
+                          <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          Send Reset Link
+                          <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
+                        </>
+                      )}
+                    </button>
+
+                    <div className="text-center pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsForgot(false);
+                          setForgotSent(false);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-600 hover:text-teal-700 transition-colors cursor-pointer"
+                      >
+                        <FontAwesomeIcon icon={faArrowLeft} className="text-[10px]" />
+                        Back to Login
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            ) : (
+            <>
             {/* Toggle tabs */}
             <div
               className="flex bg-gray-50 border border-gray-200
@@ -299,6 +532,24 @@ function Auth() {
                 </button>
               </div>
 
+              {/* Forgot Password — login mode only */}
+              {isLogin && (
+                <div className="flex justify-end -mt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const typed = getValues("email") || "";
+                      if (typed.includes("@")) setForgotEmail(typed);
+                      setForgotSent(false);
+                      setIsForgot(true);
+                    }}
+                    className="text-xs font-semibold text-teal-600 hover:text-teal-700 transition-colors cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+
               {/* Role */}
               <div className="relative">
                 <FontAwesomeIcon
@@ -353,49 +604,38 @@ function Auth() {
               </button>
             </form>
 
-            {/* Divider
+            {/* Divider */}
             <div className="flex items-center gap-3 my-5">
               <div className="flex-1 h-px bg-gray-100" />
               <span className="text-gray-400 text-xs font-medium">
                 or continue with
               </span>
               <div className="flex-1 h-px bg-gray-100" />
-            </div> */}
+            </div>
 
-            {/* Google
+            {/* Official Google Sign-In button */}
             <button
               type="button"
-              className="w-full flex items-center justify-center gap-2.5
+              onClick={handleGoogleLogin}
+              disabled={googleLoading || loading}
+              className="w-full flex items-center justify-center gap-3
                          border border-gray-200 bg-white
-                         text-gray-700 py-3 rounded-xl text-sm font-medium
+                         text-[#1f1f1f] py-3 rounded-xl text-sm font-medium
                          hover:bg-gray-50 hover:border-gray-300
-                         hover:scale-[1.02] active:scale-95
-                         transition-all duration-200 mb-3
-                         shadow-sm"
+                         hover:shadow-md active:scale-[0.99]
+                         disabled:opacity-60 disabled:cursor-not-allowed
+                         transition-all duration-200 shadow-sm cursor-pointer"
+              style={{ fontFamily: "'Roboto', 'Poppins', sans-serif" }}
             >
-              <img
-                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                alt="Google"
-                className="w-4 h-4"
-              />
-              Sign in with Google
+              {googleLoading ? (
+                <div className="w-4 h-4 rounded-full border-2 border-gray-200 border-t-[#4285F4] animate-spin" />
+              ) : (
+                <GoogleIcon />
+              )}
+              <span>{isLogin ? "Sign in with Google" : "Sign up with Google"}</span>
             </button>
-
-            Guest
-            <button
-              type="button"
-              onClick={guestLogin}
-              className="w-full flex items-center justify-center gap-2
-                         border border-dashed border-gray-200
-                         text-gray-400 py-3 rounded-xl text-sm font-medium
-                         hover:border-emerald-300 hover:text-teal-500
-                         hover:bg-emerald-50 hover:scale-[1.02]
-                         active:scale-95
-                         transition-all duration-200"
-            >
-              <FontAwesomeIcon icon={faUserSecret} className="text-xs" />
-              Continue as Guest
-            </button> */}
+            </>
+            )}
           </div>
         </div>
       </div>

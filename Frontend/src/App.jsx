@@ -18,6 +18,7 @@ import FAQ from "./components/landing_page/FAQ";
 /* Lazy-loaded routes (keeps mapbox-gl and secondary pages out of the initial / bundle!) */
 const Auth = lazy(() => import("./components/Auth"));
 const Login = lazy(() => import("./components/Login"));
+const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const StationList = lazy(() => import("./components/Stationlist/StationList"));
 const StationDetail = lazy(() => import("./components/Stationlist/StationDetail"));
 const UserProfile = lazy(() => import("./components/After login/User/UserProfile"));
@@ -79,6 +80,7 @@ function App() {
         {/* ── Auth (public) ── */}
         <Route path="/auth" element={<Auth />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* ── Stations (logged in only) ── */}
         <Route path="/stations" element={
