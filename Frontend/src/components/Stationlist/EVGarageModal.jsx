@@ -123,7 +123,7 @@ function EVGarageLobby({ profile, onClose, onConfirm }) {
                       handleSelectPreset(first);
                     }
                   }}
-                  className={`py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
                       ? "ev-bg-gradient text-white shadow-sm"
                       : "text-slate-600 hover:text-slate-900"

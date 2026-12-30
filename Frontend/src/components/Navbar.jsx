@@ -300,9 +300,9 @@ function Navbar() {
                       <p className="text-sm font-semibold text-gray-800 truncate">{user.name}</p>
                       <span className={`inline-block text-xs px-2 py-0.5 rounded-full font-medium mt-1
                         ${user.role === "admin"
-                          ? "bg-purple-50 text-purple-600"
+                          ? "bg-[#0f2557]/5 text-[#0f2557]"
                           : user.role === "station_owner"
-                            ? "bg-blue-50 text-blue-600"
+                            ? "bg-teal-50 text-[#0f7a8a]"
                             : "bg-emerald-50 text-teal-500"
                         }`}>
                         {user.role === "station_owner" ? "Station Owner" : user.role.charAt(0).toUpperCase() + user.role.slice(1)}

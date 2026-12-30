@@ -145,7 +145,7 @@ function AddStation() {
               💡 Open Google Maps → right-click your location → copy coordinates
             </p>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input placeholder="City" className={inputCls} {...register("city")} />
               <input placeholder="State" className={inputCls} {...register("state")} />
               <input placeholder="Country" defaultValue="India"

@@ -302,14 +302,14 @@ function UserProfile() {
             { label: "Hours", value: `${driverStats.totalHours}h`, skel: "w-12" },
             { label: "Stations", value: `${driverStats.uniqueStations}`, skel: "w-10" },
           ].map((stat) => (
-            <div key={stat.label} className={`${PROFILE_THEME.card} px-3.5 py-3.5`}>
-              <p className={`text-[10px] font-semibold uppercase tracking-[0.1em] ${PROFILE_THEME.inkMuted} truncate`}>
+            <div key={stat.label} className={`${PROFILE_THEME.card} px-2.5 sm:px-3.5 py-3 sm:py-3.5`}>
+              <p className={`text-[10px] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] ${PROFILE_THEME.inkMuted} truncate`}>
                 {stat.label}
               </p>
               {statsLoading ? (
                 <div className={`h-6 ${stat.skel} rounded-md bg-slate-100 animate-pulse mt-1.5`} />
               ) : (
-                <p className={`text-lg font-bold ${PROFILE_THEME.inkPrimary} mt-1 tabular-nums leading-none`}>
+                <p className={`text-base sm:text-lg font-bold ${PROFILE_THEME.inkPrimary} mt-1 tabular-nums leading-none`}>
                   {stat.value}
                 </p>
               )}

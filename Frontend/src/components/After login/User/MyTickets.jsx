@@ -758,7 +758,7 @@ export default function MyTickets() {
 
       {/* ── Crisp Floating 4-Column Filter Bar (Obsidian active tab echoes the EV Pass!) ── */}
       <div className="sticky top-0 z-10 bg-slate-50/90 backdrop-blur-md border-b border-slate-200/50 px-4 py-3">
-        <div className="max-w-2xl mx-auto grid grid-cols-4 gap-2">
+        <div className="max-w-2xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-2">
           {[
             { key: "all", label: "All", countTone: "text-slate-500" },
             { key: "paid", label: "Confirmed", countTone: "text-teal-600" },
@@ -772,13 +772,13 @@ export default function MyTickets() {
                 type="button"
                 onClick={() => setFilter(key)}
                 aria-pressed={active}
-                className={`py-2.5 px-1 rounded-xl text-center border transition-all active:scale-[0.97] cursor-pointer ${
+                className={`py-2.5 px-0.5 sm:px-1 rounded-xl text-center border transition-all active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-gradient-to-br from-[#0b1220] to-[#1a2436] text-white border-transparent shadow-md shadow-slate-900/15"
                     : "bg-white text-slate-600 border-slate-200/80 shadow-[0_2px_8px_rgba(15,23,42,0.03)] hover:border-slate-300"
                 }`}
               >
-                <span className="block text-[11px] font-semibold leading-none">{label}</span>
+                <span className="block text-[10px] sm:text-[11px] font-semibold leading-none whitespace-nowrap tracking-tight sm:tracking-normal">{label}</span>
                 <span
                   className={`block text-[10px] font-bold mt-1 tabular-nums leading-none ${
                     active ? "text-emerald-300" : countTone

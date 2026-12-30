@@ -50,9 +50,17 @@ function StationList() {
   const [visibleDesktopKeys, setVisibleDesktopKeys] = useState(() =>
     DESKTOP_FILTER_SLOTS.map((s) => s.key)
   );
+  const [showMobileAvailable, setShowMobileAvailable] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 400 : false
+  );
   const desktopBarRef = useRef(null);
   const desktopFiltersBtnRef = useRef(null);
   const desktopLocationBtnRef = useRef(null);
+  const mobileBarRef = useRef(null);
+  const mobileFiltersBtnRef = useRef(null);
+  const mobileAvailableBtnRef = useRef(null);
+  const mobileLocationBtnRef = useRef(null);
+  const mobileAvailableWidthRef = useRef(134);
 
   const activeFilterCount =
     (chargerType ? 1 : 0) +
@@ -103,6 +111,38 @@ function StationList() {
     window.addEventListener("resize", recalc);
     return () => window.removeEventListener("resize", recalc);
   }, [activeFilterCount, city, locationStatus]);
+
+  // Measure actual mobile toolbar width so Filters + Available Now + Location stay on ONE row (justify-start)
+  // and cleanly hide "Available Now" (still inside Filters) whenever all 3 full labels wouldn't fit.
+  useEffect(() => {
+    const el = mobileBarRef.current;
+    if (!el) return;
+
+    const recalcMobile = () => {
+      const barWidth = el.clientWidth;
+      if (barWidth === 0) return; // hidden on >= 640px
+      const filtersW = mobileFiltersBtnRef.current?.offsetWidth || (activeFilterCount > 0 ? 104 : 84);
+      const locationW = mobileLocationBtnRef.current?.offsetWidth || 108;
+      if (mobileAvailableBtnRef.current?.offsetWidth) {
+        mobileAvailableWidthRef.current = mobileAvailableBtnRef.current.offsetWidth;
+      }
+      // Full "Available Now" pill width + two 8px gaps + 8px safety buffer (hysteresis-free)
+      const availableW = mobileAvailableWidthRef.current;
+      const needed = filtersW + availableW + locationW + 24;
+      setShowMobileAvailable(barWidth >= needed);
+    };
+
+    recalcMobile();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(recalcMobile);
+      ro.observe(el);
+      if (mobileFiltersBtnRef.current) ro.observe(mobileFiltersBtnRef.current);
+      if (mobileLocationBtnRef.current) ro.observe(mobileLocationBtnRef.current);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", recalcMobile);
+    return () => window.removeEventListener("resize", recalcMobile);
+  }, [activeFilterCount, city, locationStatus, userLoc]);
 
   const resetFilters = () => {
     setChargerType("");
@@ -332,7 +372,7 @@ function StationList() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-14 px-6">
+    <div className="min-h-screen bg-gray-50 py-10 sm:py-14 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
         {/* Heading — stays on a single line across every screen size (including narrow phones) */}
         <div className="mb-8 animate-[fadeInUp_0.4s_ease_forwards]">
@@ -429,11 +469,15 @@ function StationList() {
           </div>
         </div>
 
-        {/* ── Mobile Toolbar (< 640px): Filters + Available Now + Location ── */}
-        <div className="flex sm:hidden items-center justify-between flex-wrap gap-1.5 mt-4 mb-5">
+        {/* ── Mobile Toolbar (< 640px): ALWAYS single row, flex-start; hides "Available Now" if narrow ── */}
+        <div
+          ref={mobileBarRef}
+          className="flex sm:hidden items-center justify-start flex-nowrap gap-2 mt-4 mb-5 overflow-hidden py-1 -my-1"
+        >
           <button
+            ref={mobileFiltersBtnRef}
             onClick={() => setShowMobileFilters(true)}
-            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap cursor-pointer
+            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer
               ${activeFilterCount > 0
                 ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
                 : "bg-white text-gray-700 border-gray-200"
@@ -448,24 +492,28 @@ function StationList() {
             )}
           </button>
 
-          <button
-            onClick={() => setAvailable((p) => !p)}
-            className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap leading-none cursor-pointer
-              ${available
-                ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
-                : "bg-white text-gray-600 border-gray-200"
-              }`}
-          >
-            <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
-            <span>Available Now</span>
-          </button>
+          {showMobileAvailable && (
+            <button
+              ref={mobileAvailableBtnRef}
+              onClick={() => setAvailable((p) => !p)}
+              className={`text-xs px-3 h-9 rounded-full border font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 leading-none cursor-pointer
+                ${available
+                  ? "ev-bg-gradient text-white border-transparent shadow-emerald-200 shadow-md"
+                  : "bg-white text-gray-600 border-gray-200"
+                }`}
+            >
+              <i className={`fa-solid fa-circle-check text-[11px] leading-none ${available ? "ev-icon-css-white" : "ev-icon-css-gradient"}`} />
+              <span>Available Now</span>
+            </button>
+          )}
 
           <button
+            ref={mobileLocationBtnRef}
             onClick={() => setShowLocationCard(true)}
-            className="text-xs px-3 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-teal-500 font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+            className="text-xs px-3 h-9 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-emerald-300 hover:text-teal-500 font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 whitespace-nowrap min-w-0 shrink cursor-pointer"
           >
-            <i className="fa-solid fa-location-crosshairs text-[11px] ev-icon-css-gradient leading-none" />
-            <span className="max-w-[96px] truncate">
+            <i className="fa-solid fa-location-crosshairs text-[11px] ev-icon-css-gradient leading-none shrink-0" />
+            <span className="truncate max-w-[120px]">
               {locationStatus === "granted" && userLoc
                 ? "Near You"
                 : city
@@ -643,10 +691,10 @@ function StationList() {
 
         {/* Count row */}
         <div
-          className="flex items-center justify-between flex-wrap gap-2 mb-6 pt-1
+          className="flex items-center justify-between flex-nowrap gap-2 mb-6 pt-1
                         animate-[fadeInUp_0.5s_ease_forwards]"
         >
-          <p className="text-gray-400 text-sm">
+          <p className="text-gray-400 text-sm truncate min-w-0">
             Showing{" "}
             <span className="ev-text-gradient font-semibold">
               {filteredStations.length}
@@ -663,7 +711,7 @@ function StationList() {
           {activeFilterCount > 0 && (
             <button
               onClick={resetFilters}
-              className="text-xs font-semibold text-rose-500 hover:text-rose-600 inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-rose-500 hover:text-rose-600 inline-flex items-center gap-1 shrink-0 whitespace-nowrap cursor-pointer"
             >
               <i className="fa-solid fa-xmark text-[11px] leading-none" />
               Clear filters

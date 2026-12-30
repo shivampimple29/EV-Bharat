@@ -168,7 +168,7 @@ function ManageStations() {
             />
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#14b8a6]/15 shadow-sm">
+          <div className="grid grid-cols-4 gap-1 sm:gap-1.5 bg-white p-1 sm:p-1.5 rounded-2xl border border-[#14b8a6]/15 shadow-sm">
             {STATUS_TABS.map((tab) => {
               const active = statusFilter === tab.key;
               return (
@@ -179,7 +179,7 @@ function ManageStations() {
                     setStatusFilter(tab.key);
                     setPage(1);
                   }}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`py-2 px-1 sm:px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     active
                       ? "ev-bg-gradient text-white shadow-sm"
                       : "text-[#0f7a8a] hover:bg-[#14b8a6]/10"

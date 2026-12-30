@@ -553,7 +553,7 @@ export default function BookingSection({ station, embedded = false, onClose = nu
             <FontAwesomeIcon icon={faClock} className="mr-1.5 ev-icon-gradient" />Time Slot
           </label>
           {availableSlots.length > 0 ? (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 min-[360px]:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5">
               {availableSlots.map((slot) => (
                 <button
                   key={slot.label}

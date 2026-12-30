@@ -52,7 +52,7 @@ function StationCard({ station, onClick }) {
       {/* Card */}
       <div
         className="relative bg-white rounded-2xl border border-gray-200
-                      px-5 py-4 shadow-sm
+                      px-4 sm:px-5 py-4 shadow-sm
                       group-hover:shadow-xl group-hover:shadow-emerald-100/60
                       group-hover:border-emerald-200
                       group-hover:-translate-y-0.5
@@ -99,7 +99,7 @@ function StationCard({ station, onClick }) {
             </p>
 
             {/* Spec Row — single left-aligned horizontal row (compact +N on mobile, full list on desktop) */}
-            <div className="flex items-center justify-start flex-nowrap gap-5 mt-3.5 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-700">
+            <div className="flex items-center justify-start flex-nowrap gap-3 sm:gap-5 mt-3.5 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-700">
               {primaryConnector && (
                 <span className="inline-flex items-center gap-1.5 min-w-0">
                   <FontAwesomeIcon

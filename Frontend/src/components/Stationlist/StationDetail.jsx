@@ -838,11 +838,11 @@ function StationDetail() {
         </div>
 
         {/* Evenly spaced full-width 3-pill action bar */}
-        <div className="pointer-events-auto grid grid-cols-3 gap-2 mt-2">
+        <div className="pointer-events-auto grid grid-cols-3 gap-1.5 sm:gap-2 mt-2">
           <button
             type="button"
             onClick={handleStartDirections}
-            className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
+            className={`h-8 px-1.5 sm:px-2 rounded-full text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap min-w-0
               ${
                 activeMode === "directions"
                   ? "ev-bg-gradient text-white border-transparent"
@@ -859,7 +859,7 @@ function StationDetail() {
           <button
             type="button"
             onClick={() => handleSetMode("planner")}
-            className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
+            className={`h-8 px-1.5 sm:px-2 rounded-full text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap min-w-0
               ${
                 activeMode === "planner"
                   ? "ev-bg-gradient text-white border-transparent"
@@ -876,7 +876,7 @@ function StationDetail() {
           <button
             type="button"
             onClick={() => handleSetMode("book")}
-            className={`h-8 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap
+            className={`h-8 px-1.5 sm:px-2 rounded-full text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.12)] border transition active:scale-95 whitespace-nowrap min-w-0
               ${
                 activeMode === "book"
                   ? "ev-bg-gradient text-white border-transparent"
