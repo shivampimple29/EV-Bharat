@@ -42,7 +42,7 @@ async function sendPasswordResetEmail({ to, name = "EV Driver", resetUrl }) {
 
   // Option 1: Brevo HTTP API (HTTPS :443 — works on Render Free tier with verified Gmail sender)
   if (process.env.BREVO_API_KEY) {
-    const senderEmail = process.env.BREVO_SENDER_EMAIL || "evbharatin@gmail.com";
+    const senderEmail = process.env.BREVO_SENDER_EMAIL || "evbharatind@gmail.com";
     const senderName = process.env.BREVO_SENDER_NAME || "EV Bharat";
     try {
       await axios.post(

@@ -40,10 +40,10 @@ const NotFound = lazy(() => import("./components/NotFound"));
 
 function useHideChrome() {
   const isStationMapPage = Boolean(useMatch("/stations/:id"));
-  const isAuthPage = Boolean(
-    useMatch("/auth") || useMatch("/login") || useMatch("/reset-password")
-  );
-  return isStationMapPage || isAuthPage;
+  const isAuthRoute = Boolean(useMatch("/auth"));
+  const isLoginRoute = Boolean(useMatch("/login"));
+  const isResetRoute = Boolean(useMatch("/reset-password"));
+  return isStationMapPage || isAuthRoute || isLoginRoute || isResetRoute;
 }
 
 function ConditionalNavbar() {
