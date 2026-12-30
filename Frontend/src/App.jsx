@@ -38,15 +38,21 @@ const TermsOfService = lazy(() => import("./components/Footer link/TermsOfServic
 const PrivacyPolicy = lazy(() => import("./components/Footer link/PrivacyPolicy"));
 const NotFound = lazy(() => import("./components/NotFound"));
 
-function ConditionalNavbar() {
+function useHideChrome() {
   const isStationMapPage = Boolean(useMatch("/stations/:id"));
-  if (isStationMapPage) return null;
+  const isAuthPage = Boolean(
+    useMatch("/auth") || useMatch("/login") || useMatch("/reset-password")
+  );
+  return isStationMapPage || isAuthPage;
+}
+
+function ConditionalNavbar() {
+  if (useHideChrome()) return null;
   return <Navbar />;
 }
 
 function ConditionalFooter() {
-  const isStationMapPage = Boolean(useMatch("/stations/:id"));
-  if (isStationMapPage) return null;
+  if (useHideChrome()) return null;
   return <Footer />;
 }
 

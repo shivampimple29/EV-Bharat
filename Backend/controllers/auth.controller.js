@@ -6,13 +6,19 @@ const jwt          = require("jsonwebtoken");
 const ExpressError = require("../utils/expressError");
 const { sendPasswordResetEmail } = require("../utils/mailer");
 
-const JWT_SECRET  = process.env.JWT_SECRET || "evbharat_secret_key";
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET environment variable is required.");
+  }
+  return secret;
+};
 const JWT_EXPIRES = "7d";
 const FRONTEND_URL = process.env.FRONTEND_URL || "https://ev-bharat-mu.vercel.app";
 
 const generateToken = (user) => jwt.sign(
   { id: user._id, email: user.email, role: user.role, status: user.status },
-  JWT_SECRET,
+  getJwtSecret(),
   { expiresIn: JWT_EXPIRES }
 );
 
@@ -237,6 +243,12 @@ module.exports.forgotPassword = async (req, res) => {
       resetUrl,
     });
   } catch (mailErr) {
+    // Log safe diagnostics only — never API keys, tokens, or resetUrl
+    console.error(
+      "[mail] Forgot-password send failed:",
+      mailErr.statusCode || 502,
+      mailErr.diagnostic || mailErr.message
+    );
     // Clear token if delivery failed so dead tokens never linger
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;

@@ -1,12 +1,25 @@
 const jwt        = require("jsonwebtoken");
-const JWT_SECRET = process.env.JWT_SECRET || "evbharat_secret_key";
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET environment variable is required.");
+  }
+  return secret;
+};
 
 const verifyTokenString = (token, res, req, next) => {
+  if (!token) {
+    return res.status(401).json({ message: "No token. Access denied." });
+  }
+  let secret;
   try {
-    if (!token) {
-      return res.status(401).json({ message: "No token. Access denied." });
-    }
-    const decoded = jwt.verify(token, JWT_SECRET);
+    secret = getJwtSecret();
+  } catch (err) {
+    console.error("[auth]", err.message);
+    return res.status(500).json({ message: "Server authentication misconfigured." });
+  }
+  try {
+    const decoded = jwt.verify(token, secret);
     if (decoded.status === "banned")    return res.status(403).json({ message: "Account banned." });
     if (decoded.status === "suspended") return res.status(403).json({ message: "Account suspended." });
     req.user = decoded;

@@ -46,8 +46,15 @@ app.use("/api/users",    userRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/health", healthRoutes);
 
+const ExpressError = require("./utils/expressError");
+
 app.use((err, req, res, next) => {
-  const { statusCode = 500, message = "Something went wrong" } = err;
+  const statusCode = err.statusCode || 500;
+  const isOperational = err instanceof ExpressError || statusCode < 500;
+  if (!isOperational) {
+    console.error("[server] Unexpected error:", err.message);
+  }
+  const message = isOperational ? err.message || "Request failed." : "Something went wrong";
   res.status(statusCode).json({ error: message });
 });
 

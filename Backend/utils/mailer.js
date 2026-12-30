@@ -3,13 +3,16 @@ const nodemailer = require("nodemailer");
 
 /**
  * Sends a branded EV-Bharat password reset email.
- * Supports either:
- *   1) RESEND_API_KEY (+ optional RESEND_FROM_EMAIL)
- *   2) SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS (+ optional SMTP_FROM)
- *      (For Gmail: SMTP_USER + 16-char Gmail App Password auto-selects smtp.gmail.com)
+ * Supports (in priority order):
+ *   1) Brevo HTTP API over HTTPS :443 (BREVO_API_KEY + optional BREVO_SENDER_EMAIL / BREVO_SENDER_NAME)
+ *      — Recommended for Render Free tier where outbound SMTP ports (25/465/587) are blocked.
+ *   2) Resend HTTP API over HTTPS :443 (RESEND_API_KEY + optional RESEND_FROM_EMAIL)
+ *   3) SMTP fallback (SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS + optional SMTP_FROM)
+ *      — Works locally or on paid Render instances.
  * Returns { sent: true, provider } on success, or throws if unconfigured / failed.
  */
 async function sendPasswordResetEmail({ to, name = "EV Driver", resetUrl }) {
+  const safeName = String(name || "EV Driver").replace(/[<>&"]/g, "");
   const subject = "Reset your EV Bharat password";
   const html = `
     <div style="font-family:Poppins,Arial,sans-serif;background:#f8fafc;padding:32px 16px;">
@@ -18,7 +21,7 @@ async function sendPasswordResetEmail({ to, name = "EV Driver", resetUrl }) {
         <div style="padding:28px 28px 24px;">
           <h2 style="margin:0 0 8px;color:#0b1220;font-size:20px;font-weight:700;">Reset your password</h2>
           <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
-            Hi ${String(name).replace(/[<>&"]/g, "")}, we received a request to reset your EV Bharat account password.
+            Hi ${safeName}, we received a request to reset your EV Bharat account password.
             Click the button below to choose a new password. This link expires in <strong>15 minutes</strong>.
           </p>
           <a href="${resetUrl}"
@@ -37,18 +40,64 @@ async function sendPasswordResetEmail({ to, name = "EV Driver", resetUrl }) {
   `;
   const text = `Reset your EV Bharat password (valid for 15 minutes): ${resetUrl}`;
 
-  // Option 1: Resend HTTP API
-  if (process.env.RESEND_API_KEY) {
-    const from = process.env.RESEND_FROM_EMAIL || "EV Bharat <onboarding@resend.dev>";
-    await axios.post(
-      "https://api.resend.com/emails",
-      { from, to: [to], subject, html, text },
-      { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` } }
-    );
-    return { sent: true, provider: "resend" };
+  // Option 1: Brevo HTTP API (HTTPS :443 — works on Render Free tier with verified Gmail sender)
+  if (process.env.BREVO_API_KEY) {
+    const senderEmail = process.env.BREVO_SENDER_EMAIL || "evbharatin@gmail.com";
+    const senderName = process.env.BREVO_SENDER_NAME || "EV Bharat";
+    try {
+      await axios.post(
+        "https://api.brevo.com/v3/smtp/email",
+        {
+          sender: { name: senderName, email: senderEmail },
+          to: [{ email: to, name: String(name || "EV Driver") }],
+          subject,
+          htmlContent: html,
+          textContent: text,
+        },
+        {
+          headers: {
+            "api-key": process.env.BREVO_API_KEY.trim(),
+            "content-type": "application/json",
+            accept: "application/json",
+          },
+          timeout: 12000,
+        }
+      );
+      return { sent: true, provider: "brevo" };
+    } catch (apiErr) {
+      const status = apiErr.response?.status;
+      const providerMsg = apiErr.response?.data?.message || apiErr.message || "Brevo delivery failed.";
+      const err = new Error("Could not send password reset email. Please try again later.");
+      err.statusCode = 502;
+      err.diagnostic = `brevo HTTP ${status || "error"}: ${providerMsg}`;
+      throw err;
+    }
   }
 
-  // Option 2: SMTP via Nodemailer (Gmail App Password, Brevo, Outlook, etc.)
+  // Option 2: Resend HTTP API (HTTPS :443)
+  if (process.env.RESEND_API_KEY) {
+    const from = process.env.RESEND_FROM_EMAIL || "EV Bharat <onboarding@resend.dev>";
+    try {
+      await axios.post(
+        "https://api.resend.com/emails",
+        { from, to: [to], subject, html, text },
+        {
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}` },
+          timeout: 12000,
+        }
+      );
+      return { sent: true, provider: "resend" };
+    } catch (apiErr) {
+      const status = apiErr.response?.status;
+      const providerMsg = apiErr.response?.data?.message || apiErr.message || "Resend delivery failed.";
+      const err = new Error("Could not send password reset email. Please try again later.");
+      err.statusCode = 502;
+      err.diagnostic = `resend HTTP ${status || "error"}: ${providerMsg}`;
+      throw err;
+    }
+  }
+
+  // Option 3: SMTP via Nodemailer (local dev or paid Render instances)
   const smtpUser = process.env.SMTP_USER;
   const smtpPass = process.env.SMTP_PASS;
   const smtpHost = process.env.SMTP_HOST || (smtpUser?.includes("@gmail.com") ? "smtp.gmail.com" : "");
@@ -60,10 +109,20 @@ async function sendPasswordResetEmail({ to, name = "EV Driver", resetUrl }) {
       port: smtpPort,
       secure: smtpPort === 465,
       auth: { user: smtpUser, pass: smtpPass },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 12000,
     });
     const from = process.env.SMTP_FROM || `"EV Bharat" <${smtpUser}>`;
-    await transporter.sendMail({ from, to, subject, html, text });
-    return { sent: true, provider: "smtp" };
+    try {
+      await transporter.sendMail({ from, to, subject, html, text });
+      return { sent: true, provider: "smtp" };
+    } catch (smtpErr) {
+      const err = new Error("Could not send password reset email. Please try again later.");
+      err.statusCode = 502;
+      err.diagnostic = `smtp ${smtpErr.code || "error"}: ${smtpErr.message}`;
+      throw err;
+    }
   }
 
   const err = new Error("Password reset email service is not configured on the server yet.");

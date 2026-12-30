@@ -8,8 +8,8 @@ function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const token = searchParams.get("token") || "";
-  const email = searchParams.get("email") || "";
+  const [token] = useState(() => searchParams.get("token") || "");
+  const [email] = useState(() => searchParams.get("email") || "");
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -20,6 +20,10 @@ function ResetPassword() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    // Scrub sensitive reset token and email from URL bar / browser history
+    if (window.location.search) {
+      window.history.replaceState({}, "", "/reset-password");
+    }
     const t = setTimeout(() => setVisible(true), 80);
     return () => clearTimeout(t);
   }, []);
@@ -73,7 +77,7 @@ function ResetPassword() {
   return (
     <div
       className="min-h-screen flex items-center justify-center
-                 bg-slate-950 px-4 relative overflow-hidden
+                 bg-slate-950 px-4 py-8 relative overflow-hidden
                  [background-image:linear-gradient(to_right,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)]
                  [background-size:72px_72px]"
     >
@@ -91,12 +95,17 @@ function ResetPassword() {
           <div className="h-1 w-full ev-bg-gradient" />
           <div className="p-8">
             <div className="flex flex-col items-center mb-7">
-              <div className="relative mb-4">
-                <div className="absolute inset-0 rounded-full bg-emerald-300/20 blur-md" />
-                <div className="relative w-14 h-14 rounded-full ev-bg-gradient flex items-center justify-center shadow-lg shadow-emerald-200">
+              <Link
+                to="/"
+                title="Back to EV Bharat Home"
+                aria-label="Back to EV Bharat Home"
+                className="relative mb-4 group cursor-pointer"
+              >
+                <div className="absolute inset-0 rounded-full bg-emerald-300/20 blur-md group-hover:bg-emerald-300/35 transition-colors" />
+                <div className="relative w-14 h-14 rounded-full ev-bg-gradient flex items-center justify-center shadow-lg shadow-emerald-200 group-hover:scale-105 transition-transform duration-200">
                   <FontAwesomeIcon icon={faBolt} className="text-white text-xl" />
                 </div>
-              </div>
+              </Link>
               <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
                 Set New Password
               </h2>

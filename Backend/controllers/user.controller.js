@@ -19,7 +19,7 @@ module.exports.getAllUsers = async (req, res) => {
   if (status.trim()) filter.status = status;
 
   const [users, total] = await Promise.all([
-    User.find(filter).select("-password").skip(skip).limit(limit).sort({ createdAt: -1 }),
+    User.find(filter).select("-password -resetPasswordToken -resetPasswordExpires").skip(skip).limit(limit).sort({ createdAt: -1 }),
     User.countDocuments(filter),
   ]);
 
@@ -34,7 +34,7 @@ module.exports.getAllUsers = async (req, res) => {
 
 // ── GET USER BY ID (admin) ──
 module.exports.getUserById = async (req, res) => {
-  const user = await User.findById(req.params.id).select("-password");
+  const user = await User.findById(req.params.id).select("-password -resetPasswordToken -resetPasswordExpires");
   if (!user) throw new ExpressError(404, "User not found.");
   res.status(200).json({ success: true, user });
 };
