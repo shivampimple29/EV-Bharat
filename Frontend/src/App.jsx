@@ -38,12 +38,17 @@ const TermsOfService = lazy(() => import("./components/Footer link/TermsOfServic
 const PrivacyPolicy = lazy(() => import("./components/Footer link/PrivacyPolicy"));
 const NotFound = lazy(() => import("./components/NotFound"));
 
-function useHideChrome() {
-  const isStationMapPage = Boolean(useMatch("/stations/:id"));
+function useAuthPage() {
   const isAuthRoute = Boolean(useMatch("/auth"));
   const isLoginRoute = Boolean(useMatch("/login"));
   const isResetRoute = Boolean(useMatch("/reset-password"));
-  return isStationMapPage || isAuthRoute || isLoginRoute || isResetRoute;
+  return isAuthRoute || isLoginRoute || isResetRoute;
+}
+
+function useHideChrome() {
+  const isStationMapPage = Boolean(useMatch("/stations/:id"));
+  const isAuthPage = useAuthPage();
+  return isStationMapPage || isAuthPage;
 }
 
 function ConditionalNavbar() {
@@ -54,6 +59,11 @@ function ConditionalNavbar() {
 function ConditionalFooter() {
   if (useHideChrome()) return null;
   return <Footer />;
+}
+
+function ConditionalChatbot() {
+  if (useAuthPage()) return null;
+  return <Chatbot />;
 }
 
 function App() {
@@ -76,7 +86,7 @@ function App() {
       <EVToastContainer />
       <ScrollToTop />
       <ConditionalNavbar />
-      <Chatbot />
+      <ConditionalChatbot />
 
       <Suspense fallback={<EVLoader fullScreen label="Loading..." className="bg-[#f8fafc]" />}>
         <Routes>

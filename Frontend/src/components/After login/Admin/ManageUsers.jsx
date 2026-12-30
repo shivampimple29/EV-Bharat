@@ -121,8 +121,8 @@ function ManageUsers() {
 
   const roleBadge = (role) => {
     const map = {
-      admin:         "bg-purple-50 text-purple-600 border-purple-200",
-      station_owner: "bg-blue-50 text-blue-600 border-blue-200",
+      admin:         "bg-[#0f2557]/5 text-[#0f2557] border-[#0f2557]/20",
+      station_owner: "bg-teal-50 text-[#0f7a8a] border-[#14b8a6]/30",
       user:          "bg-gray-50 text-gray-500 border-gray-200",
     };
     return map[role] || "bg-gray-50 text-gray-500 border-gray-200";
@@ -188,7 +188,7 @@ function ManageUsers() {
             <FontAwesomeIcon icon={faArrowLeft} className="text-gray-500 text-sm" />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-sm shadow-blue-200">
+            <div className="w-9 h-9 rounded-xl ev-bg-gradient flex items-center justify-center shadow-sm shadow-[#0f2557]/20">
               <FontAwesomeIcon icon={faUsers} className="text-white text-sm" />
             </div>
             <div>
@@ -208,7 +208,7 @@ function ManageUsers() {
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl
-                outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all"
+                outline-none focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/15 transition-all"
             />
           </div>
           <div className="relative">
@@ -217,7 +217,7 @@ function ManageUsers() {
               value={roleFilter}
               onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
               className="pl-10 pr-8 py-2.5 text-sm bg-white border border-gray-200 rounded-xl
-                outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all appearance-none cursor-pointer"
+                outline-none focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/15 transition-all appearance-none cursor-pointer"
             >
               <option value="">All Roles</option>
               <option value="user">User</option>
@@ -231,7 +231,7 @@ function ManageUsers() {
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
               className="pl-10 pr-8 py-2.5 text-sm bg-white border border-gray-200 rounded-xl
-                outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all appearance-none cursor-pointer"
+                outline-none focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/15 transition-all appearance-none cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="active">Active</option>
@@ -266,7 +266,7 @@ function ManageUsers() {
                         {/* User info */}
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-xs font-bold shadow-sm shadow-blue-100">
+                            <div className="w-8 h-8 rounded-xl ev-bg-gradient flex items-center justify-center text-white text-xs font-bold shadow-sm shadow-[#0f2557]/15">
                               {avatar(u.name)}
                             </div>
                             <div>
@@ -300,7 +300,7 @@ function ManageUsers() {
                               onChange={(e) => handleRoleChange(u._id, e.target.value)}
                               disabled={!!actionLoading}
                               className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-gray-50
-                                focus:border-blue-400 outline-none transition-all cursor-pointer disabled:opacity-40"
+                                focus:border-[#14b8a6] outline-none transition-all cursor-pointer disabled:opacity-40"
                             >
                               <option value="user">User</option>
                               <option value="station_owner">Owner</option>
@@ -362,7 +362,7 @@ function ManageUsers() {
                   <div key={u._id} className="p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-sm font-bold">
+                        <div className="w-9 h-9 rounded-xl ev-bg-gradient flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-[#0f2557]/15">
                           {avatar(u.name)}
                         </div>
                         <div>
@@ -420,7 +420,7 @@ function ManageUsers() {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
               className="w-9 h-9 rounded-xl border border-gray-200 bg-white flex items-center justify-center
-                hover:bg-blue-50 hover:border-blue-200 disabled:opacity-40 transition-all"
+                hover:bg-teal-50 hover:border-[#14b8a6]/30 disabled:opacity-40 transition-all"
             >
               <FontAwesomeIcon icon={faChevronLeft} className="text-gray-500 text-xs" />
             </button>
@@ -429,7 +429,7 @@ function ManageUsers() {
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
               className="w-9 h-9 rounded-xl border border-gray-200 bg-white flex items-center justify-center
-                hover:bg-blue-50 hover:border-blue-200 disabled:opacity-40 transition-all"
+                hover:bg-teal-50 hover:border-[#14b8a6]/30 disabled:opacity-40 transition-all"
             >
               <FontAwesomeIcon icon={faChevronRight} className="text-gray-500 text-xs" />
             </button>
