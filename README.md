@@ -121,6 +121,14 @@ It is not intended for commercial deployment.
 
 ---
 
+## 📄 License
+
+Copyright © 2026 **Shivam Pimple, Aryan Patil, Sayed Shahroz, and Tanish Sawant**. **All Rights Reserved.**
+
+This repository is publicly viewable solely for portfolio, demonstration, and verification purposes — it is **not** open source. Copying, modifying, redistributing, deploying, or claiming any part of this project as your own without written permission is prohibited. See the [LICENSE](./LICENSE) file for full terms.
+
+---
+
 ## 📌 Conclusion
 
 EV Bharat demonstrates the ability to build and deploy a real-world full-stack platform with:
