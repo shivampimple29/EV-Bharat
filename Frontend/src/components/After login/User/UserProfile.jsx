@@ -36,7 +36,7 @@ const PROFILE_THEME = {
 };
 
 function UserProfile() {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const detailsRef = useRef(null);
   const nameInputRef = useRef(null);
@@ -44,7 +44,7 @@ function UserProfile() {
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState({
     name: user?.name || "",
-    phone: user?.phone || "",
+    phone: user?.phoneNumber || user?.phone || "",
   });
   const [saving, setSaving] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
@@ -65,7 +65,7 @@ function UserProfile() {
   useEffect(() => {
     setForm({
       name: user?.name || "",
-      phone: user?.phone || "",
+      phone: user?.phoneNumber || user?.phone || "",
     });
   }, [user]);
 
@@ -143,14 +143,47 @@ function UserProfile() {
   };
 
   const handleSave = async () => {
+    const cleanName = form.name.trim();
+    const cleanPhone = form.phone.trim();
+
+    if (cleanName.length < 2) {
+      evToast.error("Name must be at least 2 characters.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      evToast.error("Please log in again to update your profile.");
+      return;
+    }
+
     setSaving(true);
     try {
-      // No self-service PATCH endpoint yet on backend — preserve existing behavior cleanly
-      await new Promise((r) => setTimeout(r, 700));
+      const res = await fetch("https://ev-bharat-backend-j5s4.onrender.com/api/users/me", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: cleanName,
+          phoneNumber: cleanPhone,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        evToast.error(data.error || data.message || "Failed to update profile.");
+        return;
+      }
+      if (data.user) {
+        updateUser(data.user);
+      } else {
+        updateUser({ name: cleanName, phoneNumber: cleanPhone });
+      }
       evToast.success("Profile updated.");
       setEditMode(false);
     } catch {
-      evToast.error("Failed to update profile.");
+      evToast.error("Failed to update profile. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -411,7 +444,7 @@ function UserProfile() {
                   type="button"
                   onClick={() => {
                     setEditMode(false);
-                    setForm({ name: user?.name || "", phone: user?.phone || "" });
+                    setForm({ name: user?.name || "", phone: user?.phoneNumber || user?.phone || "" });
                   }}
                   className={`inline-flex items-center gap-1 text-xs font-medium ${PROFILE_THEME.inkMuted} bg-white border border-slate-200/90 hover:border-slate-300 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer`}
                 >
@@ -506,15 +539,15 @@ function UserProfile() {
                     className={PROFILE_THEME.inputClass}
                   />
                 ) : (
-                  <p className={`text-sm font-medium truncate mt-0.5 ${user?.phone ? PROFILE_THEME.inkPrimary : PROFILE_THEME.inkMuted}`}>
-                    {user?.phone || "Not added"}
+                  <p className={`text-sm font-medium truncate mt-0.5 ${(user?.phoneNumber || user?.phone) ? PROFILE_THEME.inkPrimary : PROFILE_THEME.inkMuted}`}>
+                    {user?.phoneNumber || user?.phone || "Not added"}
                   </p>
                 )}
               </div>
-              {!editMode && user?.phone && (
+              {!editMode && (user?.phoneNumber || user?.phone) && (
                 <button
                   type="button"
-                  onClick={() => handleCopy(user.phone, "Phone number", "phone")}
+                  onClick={() => handleCopy(user.phoneNumber || user.phone, "Phone number", "phone")}
                   aria-label="Copy phone number"
                   title="Copy phone number"
                   className={`w-8 h-8 rounded-lg ${PROFILE_THEME.inkMuted} hover:text-[#0b1220] hover:bg-slate-50 flex items-center justify-center shrink-0 transition-colors cursor-pointer`}

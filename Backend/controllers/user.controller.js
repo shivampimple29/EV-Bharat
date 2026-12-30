@@ -149,6 +149,63 @@ const ensureCurrentPeriod = async (userId, period) => {
   );
 };
 
+// ── UPDATE CURRENT USER PROFILE (self-service: name & phoneNumber ONLY) ──
+module.exports.updateMyProfile = async (req, res) => {
+  const user = await User.findById(req.user.id);
+  if (!user) throw new ExpressError(404, "User not found.");
+
+  const hasName = req.body.name !== undefined;
+  const hasPhone = req.body.phoneNumber !== undefined || req.body.phone !== undefined;
+
+  if (!hasName && !hasPhone) {
+    throw new ExpressError(400, "No profile fields provided.");
+  }
+
+  if (hasName) {
+    const cleanName = String(req.body.name || "").trim();
+    if (cleanName.length < 2 || cleanName.length > 80) {
+      throw new ExpressError(400, "Name must be between 2 and 80 characters.");
+    }
+    user.name = cleanName;
+  }
+
+  if (hasPhone) {
+    const rawPhone = req.body.phoneNumber !== undefined ? req.body.phoneNumber : req.body.phone;
+    const cleanPhone = String(rawPhone || "").trim();
+
+    if (!cleanPhone) {
+      if (user.authProvider !== "google") {
+        throw new ExpressError(400, "Phone number is required.");
+      }
+      user.phoneNumber = undefined;
+    } else {
+      if (!/^[+\d][\d\s\-()]{6,19}$/.test(cleanPhone)) {
+        throw new ExpressError(400, "Please enter a valid phone number.");
+      }
+      const existing = await User.findOne({
+        phoneNumber: cleanPhone,
+        _id: { $ne: user._id },
+      }).select("_id");
+      if (existing) {
+        throw new ExpressError(409, "Phone number is already linked to another account.");
+      }
+      user.phoneNumber = cleanPhone;
+    }
+  }
+
+  await user.save();
+
+  const safeUser = await User.findById(user._id).select(
+    "-password -resetPasswordToken -resetPasswordExpires"
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated.",
+    user: safeUser,
+  });
+};
+
 // ── GET CURRENT USER MAP QUOTA ──
 module.exports.getMapQuota = async (req, res) => {
   const { period } = getCurrentPeriodInfo();

@@ -8,11 +8,13 @@ const {
   deleteUser,
   updateUserStatus,
   updateUserRole,
+  updateMyProfile,
   getMapQuota,
   consumeMapQuota,
 } = require("../controllers/user.controller");
 
-// authenticated self-service map quota routes (uniform across ALL roles, MUST be before /:id)
+// authenticated self-service profile & map quota routes (MUST be before /:id)
+router.patch("/me",               protect, wrapAsync(updateMyProfile));
 router.get("/map-quota",          protect, wrapAsync(getMapQuota));
 router.post("/map-quota/consume", protect, wrapAsync(consumeMapQuota));
 
