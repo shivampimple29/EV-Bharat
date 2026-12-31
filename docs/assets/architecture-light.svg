@@ -18,8 +18,8 @@
   </defs>
   <style>
     @keyframes flow { to { stroke-dashoffset: -20; } }
-    .req { stroke: #0f766e; stroke-width: 1.7; fill: none; stroke-dasharray: 5 4; animation: flow 1.8s linear infinite; }
-    .res { stroke: #2563eb; stroke-width: 1.7; fill: none; stroke-dasharray: 5 4; animation: flow 1.8s linear infinite; }
+    .req { stroke: #0f766e; stroke-width: 1.7; fill: none; stroke-dasharray: 6 4; animation: flow 1.1s linear infinite; }
+    .res { stroke: #2563eb; stroke-width: 1.7; fill: none; stroke-dasharray: 6 4; animation: flow 1.1s linear infinite; }
     .lbl { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
     .mono { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; }
   </style>

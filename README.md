@@ -12,7 +12,7 @@
 
 <img src="./docs/images/desktop/hero.png" alt="EV Bharat Desktop Hero Landing Page" width="100%">
 
-<sub><b>Landing Page</b> â€” Full-screen dark hero with city quick-filters, live search bar, and floating EVA assistant trigger.</sub>
+<sub><b>Landing Page</b> — Full-screen dark hero with city quick-filters, live search bar, and floating EVA assistant trigger.</sub>
 
 </div>
 
@@ -27,7 +27,7 @@
       <img src="./docs/images/achievement/colloquium-2k26-winners.jpeg" alt="EV Bharat Team winning Colloquium 2K26 at St. Francis Institute of Technology" width="285">
     </td>
     <td width="63%" align="center" valign="middle">
-      <img src="./docs/assets/achievement-card-dark.svg#gh-dark-mode-only" alt="Colloquium 2K26 Winners â€” Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500"><img src="./docs/assets/achievement-card-light.svg#gh-light-mode-only" alt="Colloquium 2K26 Winners â€” Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
+      <img src="./docs/assets/achievement-card-dark.svg" alt="Colloquium 2K26 Winners — Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
     </td>
   </tr>
 </table>
@@ -38,7 +38,7 @@
 ## Overview
 
 <p align="center">
-  <img src="./docs/assets/overview-dark.svg#gh-dark-mode-only" alt="EV Bharat Platform Overview â€” Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%"><img src="./docs/assets/overview-light.svg#gh-light-mode-only" alt="EV Bharat Platform Overview â€” Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
+  <img src="./docs/assets/overview-dark.svg" alt="EV Bharat Platform Overview — Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
 </p>
 
 ---
@@ -114,7 +114,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
   <tr>
     <td align="center" width="42%" valign="top">
       <img src="./docs/images/components/ev-garage-car.jpeg" alt="Virtual EV Garage - Car Selection" width="229"><br>
-      <sub><b>Vehicle Showroom</b><br>Tata Nexon EV 45 Â· 45 kWh Â· ~325 km Â· CCS2</sub>
+      <sub><b>Vehicle Showroom</b><br>Tata Nexon EV 45 · 45 kWh · ~325 km · CCS2</sub>
     </td>
     <td align="center" width="58%" valign="top">
       <img src="./docs/images/components/ev-garage-color-picker.jpeg" alt="Virtual EV Garage - Gradient Color Ring Picker" width="313"><br>
@@ -127,7 +127,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
 - **Attributes:** Live starting battery slider, Arrow/Vehicle marker toggle, preset kWh/range/connector specs, and instant real-time paint sync to the map.
 
 <details>
-<summary><b>Explore 3 more garage categories</b> â€” Scooter, Bike &amp; Custom EV Builder</summary>
+<summary><b>Explore 3 more garage categories</b> — Scooter, Bike &amp; Custom EV Builder</summary>
 
 <br>
 
@@ -136,11 +136,11 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
   <tr>
     <td align="center" width="33%" valign="top">
       <img src="./docs/images/components/ev-garage-scooter.jpeg" alt="Virtual EV Garage - Scooter Selection" width="219"><br>
-      <sub><b>Scooters</b><br>Ather 450X Â· 3.7 kWh Â· ~105 km Â· LECCS</sub>
+      <sub><b>Scooters</b><br>Ather 450X · 3.7 kWh · ~105 km · LECCS</sub>
     </td>
     <td align="center" width="33%" valign="top">
       <img src="./docs/images/components/ev-garage-bike.jpeg" alt="Virtual EV Garage - Bike Selection" width="219"><br>
-      <sub><b>Bikes</b><br>Ultraviolette F77 Â· 10.3 kWh Â· ~230 km</sub>
+      <sub><b>Bikes</b><br>Ultraviolette F77 · 10.3 kWh · ~230 km</sub>
     </td>
     <td align="center" width="33%" valign="top">
       <img src="./docs/images/components/ev-garage-custom.jpeg" alt="Virtual EV Garage - Custom EV Builder" width="219"><br>
@@ -155,7 +155,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
 ---
 
 ### Slot Booking, Checkout & Digital EV Pass
-End-to-end reservation flowâ€”from choosing an hourly window and paying via UPI or card to receiving a scannable **EV Bharat Pass**.
+End-to-end reservation flow—from choosing an hourly window and paying via UPI or card to receiving a scannable **EV Bharat Pass**.
 
 **1. Pick a Slot &amp; Pay via UPI**
 <div align="center">
@@ -179,7 +179,7 @@ End-to-end reservation flowâ€”from choosing an hourly window and paying via
   <tr>
     <td align="center" width="50%" valign="top">
       <img src="./docs/images/components/payment-card-front.jpeg" alt="Credit/Debit Card Checkout Front View" width="254"><br>
-      <sub><b>Card Front</b><br>Live cardholder &amp; expiry preview (Visa Â· Mastercard Â· RuPay)</sub>
+      <sub><b>Card Front</b><br>Live cardholder &amp; expiry preview (Visa · Mastercard · RuPay)</sub>
     </td>
     <td align="center" width="50%" valign="top">
       <img src="./docs/images/components/payment-card-cvv.jpeg" alt="Credit/Debit Card Checkout Back CVV Flip" width="253"><br>
@@ -189,7 +189,7 @@ End-to-end reservation flowâ€”from choosing an hourly window and paying via
 </table>
 </div>
 
-**3. EV Bharat Pass â€” Before &amp; After Payment**
+**3. EV Bharat Pass — Before &amp; After Payment**
 <div align="center">
 <table>
   <tr>
@@ -205,10 +205,10 @@ End-to-end reservation flowâ€”from choosing an hourly window and paying via
 </table>
 </div>
 
-- **Attributes:** Live `PENDING` â†’ `CONFIRMED` pass transition, copyable Ticket ID, dual **Pass Details / Entry QR** tabs, barcode strip, and one-tap **Directions** or **+ Book Another**.
+- **Attributes:** Live `PENDING` → `CONFIRMED` pass transition, copyable Ticket ID, dual **Pass Details / Entry QR** tabs, barcode strip, and one-tap **Directions** or **+ Book Another**.
 
 <details>
-<summary><b>See additional checkout screens</b> â€” Duration Estimate &amp; Payment Methods</summary>
+<summary><b>See additional checkout screens</b> — Duration Estimate &amp; Payment Methods</summary>
 
 <br>
 
@@ -217,7 +217,7 @@ End-to-end reservation flowâ€”from choosing an hourly window and paying via
   <tr>
     <td align="center" width="49%" valign="top">
       <img src="./docs/images/components/booking-duration-summary.jpeg" alt="Slot Booking Duration and Estimate" width="211"><br>
-      <sub><b>Duration &amp; Estimate</b><br>Charger selection, 1â€“4h duration &amp; dynamic fare</sub>
+      <sub><b>Duration &amp; Estimate</b><br>Charger selection, 1–4h duration &amp; dynamic fare</sub>
     </td>
     <td align="center" width="51%" valign="top">
       <img src="./docs/images/components/payment-methods.jpeg" alt="Payment Method Selection" width="223"><br>
@@ -231,7 +231,7 @@ End-to-end reservation flowâ€”from choosing an hourly window and paying via
 
 ---
 
-### EVA â€” AI Charging Assistant
+### EVA — AI Charging Assistant
 A domain-trained **Rasa NLU** chatbot deployed on **HuggingFace Spaces** that queries the live EV Bharat backend to answer natural-language station questions.
 
 <div align="center">
@@ -350,5 +350,5 @@ This project is built strictly for educational and demonstration purposes as par
 
 <div align="center">
   <br>
-  <img src="./docs/assets/footer-dark.svg#gh-dark-mode-only" alt="EV Bharat â€” Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640"><img src="./docs/assets/footer-light.svg#gh-light-mode-only" alt="EV Bharat â€” Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640">
+  <img src="./docs/assets/footer-dark.svg#gh-dark-mode-only" alt="EV Bharat — Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640"><img src="./docs/assets/footer-light.svg#gh-light-mode-only" alt="EV Bharat — Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640">
 </div>
