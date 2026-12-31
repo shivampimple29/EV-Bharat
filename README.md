@@ -27,7 +27,7 @@
       <img src="./docs/images/achievement/colloquium-2k26-winners.jpeg" alt="EV Bharat Team winning Colloquium 2K26 at St. Francis Institute of Technology" width="285">
     </td>
     <td width="63%" align="center" valign="middle">
-      <img src="./docs/assets/achievement-card-dark.svg" alt="Colloquium 2K26 Winners — Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
+      <img src="./docs/assets/achievement-card-dark.svg#gh-dark-mode-only" alt="Colloquium 2K26 Winners — Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500"><img src="./docs/assets/achievement-card-light.svg#gh-light-mode-only" alt="Colloquium 2K26 Winners — Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
     </td>
   </tr>
 </table>
@@ -38,7 +38,7 @@
 ## Overview
 
 <p align="center">
-  <img src="./docs/assets/overview-dark.svg" alt="EV Bharat Platform Overview — Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
+  <img src="./docs/assets/overview-dark.svg#gh-dark-mode-only" alt="EV Bharat Platform Overview — Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%"><img src="./docs/assets/overview-light.svg#gh-light-mode-only" alt="EV Bharat Platform Overview — Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
 </p>
 
 ---
