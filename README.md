@@ -7,37 +7,7 @@
 **Smart EV Charging Station Locator, Route Planner & AI Assistant for India**
 
 <p align="center">
-  <a href="https://ev-bharat-mu.vercel.app">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/live-site-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/live-site-light.svg">
-      <img src="./docs/assets/badges/live-site-dark.svg" alt="Live Site" width="68" height="78">
-    </picture>
-  </a>
-  <a href="https://huggingface.co/spaces/shivampimple29/EVAssistant">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/eva-bot-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/eva-bot-light.svg">
-      <img src="./docs/assets/badges/eva-bot-dark.svg" alt="EVA Bot" width="68" height="78">
-    </picture>
-  </a>
-  <a href="#achievement--academic-context">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/winners-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/winners-light.svg">
-      <img src="./docs/assets/badges/winners-dark.svg" alt="Colloquium 2K26 Winners" width="68" height="78">
-    </picture>
-  </a>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/pwa-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/pwa-light.svg">
-    <img src="./docs/assets/badges/pwa-dark.svg" alt="Installable PWA" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/active-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/active-light.svg">
-    <img src="./docs/assets/badges/active-dark.svg" alt="Active" width="68" height="78">
-  </picture>
+  <a href="https://ev-bharat-mu.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/live-site-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/live-site-light.png"><img src="./docs/assets/badges/live-site-dark.png" alt="Live Site" width="68" height="78"></picture></a>&#32;<a href="https://huggingface.co/spaces/shivampimple29/EVAssistant"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/eva-bot-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/eva-bot-light.png"><img src="./docs/assets/badges/eva-bot-dark.png" alt="EVA Bot" width="68" height="78"></picture></a>&#32;<a href="#achievement--academic-context"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/winners-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/winners-light.png"><img src="./docs/assets/badges/winners-dark.png" alt="Colloquium 2K26 Winners" width="68" height="78"></picture></a>&#32;<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/pwa-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/pwa-light.png"><img src="./docs/assets/badges/pwa-dark.png" alt="Installable PWA" width="68" height="78"></picture>
 </p>
 
 <img src="./docs/images/desktop/hero.png" alt="EV Bharat Desktop Hero Landing Page" width="100%">
@@ -489,6 +459,9 @@ This project is built strictly for educational and demonstration purposes as par
 
 <div align="center">
   <br>
-  <img src="./Frontend/public/favicon.svg" alt="EV Bharat" width="16" height="16">
-  <sub><b>EV Bharat</b> — Geospatial engineering, AI integration, and responsive UI built for India's EV future.</sub>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/footer-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/footer-light.svg">
+    <img src="./docs/assets/footer-dark.svg" alt="EV Bharat — Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640">
+  </picture>
 </div>
