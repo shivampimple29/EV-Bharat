@@ -86,148 +86,130 @@ Designed mobile-first with responsive touch targets, a slide-out navigation draw
 
 ## Feature Journey
 
-### Route Preview & Live Turn-by-Turn Navigation
+### Route Planning & Live Turn-by-Turn Navigation
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/navigation-route-preview.jpeg" alt="Route Preview with Battery Arrival Estimate" width="221"><br>
-      <sub><b>Route Preview</b><br>Distance, ETA, GPS origin &amp; arrival battery (~79%)</sub>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/01-direction-preview.png" alt="Direction Preview with Battery Arrival Estimate" width="220"><br>
+      <sub><b>Direction Preview</b><br>GPS route, ETA &amp; arrival battery estimate</sub>
     </td>
-    <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/navigation-turn-by-turn.jpeg" alt="Live Turn-by-Turn Navigation Banner" width="222"><br>
-      <sub><b>Live Turn Banner</b><br>Next maneuver distance &amp; follow-up turn preview</sub>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/02-trip-planner.png" alt="EV Trip Planner with Charging Stops" width="220"><br>
+      <sub><b>EV Trip Planner</b><br>141.9 km, 72 stops, ~36% arr. &amp; Plan/Stops/Steps tabs</sub>
+    </td>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/03-turn-by-turn.png" alt="Live Turn-by-Turn Navigation Banner" width="220"><br>
+      <sub><b>Turn-by-Turn Navigation</b><br>Live maneuver banner &amp; follow-up turn preview</sub>
     </td>
   </tr>
 </table>
 </div>
 
-- **Attributes:** Vehicle-aware arrival SoC calculation, inline **Garage** switcher, floating recenter & map-style controls, and clean **Exit** bar during active navigation.
+- **Attributes:** Vehicle-aware arrival SoC calculation, multi-stop corridor trip planning, inline **Garage** switcher, floating recenter controls, and live navigation HUD.
 
 ---
 
-### Virtual EV Garage
-An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, and Custom EVs**. Your chosen specs drive route battery math and customize your live Mapbox tracking avatar.
-
+### Interactive Map Styles & Station Reviews
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="42%" valign="top">
-      <img src="./docs/images/components/ev-garage-car.jpeg" alt="Virtual EV Garage - Car Selection" width="229"><br>
-      <sub><b>Vehicle Showroom</b><br>Tata Nexon EV 45 · 45 kWh · ~325 km · CCS2</sub>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/09-map-streets.png" alt="Mapbox Streets Map Style" width="230"><br>
+      <sub><b>Streets Map</b><br>Detailed road network, highways &amp; charger pins</sub>
     </td>
-    <td align="center" width="58%" valign="top">
-      <img src="./docs/images/components/ev-garage-color-picker.jpeg" alt="Virtual EV Garage - Gradient Color Ring Picker" width="313"><br>
-      <sub><b>Color Ring Picker</b><br>Solid or dual-stop gradient paint with brightness slider</sub>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/08-map-light.png" alt="Mapbox Light Map Style" width="230"><br>
+      <sub><b>Light Map</b><br>Minimal low-contrast canvas highlighting EV stations</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/11-map-globe.png" alt="Mapbox 3D Globe View" width="230"><br>
+      <sub><b>3D Globe View</b><br>Full-planet Mapbox projection with live vehicle marker</sub>
+    </td>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/10-station-reviews.png" alt="Station Reviews and Star Ratings" width="230"><br>
+      <sub><b>Station Reviews &amp; Ratings</b><br>Community feedback &amp; auto-recalculating averages</sub>
     </td>
   </tr>
 </table>
 </div>
 
-- **Attributes:** Live starting battery slider, Arrow/Vehicle marker toggle, preset kWh/range/connector specs, and instant real-time paint sync to the map.
+- **Attributes:** Instant switching between **Streets**, **Light**, and **3D Globe** projections, plus tabbed **Ports** &amp; **Reviews** right inside the station drawer.
 
-<details>
-<summary><b>Explore 3 more garage categories</b> — Scooter, Bike &amp; Custom EV Builder</summary>
+---
 
-<br>
+### Virtual EV Garage & Color Studio
+An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, and Custom EVs**. Chosen specs drive route battery math and customize both your vehicle avatar and navigation arrow marker.
 
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="33%" valign="top">
-      <img src="./docs/images/components/ev-garage-scooter.jpeg" alt="Virtual EV Garage - Scooter Selection" width="219"><br>
-      <sub><b>Scooters</b><br>Ather 450X · 3.7 kWh · ~105 km · LECCS</sub>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/05-garage-scooter.png" alt="Virtual EV Garage - Scooter Selection" width="230"><br>
+      <sub><b>EV Showroom (Scooters)</b><br>Preset specs, range, plug type &amp; battery slider</sub>
     </td>
-    <td align="center" width="33%" valign="top">
-      <img src="./docs/images/components/ev-garage-bike.jpeg" alt="Virtual EV Garage - Bike Selection" width="219"><br>
-      <sub><b>Bikes</b><br>Ultraviolette F77 · 10.3 kWh · ~230 km</sub>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/04-garage-custom-ev.png" alt="Virtual EV Garage - Custom EV Builder" width="230"><br>
+      <sub><b>Custom EV Builder</b><br>Configure silhouette &amp; personalized vehicle specs</sub>
     </td>
-    <td align="center" width="33%" valign="top">
-      <img src="./docs/images/components/ev-garage-custom.jpeg" alt="Virtual EV Garage - Custom EV Builder" width="219"><br>
-      <sub><b>Custom EV Builder</b><br>SUV, Coupe, or Hatch silhouettes</sub>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/06-color-ring-solid.png" alt="Solid Color Picker for Navigation Arrow Marker" width="230"><br>
+      <sub><b>Solid Marker Color Picker</b><br>Custom hue &amp; brightness for the navigation arrow</sub>
+    </td>
+    <td align="center" width="50%" valign="top">
+      <img src="./docs/images/components/07-color-ring-gradient.png" alt="Dual-Stop Gradient Paint Picker for EV Avatar" width="230"><br>
+      <sub><b>Gradient EV Paint Picker</b><br>Dual-stop color ring syncing live to the map avatar</sub>
     </td>
   </tr>
 </table>
 </div>
 
-</details>
+- **Attributes:** Live starting battery slider, Arrow/Vehicle marker toggle, preset kWh/range/connector specs, and real-time color ring customization.
 
 ---
 
 ### Slot Booking, Checkout & Digital EV Pass
-End-to-end reservation flow—from choosing an hourly window and paying via UPI or card to receiving a scannable **EV Bharat Pass**.
+End-to-end reservation flow—from picking an hourly window and paying securely to presenting a scannable **EV Bharat Pass** on arrival.
 
-**1. Pick a Slot &amp; Pay via UPI**
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="45%" valign="top">
-      <img src="./docs/images/components/booking-date-slots.jpeg" alt="Slot Booking Date and Time Grid" width="226"><br>
-      <sub><b>Date &amp; Time Grid</b><br>Live slot availability across 24 hourly windows</sub>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/23-book-a-charging-slot.png" alt="Book a Charging Slot Date and Time Grid" width="220"><br>
+      <sub><b>1. Pick Date &amp; Slot</b><br>Live availability across 24 hourly windows</sub>
     </td>
-    <td align="center" width="55%" valign="top">
-      <img src="./docs/images/components/payment-upi-qr.jpeg" alt="UPI QR Checkout" width="274"><br>
-      <sub><b>UPI QR Checkout</b><br>Scannable QR, copyable UPI ID &amp; confirm action</sub>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/21-booking-slots-and-duration.png" alt="Slot Booking Charger Type and Duration Summary" width="220"><br>
+      <sub><b>2. Charger &amp; Duration</b><br>Select CCS2, 1–4h duration &amp; dynamic estimate</sub>
+    </td>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/13-card-checkout.png" alt="Credit and Debit Card Checkout" width="220"><br>
+      <sub><b>3. Card Checkout</b><br>Live preview supporting Visa, Mastercard &amp; RuPay</sub>
     </td>
   </tr>
 </table>
 </div>
 
-**2. Interactive Card Checkout (Front &amp; Back CVV Flip)**
 <div align="center">
 <table>
   <tr>
     <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/payment-card-front.jpeg" alt="Credit/Debit Card Checkout Front View" width="254"><br>
-      <sub><b>Card Front</b><br>Live cardholder &amp; expiry preview (Visa · Mastercard · RuPay)</sub>
+      <img src="./docs/images/components/22-pending-ev-pass.png" alt="Pending EV Bharat Pass" width="230"><br>
+      <sub><b>4. Pending EV Pass</b><br>Generated ticket awaiting checkout with Pay Now CTA</sub>
     </td>
     <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/payment-card-cvv.jpeg" alt="Credit/Debit Card Checkout Back CVV Flip" width="253"><br>
-      <sub><b>Card Back (CVV Focus)</b><br>Smooth card flip highlighting the CVV strip</sub>
+      <img src="./docs/images/components/12-booking-entry-qr.png" alt="Confirmed EV Bharat Pass with Entry QR" width="230"><br>
+      <sub><b>5. Confirmed Pass &amp; Entry QR</b><br>Scannable arrival QR, My Tickets &amp; Directions</sub>
     </td>
   </tr>
 </table>
 </div>
 
-**3. EV Bharat Pass — Before &amp; After Payment**
-<div align="center">
-<table>
-  <tr>
-    <td align="center" width="62%" valign="top">
-      <img src="./docs/images/components/ev-pass-pending.jpeg" alt="Pending EV Bharat Pass" width="359"><br>
-      <sub><b>Pending Pass</b><br>Generated ticket ID awaiting checkout with Pay Now CTA</sub>
-    </td>
-    <td align="center" width="38%" valign="top">
-      <img src="./docs/images/components/ev-pass-confirmed.jpeg" alt="Confirmed EV Bharat Pass with Barcode" width="218"><br>
-      <sub><b>Confirmed Pass</b><br>Paid status, Entry QR tab, barcode &amp; Directions</sub>
-    </td>
-  </tr>
-</table>
-</div>
-
-- **Attributes:** Live `PENDING` → `CONFIRMED` pass transition, copyable Ticket ID, dual **Pass Details / Entry QR** tabs, barcode strip, and one-tap **Directions** or **+ Book Another**.
-
-<details>
-<summary><b>See additional checkout screens</b> — Duration Estimate &amp; Payment Methods</summary>
-
-<br>
-
-<div align="center">
-<table>
-  <tr>
-    <td align="center" width="49%" valign="top">
-      <img src="./docs/images/components/booking-duration-summary.jpeg" alt="Slot Booking Duration and Estimate" width="211"><br>
-      <sub><b>Duration &amp; Estimate</b><br>Charger selection, 1–4h duration &amp; dynamic fare</sub>
-    </td>
-    <td align="center" width="51%" valign="top">
-      <img src="./docs/images/components/payment-methods.jpeg" alt="Payment Method Selection" width="223"><br>
-      <sub><b>Payment Methods</b><br>GPay, PhonePe, Paytm, BHIM, Amazon Pay &amp; Cards</sub>
-    </td>
-  </tr>
-</table>
-</div>
-
-</details>
+- **Attributes:** Live `PENDING` → `CONFIRMED` pass transition, dual **Pass Details / Entry QR** tabs, dynamic fare calculation, and one-tap **View My Tickets**, **Directions**, or **+ Book Another**.
 
 ---
 
@@ -238,37 +220,37 @@ A domain-trained **Rasa NLU** chatbot deployed on **HuggingFace Spaces** that qu
 <table>
   <tr>
     <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/eva-chatbot-welcome.jpeg" alt="EVA AI Assistant Welcome Screen" width="260"><br>
-      <sub><b>Welcome &amp; Quick Prompts</b><br>One-tap chips: Mumbai, Top Rated, CCS, Verified, Near Me</sub>
+      <img src="./docs/images/components/16-eva-welcome.png" alt="EVA AI Assistant Welcome Screen" width="235"><br>
+      <sub><b>Welcome &amp; Quick Prompts</b><br>One-tap chips for city, top-rated, CCS, verified &amp; nearby</sub>
     </td>
     <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/eva-chatbot-results.jpeg" alt="EVA AI Assistant Live Station Results" width="258"><br>
-      <sub><b>Live Database Results</b><br>Operator names, verification badges, ratings &amp; plug types</sub>
+      <img src="./docs/images/components/14-eva-results.png" alt="EVA AI Assistant Live Station Results" width="235"><br>
+      <sub><b>Live Database Results</b><br>Real operators, verification badges, ratings &amp; plug types</sub>
     </td>
   </tr>
 </table>
 </div>
 
-- **Attributes:** Custom Python Rasa actions hitting live REST APIs, session reset control, online status indicator, and floating widget available across every page.
+- **Attributes:** Custom Python Rasa actions hitting live REST APIs, session reset control, online indicator, and floating widget available across every page.
 
 ---
 
 ### Station Owner Verification Lifecycle
-Station owners submit new chargers and watch their verification status update **in real time** as admins review the request.
+Station owners submit new chargers and watch their verification status update **in real time** as admins review the submission.
 
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="35%" valign="top">
-      <img src="./docs/images/components/station-status-pending.jpeg" alt="Station Under Review Status" width="243"><br>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/15-station-under-review.png" alt="Station Under Review Status" width="220"><br>
       <sub><b>Under Review</b><br>Live stepper tracking admin review</sub>
     </td>
-    <td align="center" width="35%" valign="top">
-      <img src="./docs/images/components/station-status-approved.jpeg" alt="Station Approved Live Status" width="244"><br>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/18-station-approved.png" alt="Station Approved Live Status" width="220"><br>
       <sub><b>Approved &amp; Live</b><br>Direct link to view station on map</sub>
     </td>
-    <td align="center" width="30%" valign="top">
-      <img src="./docs/images/components/station-status-rejected.jpeg" alt="Station Rejected Revision Status" width="208"><br>
+    <td align="center" width="33%" valign="top">
+      <img src="./docs/images/components/17-station-rejected.png" alt="Station Rejected Revision Status" width="220"><br>
       <sub><b>Needs Revision</b><br>Common reasons &amp; Resubmit CTA</sub>
     </td>
   </tr>
@@ -277,23 +259,43 @@ Station owners submit new chargers and watch their verification status update **
 
 ---
 
-### Admin Dashboard & Role-Based Auth
+### Authentication (Login & Register)
 <div align="center">
 <table>
   <tr>
     <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/admin-dashboard.jpeg" alt="EV Bharat Admin Dashboard" width="220"><br>
-      <sub><b>Admin Dashboard</b><br>Live sync metrics &amp; quick moderation tools</sub>
+      <img src="./docs/images/components/20-login.png" alt="EV Bharat Login Screen" width="235"><br>
+      <sub><b>Login</b><br>Role selector, password toggle &amp; Google sign-in</sub>
     </td>
     <td align="center" width="50%" valign="top">
-      <img src="./docs/images/components/auth-login.jpeg" alt="EV Bharat Login and Register Page" width="222"><br>
-      <sub><b>Login &amp; Register</b><br>Tabbed auth with role selector &amp; Google sign-in</sub>
+      <img src="./docs/images/components/19-register.png" alt="EV Bharat Create Account Screen" width="235"><br>
+      <sub><b>Create Account</b><br>Full name, phone, email, role &amp; Google sign-up</sub>
     </td>
   </tr>
 </table>
 </div>
 
-- **Attributes:** JWT-protected routes with three-tier RBAC (`user`, `station_owner`, `admin`), live station approval/rejection queue, user role management, and instant sync across discovery & maps.
+- **Attributes:** JWT-protected routes with three-tier RBAC (`user`, `station_owner`, `admin`), tabbed Login/Register experience, and procedural email-verified password resets.
+
+---
+
+### Admin Command Center (Desktop)
+Full-width desktop moderation suite keeping station listings, verification status, and user roles synchronized in real time.
+
+#### Admin Dashboard
+<img src="./docs/images/components/admin-dashboard-laptop.png" alt="EV Bharat Admin Dashboard Laptop Mockup" width="100%">
+
+- **Attributes:** Live sync counters (`1,298` total stations, `1,295` verified, `0` pending, `46` users), pending approvals queue, and quick links to **Manage Stations** and **Manage Users**.
+
+#### Manage Stations
+<img src="./docs/images/components/manage-stations-laptop.png" alt="EV Bharat Manage Stations Laptop Mockup" width="100%">
+
+- **Attributes:** Search by name, city, or operator, status filter tabs (`All`, `Pending`, `Approved`, `Rejected`), and one-click **Approve / Reject** moderation actions.
+
+#### Manage Users
+<img src="./docs/images/components/manage-users-laptop.png" alt="EV Bharat Manage Users Laptop Mockup" width="100%">
+
+- **Attributes:** Search by name or email, filter by role (`All Roles`) or account state (`Active`), inline role dropdown switcher, **Suspend** toggle, and delete controls.
 
 ---
 
