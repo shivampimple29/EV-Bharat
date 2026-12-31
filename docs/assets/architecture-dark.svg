@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 250" width="840" height="250">
+  <defs>
+    <linearGradient id="ev-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="55%" stop-color="#0f7a8a"/>
+      <stop offset="100%" stop-color="#0f2557"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+  <style>
+    @keyframes flow {
+      to { stroke-dashoffset: -20; }
+    }
+    .conn { stroke: #2dd4bf; stroke-width: 1.8; fill: none; stroke-dasharray: 5 5; animation: flow 1.8s linear infinite; }
+    .lbl { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="839" height="249" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Card 1: Client / PWA -->
+  <rect x="24" y="34" width="170" height="106" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="24" y="34" width="170" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="109" y="62" text-anchor="middle" class="lbl" font-size="13" font-weight="600" fill="#f0f6fc">Frontend · PWA</text>
+  <text x="109" y="82" text-anchor="middle" class="lbl" font-size="11" fill="#8b949e">React 19 · Vite 7</text>
+  <text x="109" y="98" text-anchor="middle" class="lbl" font-size="11" fill="#8b949e">Tailwind 4 · Mapbox GL</text>
+  <rect x="74" y="110" width="70" height="19" rx="9.5" fill="#0f2557"/>
+  <text x="109" y="123" text-anchor="middle" class="lbl" font-size="10" font-weight="600" fill="#5eead4">Vercel</text>
+
+  <!-- Card 2: Backend API -->
+  <rect x="335" y="34" width="170" height="106" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="335" y="34" width="170" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="420" y="62" text-anchor="middle" class="lbl" font-size="13" font-weight="600" fill="#f0f6fc">Backend REST API</text>
+  <text x="420" y="82" text-anchor="middle" class="lbl" font-size="11" fill="#8b949e">Node.js · Express 5</text>
+  <text x="420" y="98" text-anchor="middle" class="lbl" font-size="11" fill="#8b949e">JWT · Passport · RBAC</text>
+  <rect x="385" y="110" width="70" height="19" rx="9.5" fill="#0f2557"/>
+  <text x="420" y="123" text-anchor="middle" class="lbl" font-size="10" font-weight="600" fill="#5eead4">Render</text>
+
+  <!-- Card 3: Database -->
+  <rect x="646" y="34" width="170" height="106" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="646" y="34" width="170" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="731" y="62" text-anchor="middle" class="lbl" font-size="13" font-weight="600" fill="#f0f6fc">MongoDB Atlas</text>
+  <text x="731" y="82" text-anchor="middle" class="lbl" font-size="11" fill="#8b949e">2dsphere Geospatial Index</text>
+  <text x="731" y="98" text-anchor="middle" class="lbl" font-size="11" fill="#8b949e">&#36;near · &#36;geoWithin</text>
+  <rect x="692" y="110" width="78" height="19" rx="9.5" fill="#0f2557"/>
+  <text x="731" y="123" text-anchor="middle" class="lbl" font-size="10" font-weight="600" fill="#5eead4">Mongoose 9</text>
+
+  <!-- Card 4: EVA AI Chatbot -->
+  <rect x="179" y="166" width="190" height="68" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="179" y="166" width="190" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="274" y="191" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">EVA AI Assistant</text>
+  <text x="274" y="208" text-anchor="middle" class="lbl" font-size="10.5" fill="#8b949e">Rasa NLU · Python Custom Actions</text>
+  <text x="274" y="223" text-anchor="middle" class="lbl" font-size="10" font-weight="600" fill="#5eead4">HuggingFace Spaces · Docker</text>
+
+  <!-- Card 5: End Users (compact footer tag row) -->
+  <rect x="471" y="166" width="210" height="68" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="471" y="166" width="210" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="576" y="191" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">Three-Tier Roles</text>
+  <text x="576" y="208" text-anchor="middle" class="lbl" font-size="10.5" fill="#8b949e">EV Drivers · Station Owners · Admins</text>
+  <text x="576" y="223" text-anchor="middle" class="lbl" font-size="10" font-weight="600" fill="#5eead4">Desktop &amp; Mobile Responsive</text>
+
+  <!-- Connectors -->
+  <path class="conn" d="M194 87 L330 87" marker-end="url(#arrow)"/>
+  <text x="264" y="79" text-anchor="middle" class="lbl" font-size="10" fill="#8b949e">HTTPS / JSON</text>
+
+  <path class="conn" d="M505 87 L641 87" marker-end="url(#arrow)"/>
+  <text x="575" y="79" text-anchor="middle" class="lbl" font-size="10" fill="#8b949e">Geo Queries</text>
+
+  <path class="conn" d="M109 140 L109 200 L174 200" marker-end="url(#arrow)"/>
+  <text x="140" y="193" text-anchor="middle" class="lbl" font-size="9.5" fill="#8b949e">Chat</text>
+
+  <path class="conn" d="M369 190 L420 190 L420 145" marker-end="url(#arrow)"/>
+  <text x="394" y="158" text-anchor="middle" class="lbl" font-size="9.5" fill="#8b949e">REST API</text>
+</svg>

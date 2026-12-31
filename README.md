@@ -21,7 +21,7 @@
       <img src="./docs/assets/badges/eva-bot-dark.svg" alt="EVA Bot" width="68" height="78">
     </picture>
   </a>
-  <a href="#-achievement--academic-context">
+  <a href="#achievement--academic-context">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/winners-dark.svg">
       <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/winners-light.svg">
@@ -48,7 +48,7 @@
 
 ---
 
-## 🏆 Achievement & Academic Context
+## Achievement & Academic Context
 
 <div align="center">
 <table>
@@ -59,7 +59,7 @@
     </td>
     <td width="60%" valign="top">
 
-**🥇 Colloquium 2K26 Winners**
+**Colloquium 2K26 Winners**
 
 EV Bharat was built and presented at **Colloquium 2K26**, **St. Francis Institute of Technology (SFIT), Borivali, Mumbai**, winning top honors for combining full-stack engineering, geospatial databases, AI/NLU integration, and live multi-cloud deployment.
 
@@ -86,7 +86,7 @@ EV Bharat was built and presented at **Colloquium 2K26**, **St. Francis Institut
 
 ---
 
-## 🧭 Overview
+## Overview
 
 India's EV adoption is accelerating rapidly, yet charging infrastructure remains fragmented across operators with limited support for route-aware planning, live slot booking, and intelligent discovery.
 
@@ -102,7 +102,7 @@ India's EV adoption is accelerating rapidly, yet charging infrastructure remains
 
 ---
 
-## 🖥️ Desktop View
+## Desktop View
 
 ### Station Discovery & Filtering
 <img src="./docs/images/desktop/station-list.png" alt="EV Bharat Desktop Station List" width="100%">
@@ -118,7 +118,7 @@ India's EV adoption is accelerating rapidly, yet charging infrastructure remains
 
 ---
 
-## 📱 Mobile View
+## Mobile View
 
 Designed mobile-first with responsive touch targets, a slide-out navigation drawer, compact pill filters, and a native-feeling bottom sheet on map views.
 
@@ -143,9 +143,9 @@ Designed mobile-first with responsive touch targets, a slide-out navigation draw
 
 ---
 
-## ✨ Feature Journey
+## Feature Journey
 
-### 🧭 Route Preview & Live Turn-by-Turn Navigation
+### Route Preview & Live Turn-by-Turn Navigation
 <div align="center">
 <table>
   <tr>
@@ -165,7 +165,7 @@ Designed mobile-first with responsive touch targets, a slide-out navigation draw
 
 ---
 
-### 🚗 Virtual EV Garage
+### Virtual EV Garage
 An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, and Custom EVs**. Your chosen specs drive route battery math and customize your live Mapbox tracking avatar.
 
 <div align="center">
@@ -213,7 +213,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
 
 ---
 
-### 💳 Slot Booking, Checkout & Digital EV Pass
+### Slot Booking, Checkout & Digital EV Pass
 End-to-end reservation flow—from choosing an hourly window and paying via UPI or card to receiving a scannable **EV Bharat Pass**.
 
 **1. Pick a Slot &amp; Pay via UPI**
@@ -290,7 +290,7 @@ End-to-end reservation flow—from choosing an hourly window and paying via UPI 
 
 ---
 
-### 🤖 EVA — AI Charging Assistant
+### EVA — AI Charging Assistant
 A domain-trained **Rasa NLU** chatbot deployed on **HuggingFace Spaces** that queries the live EV Bharat backend to answer natural-language station questions.
 
 <div align="center">
@@ -312,7 +312,7 @@ A domain-trained **Rasa NLU** chatbot deployed on **HuggingFace Spaces** that qu
 
 ---
 
-### 🏢 Station Owner Verification Lifecycle
+### Station Owner Verification Lifecycle
 Station owners submit new chargers and watch their verification status update **in real time** as admins review the request.
 
 <div align="center">
@@ -336,7 +336,7 @@ Station owners submit new chargers and watch their verification status update **
 
 ---
 
-### 👮 Admin Dashboard & 🔐 Role-Based Auth
+### Admin Dashboard & Role-Based Auth
 <div align="center">
 <table>
   <tr>
@@ -356,16 +356,15 @@ Station owners submit new chargers and watch their verification status update **
 
 ---
 
-## 🏗️ Architecture & Tech Stack
+## Architecture & Tech Stack
 
-```mermaid
-flowchart LR
-    U["User / Owner / Admin\n(Browser or PWA)"] --> FE["Frontend\nReact 19 · Vite 7 · Tailwind 4\nMapbox GL JS (Vercel)"]
-    FE --> BE["Backend API\nNode.js · Express 5 · JWT\n(Render)"]
-    FE --> BOT["EVA AI Assistant\nRasa NLU · Custom Actions\n(HuggingFace Spaces)"]
-    BOT --> BE
-    BE --> DB[("MongoDB Atlas\n2dsphere Geospatial Index\n$near · $geoWithin")]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/architecture-light.svg">
+    <img src="./docs/assets/architecture-dark.svg" alt="EV Bharat System Architecture" width="100%">
+  </picture>
+</p>
 
 ### Frontend
 
@@ -484,11 +483,12 @@ flowchart LR
 
 ---
 
-## 📜 Disclaimer
+## Disclaimer
 
 This project is built strictly for educational and demonstration purposes as part of **Colloquium 2K26** at **St. Francis Institute of Technology, Borivali, Mumbai**. Payment screens simulate checkout flows and are not intended for commercial deployment.
 
 <div align="center">
   <br>
-  <sub>⚡ <b>EV Bharat</b> — Geospatial engineering, AI integration, and responsive UI built for India's EV future.</sub>
+  <img src="./Frontend/public/favicon.svg" alt="EV Bharat" width="16" height="16">
+  <sub><b>EV Bharat</b> — Geospatial engineering, AI integration, and responsive UI built for India's EV future.</sub>
 </div>
