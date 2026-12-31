@@ -1,4 +1,3 @@
-<a id="top"></a>
 <div align="center">
 
 <img src="./Frontend/public/favicon.svg" alt="EV Bharat Logo" width="84">
@@ -7,12 +6,38 @@
 
 **Smart EV Charging Station Locator, Route Planner & AI Assistant for India**
 
-<p>
-  <a href="https://ev-bharat-mu.vercel.app"><img src="https://img.shields.io/badge/Live_Website-EV_Bharat-14B8A6?style=flat-square&logo=vercel&logoColor=white" alt="Live Website"></a>
-  <a href="https://huggingface.co/spaces/shivampimple29/EVAssistant"><img src="https://img.shields.io/badge/AI_Chatbot-EVA_on_HF-0F7A8A?style=flat-square&logo=huggingface&logoColor=white" alt="EVA AI Chatbot"></a>
-  <img src="https://img.shields.io/badge/Colloquium_2K26-Winners-0F2557?style=flat-square&logo=trophy&logoColor=FACC15" alt="Colloquium 2K26 Winners">
-  <img src="https://img.shields.io/badge/PWA-Installable-0E4E73?style=flat-square&logo=pwa&logoColor=white" alt="Installable PWA">
-  <img src="https://img.shields.io/badge/Status-Active-22C55E?style=flat-square" alt="Status Active">
+<p align="center">
+  <a href="https://ev-bharat-mu.vercel.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/live-site-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/live-site-light.svg">
+      <img src="./docs/assets/badges/live-site-dark.svg" alt="Live Site" width="68" height="78">
+    </picture>
+  </a>
+  <a href="https://huggingface.co/spaces/shivampimple29/EVAssistant">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/eva-bot-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/eva-bot-light.svg">
+      <img src="./docs/assets/badges/eva-bot-dark.svg" alt="EVA Bot" width="68" height="78">
+    </picture>
+  </a>
+  <a href="#-achievement--academic-context">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/winners-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/winners-light.svg">
+      <img src="./docs/assets/badges/winners-dark.svg" alt="Colloquium 2K26 Winners" width="68" height="78">
+    </picture>
+  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/pwa-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/pwa-light.svg">
+    <img src="./docs/assets/badges/pwa-dark.svg" alt="Installable PWA" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/active-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/active-light.svg">
+    <img src="./docs/assets/badges/active-dark.svg" alt="Active" width="68" height="78">
+  </picture>
 </p>
 
 <img src="./docs/images/desktop/hero.png" alt="EV Bharat Desktop Hero Landing Page" width="100%">
@@ -75,8 +100,6 @@ India's EV adoption is accelerating rapidly, yet charging infrastructure remains
 - **EVA AI Assistant** — Domain-trained **Rasa NLU** chatbot connected to live backend APIs for conversational station discovery.
 - **Three-Tier Role System** — Dedicated workflows for **Users**, **Station Owners** (real-time verification tracking), and **Admins** (live moderation dashboard).
 
-<p align="right"><a href="#top">↑ Back to top</a></p>
-
 ---
 
 ## 🖥️ Desktop View
@@ -92,8 +115,6 @@ India's EV adoption is accelerating rapidly, yet charging infrastructure remains
 
 - **Split Workspace:** Collapsible station detail drawer beside a full-bleed Mapbox GL JS canvas with custom EV markers and your live vehicle avatar.
 - **Quick Actions:** Instant **Directions**, **Book Slot**, connector/port counts, ratings, **Ports** availability tab, **Reviews** tab, and map style switcher (`Streets`).
-
-<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ---
 
@@ -119,8 +140,6 @@ Designed mobile-first with responsive touch targets, a slide-out navigation draw
   </tr>
 </table>
 </div>
-
-<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ---
 
@@ -335,8 +354,6 @@ Station owners submit new chargers and watch their verification status update **
 
 - **Attributes:** JWT-protected routes with three-tier RBAC (`user`, `station_owner`, `admin`), live station approval/rejection queue, user role management, and instant sync across discovery & maps.
 
-<p align="right"><a href="#top">↑ Back to top</a></p>
-
 ---
 
 ## 🏗️ Architecture & Tech Stack
@@ -350,110 +367,120 @@ flowchart LR
     BE --> DB[("MongoDB Atlas\n2dsphere Geospatial Index\n$near · $geoWithin")]
 ```
 
-**Frontend**
-<p>
-  <img src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19">
-  <img src="https://img.shields.io/badge/Vite_7-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 7">
-  <img src="https://img.shields.io/badge/Tailwind_CSS_4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS 4">
-  <img src="https://img.shields.io/badge/Mapbox_GL_JS-000000?style=flat-square&logo=mapbox&logoColor=white" alt="Mapbox GL JS">
-  <img src="https://img.shields.io/badge/React_Router_7-CA4245?style=flat-square&logo=reactrouter&logoColor=white" alt="React Router 7">
-  <img src="https://img.shields.io/badge/Font_Awesome-528DD7?style=flat-square&logo=fontawesome&logoColor=white" alt="Font Awesome">
+### Frontend
+
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/react-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/react-light.svg">
+    <img src="./docs/assets/tech/react-dark.svg" alt="React" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/vite-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/vite-light.svg">
+    <img src="./docs/assets/tech/vite-dark.svg" alt="Vite" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/reactrouter-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/reactrouter-light.svg">
+    <img src="./docs/assets/tech/reactrouter-dark.svg" alt="React Router" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/tailwindcss-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/tailwindcss-light.svg">
+    <img src="./docs/assets/tech/tailwindcss-dark.svg" alt="Tailwind CSS" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/postcss-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/postcss-light.svg">
+    <img src="./docs/assets/tech/postcss-dark.svg" alt="PostCSS" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/mapbox-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/mapbox-light.svg">
+    <img src="./docs/assets/tech/mapbox-dark.svg" alt="Mapbox" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/fontawesome-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/fontawesome-light.svg">
+    <img src="./docs/assets/tech/fontawesome-dark.svg" alt="Font Awesome" width="68" height="78">
+  </picture>
 </p>
 
-**Backend & Database**
-<p>
-  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js">
-  <img src="https://img.shields.io/badge/Express_5-000000?style=flat-square&logo=express&logoColor=white" alt="Express 5">
-  <img src="https://img.shields.io/badge/MongoDB_Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB Atlas">
-  <img src="https://img.shields.io/badge/Mongoose_9-880000?style=flat-square&logo=mongoose&logoColor=white" alt="Mongoose 9">
-  <img src="https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white" alt="JWT">
+### Backend & Database
+
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/nodejs-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/nodejs-light.svg">
+    <img src="./docs/assets/tech/nodejs-dark.svg" alt="Node.js" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/express-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/express-light.svg">
+    <img src="./docs/assets/tech/express-dark.svg" alt="Express" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/mongodb-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/mongodb-light.svg">
+    <img src="./docs/assets/tech/mongodb-dark.svg" alt="MongoDB" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/mongoose-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/mongoose-light.svg">
+    <img src="./docs/assets/tech/mongoose-dark.svg" alt="Mongoose" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/jwt-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/jwt-light.svg">
+    <img src="./docs/assets/tech/jwt-dark.svg" alt="JWT" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/passport-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/passport-light.svg">
+    <img src="./docs/assets/tech/passport-dark.svg" alt="Passport" width="68" height="78">
+  </picture>
 </p>
 
-**AI Chatbot & Cloud Deployment**
-<p>
-  <img src="https://img.shields.io/badge/Rasa_NLU-5A17EE?style=flat-square&logo=rasa&logoColor=white" alt="Rasa NLU">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
-  <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=0F172A" alt="Render">
-  <img src="https://img.shields.io/badge/HuggingFace_Spaces-FFD21E?style=flat-square&logo=huggingface&logoColor=0F172A" alt="HuggingFace Spaces">
+### AI Chatbot
+
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/rasa-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/rasa-light.svg">
+    <img src="./docs/assets/tech/rasa-dark.svg" alt="Rasa" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/python-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/python-light.svg">
+    <img src="./docs/assets/tech/python-dark.svg" alt="Python" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/huggingface-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/huggingface-light.svg">
+    <img src="./docs/assets/tech/huggingface-dark.svg" alt="HuggingFace" width="68" height="78">
+  </picture>
 </p>
 
-<p align="right"><a href="#top">↑ Back to top</a></p>
+### Cloud Deployment
 
----
-
-## ⚙️ Local Setup
-
-### Prerequisites
-- **Node.js** (v18+) & **npm**
-- **MongoDB Atlas** database (with `2dsphere` index on station coordinates)
-- **Mapbox** access token
-- **Python & Rasa** *(optional, only to run EVA locally)*
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/shivampimple29/Project-X.git
-cd Project-X
-```
-
-### 2. Backend
-```bash
-cd Backend
-npm install
-# Configure your local environment variables (MongoDB URI, JWT secret, port)
-npm run dev
-```
-
-### 3. Frontend
-```bash
-cd Frontend
-npm install
-# Configure your local environment variables (API base URL, Mapbox token)
-npm run dev
-```
-
-### 4. EVA Chatbot *(Optional)*
-```bash
-cd Chatbot
-pip install -r requirements.txt
-rasa run actions &
-rasa run --enable-api --cors "*"
-```
-
-<details>
-<summary><b>Repository Structure</b> (click to expand)</summary>
-
-```text
-EV-Bharat/
-├── Backend/              # Express 5 API, Mongoose models, controllers, routes & auth
-├── Chatbot/              # Rasa NLU model, domain, stories, custom actions & Dockerfile
-├── Frontend/             # React 19 + Vite 7 + Tailwind 4 PWA & Mapbox GL JS UI
-├── docs/
-│   └── images/
-│       ├── achievement/  # Colloquium 2K26 team photo
-│       ├── components/   # Feature & flow captures
-│       ├── desktop/      # Wide desktop views
-│       └── mobile/       # Phone-width views
-└── README.md
-```
-
-</details>
-
-<p align="right"><a href="#top">↑ Back to top</a></p>
-
----
-
-## 🚀 Roadmap
-
-- [x] Full-stack MERN deployment across Vercel, Render & HuggingFace Spaces
-- [x] Interactive Mapbox navigation, Virtual EV Garage & digital EV Bharat Pass
-- [x] Installable PWA with web manifest & service worker
-- [ ] Dedicated React Native mobile app
-- [ ] AI-powered battery range prediction & smart charging stop recommendations
-- [ ] Automated SMS / push notifications for slot reminders & station availability
-- [ ] Integration with national EV charging databases & wider rural coverage
-- [ ] Real-time WebSocket updates for live charger port status
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/vercel-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/vercel-light.svg">
+    <img src="./docs/assets/tech/vercel-dark.svg" alt="Vercel" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/render-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/render-light.svg">
+    <img src="./docs/assets/tech/render-dark.svg" alt="Render" width="68" height="78">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/docker-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/docker-light.svg">
+    <img src="./docs/assets/tech/docker-dark.svg" alt="Docker" width="68" height="78">
+  </picture>
+</p>
 
 ---
 

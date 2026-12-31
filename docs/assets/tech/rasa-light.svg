@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="78" viewBox="0 0 68 78">
+  <style id="card-anim">
+    @keyframes techAnim {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.04); }
+    }
+    .tech-anim { transform-box: fill-box; transform-origin: center; animation: techAnim 3.2s ease-in-out infinite; }
+  </style>
+  <rect x="0.5" y="0.5" width="67" height="77" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <svg x="16" y="9" width="36" height="36" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" overflow="visible">
+    <g class="tech-anim">
+      <path fill='#5A17EE' d='m20.848 15.852-3.882-2.034H.97V7.515h22.06v6.303h-2.182v2.034ZM0 6.545v8.243h16.727l5.091 2.667v-2.667H24V6.545H0Zm1.94 1.94h4.12v2.18l-1.33.517 1.362 1.666H4.84l-1.06-1.296-.87.339v.957h-.97V8.485ZM8 12.848h-.97V8.485h4.364v4.363h-.97v-1.454H8v1.454Zm4.364-1.696V8.485h4.363v.97h-3.394v.727h3.394v2.666h-4.363v-.97h3.394v-.726h-3.394Zm5.333-.243V8.485h4.364v4.363h-.97v-1.454h-2.424v1.454h-.97V10.91Zm-14.788-.06 2.182-.848v-.546H2.909v1.395ZM8 9.456v.97h2.424v-.97H8Zm13.09.97v-.97h-2.423v.97h2.424Z'/>
+    </g>
+  </svg>
+  <text x="34" y="63" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="11" font-weight="500" fill="#1f2328">Rasa</text>
+</svg>
