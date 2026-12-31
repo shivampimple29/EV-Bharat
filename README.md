@@ -23,33 +23,16 @@
 <div align="center">
 <table>
   <tr>
-    <td width="40%" align="center" valign="middle">
-      <img src="./docs/images/achievement/colloquium-2k26-winners.jpeg" alt="EV Bharat Team winning Colloquium 2K26 at St. Francis Institute of Technology" width="270"><br>
-      <sub><b>Team EV Bharat</b> receiving the prize at Colloquium 2K26</sub>
+    <td width="37%" align="center" valign="middle">
+      <img src="./docs/images/achievement/colloquium-2k26-winners.jpeg" alt="EV Bharat Team winning Colloquium 2K26 at St. Francis Institute of Technology" width="285">
     </td>
-    <td width="60%" valign="top">
-
-**Colloquium 2K26 Winners**
-
-EV Bharat was built and presented at **Colloquium 2K26**, **St. Francis Institute of Technology (SFIT), Borivali, Mumbai**, winning top honors for combining full-stack engineering, geospatial databases, AI/NLU integration, and live multi-cloud deployment.
-
-| Detail | Information |
-|---|---|
-| **Event** | Colloquium 2K26 |
-| **Result** | Winners |
-| **Institution** | St. Francis Institute of Technology, Borivali, Mumbai |
-| **Mentor** | Prof. Dhanashri Lamane |
-
-**Team Members**
-
-| Name | Roll No |
-|---|---|
-| Aryan Patil | 26 |
-| Shivam Pimple | 28 |
-| Tanish Sawant | 35 |
-| Sayed Shahroz | 46 |
-
-</td>
+    <td width="63%" align="center" valign="middle">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/achievement-card-dark.svg">
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/achievement-card-light.svg">
+        <img src="./docs/assets/achievement-card-dark.svg" alt="Colloquium 2K26 Winners — Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
+      </picture>
+    </td>
   </tr>
 </table>
 </div>
@@ -58,17 +41,13 @@ EV Bharat was built and presented at **Colloquium 2K26**, **St. Francis Institut
 
 ## Overview
 
-India's EV adoption is accelerating rapidly, yet charging infrastructure remains fragmented across operators with limited support for route-aware planning, live slot booking, and intelligent discovery.
-
-**EV Bharat** brings discovery, trip math, turn-by-turn navigation, slot booking, digital passes, operator onboarding, admin moderation, and an AI chatbot together into one responsive, installable **Progressive Web App (PWA)**.
-
-**Core Capabilities**
-- **Geospatial Station Discovery** — GPS-based `$near` lookup, smart filters (charger type, power, availability, verification, rating, city), and route-corridor queries via `$geoWithin` + `$centerSphere`.
-- **Personalized Virtual EV Garage** — Indian EV presets (cars, scooters, bikes) or a custom EV silhouette & gradient paint that reflects as your live Mapbox tracking avatar.
-- **Route Planning & Live Navigation** — Interactive Mapbox GL JS maps with battery-arrival estimates and turn-by-turn direction banners.
-- **Slot Booking, Checkout & Digital EV Pass** — Reserve hourly slots, complete UPI QR or animated card checkout, and receive a scannable **EV Bharat Pass**.
-- **EVA AI Assistant** — Domain-trained **Rasa NLU** chatbot connected to live backend APIs for conversational station discovery.
-- **Three-Tier Role System** — Dedicated workflows for **Users**, **Station Owners** (real-time verification tracking), and **Admins** (live moderation dashboard).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/overview-light.svg">
+    <img src="./docs/assets/overview-dark.svg" alt="EV Bharat Platform Overview — Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
+  </picture>
+</p>
 
 ---
 

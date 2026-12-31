@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" width="500" height="380">
+  <defs>
+    <linearGradient id="ev-ach-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="55%" stop-color="#0f7a8a"/>
+      <stop offset="100%" stop-color="#0f2557"/>
+    </linearGradient>
+    <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes trophyGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
+    }
+    .lbl { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
+    .glow { animation: trophyGlow 3s ease-in-out infinite; }
+  </style>
+
+  <!-- Outer Card Shell -->
+  <rect x="0.5" y="0.5" width="499" height="379" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="499" height="5" rx="2.5" fill="url(#ev-ach-top)"/>
+
+  <!-- Gold Winner Pill -->
+  <rect x="26" y="26" width="128" height="24" rx="12" fill="#3d2e05" stroke="#9a6700" stroke-width="0.9"/>
+  <g transform="translate(36, 31) scale(0.58)" class="glow">
+    <path fill="#facc15" d="M6 3h12v3h3a1 1 0 011 1v1a4 4 0 01-4 4h-.2A6.01 6.01 0 0113 15.92V19h3a1 1 0 110 2H8a1 1 0 110-2h3v-3.08A6.01 6.01 0 016.2 12H6a4 4 0 01-4-4V7a1 1 0 011-1h3V3zm0 5H4a2 2 0 002 2V8zm14 0h-2v2a2 2 0 002-2z"/>
+  </g>
+  <text x="99" y="42" text-anchor="middle" class="lbl" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#facc15">WINNERS</text>
+
+  <!-- Title & Description -->
+  <text x="26" y="80" class="lbl" font-size="22" font-weight="700" fill="#f0f6fc">Colloquium 2K26</text>
+  <text x="26" y="100" class="lbl" font-size="12" font-weight="500" fill="#8b949e">St. Francis Institute of Technology (SFIT), Borivali, Mumbai</text>
+
+  <text x="26" y="128" class="lbl" font-size="12" fill="#c9d1d9">Awarded top honors for combining full-stack engineering,</text>
+  <text x="26" y="145" class="lbl" font-size="12" fill="#c9d1d9">geospatial indexing, AI/NLU, and live multi-cloud deployment.</text>
+
+  <!-- Divider -->
+  <line x1="26" y1="164" x2="474" y2="164" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Academic Details Row -->
+  <rect x="26" y="180" width="216" height="50" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="0.9"/>
+  <text x="40" y="199" class="lbl" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#8b949e">MENTOR</text>
+  <text x="40" y="218" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">Prof. Dhanashri Lamane</text>
+
+  <rect x="256" y="180" width="218" height="50" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="0.9"/>
+  <text x="270" y="199" class="lbl" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#8b949e">INSTITUTION</text>
+  <text x="270" y="218" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">SFIT, Borivali, Mumbai</text>
+
+  <!-- Team Section Header -->
+  <text x="26" y="256" class="lbl" font-size="10" font-weight="700" letter-spacing="1" fill="#8b949e">TEAM MEMBERS</text>
+
+  <!-- 2x2 Team Member Cards -->
+  <rect x="26" y="268" width="216" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="0.9"/>
+  <text x="40" y="293" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">Aryan Patil</text>
+  <rect x="196" y="278" width="32" height="20" rx="6" fill="#0f2557"/>
+  <text x="212" y="292" text-anchor="middle" class="lbl" font-size="10.5" font-weight="700" fill="#5eead4">26</text>
+
+  <rect x="256" y="268" width="218" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="0.9"/>
+  <text x="270" y="293" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">Shivam Pimple</text>
+  <rect x="428" y="278" width="32" height="20" rx="6" fill="#0f2557"/>
+  <text x="444" y="292" text-anchor="middle" class="lbl" font-size="10.5" font-weight="700" fill="#5eead4">28</text>
+
+  <rect x="26" y="318" width="216" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="0.9"/>
+  <text x="40" y="343" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">Tanish Sawant</text>
+  <rect x="196" y="328" width="32" height="20" rx="6" fill="#0f2557"/>
+  <text x="212" y="342" text-anchor="middle" class="lbl" font-size="10.5" font-weight="700" fill="#5eead4">35</text>
+
+  <rect x="256" y="318" width="218" height="40" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="0.9"/>
+  <text x="270" y="343" class="lbl" font-size="12.5" font-weight="600" fill="#f0f6fc">Sayed Shahroz</text>
+  <rect x="428" y="328" width="32" height="20" rx="6" fill="#0f2557"/>
+  <text x="444" y="342" text-anchor="middle" class="lbl" font-size="10.5" font-weight="700" fill="#5eead4">46</text>
+</svg>
