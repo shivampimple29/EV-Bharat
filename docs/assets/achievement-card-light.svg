@@ -5,54 +5,84 @@
       <stop offset="55%" stop-color="#0f7a8a"/>
       <stop offset="100%" stop-color="#0f2557"/>
     </linearGradient>
+    <linearGradient id="ev-ach-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eef7f8"/>
+      <stop offset="50%" stop-color="#f5f9fb"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="ev-pill-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0e4e73"/>
+    </linearGradient>
+    <linearGradient id="ev-tag-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ccfbf1"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-6%" y="-10%" width="112%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f2557" flood-opacity="0.065"/>
+    </filter>
+    <filter id="pill-shadow" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f766e" flood-opacity="0.24"/>
+    </filter>
+    <clipPath id="outer-clip"><rect x="0.5" y="0.5" width="499" height="379" rx="12"/></clipPath>
   </defs>
   <style>
     .lbl { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
     .mono { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; }
   </style>
 
-  <rect x="0.5" y="0.5" width="499" height="379" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="0.5" y="0.5" width="499" height="4" rx="2" fill="url(#ev-ach-top)"/>
+  <!-- Outer Card Shell with subtle cool-mint studio wash -->
+  <g clip-path="url(#outer-clip)">
+    <rect x="0.5" y="0.5" width="499" height="379" fill="url(#ev-ach-bg)"/>
+    <circle cx="460" cy="18" r="140" fill="#14b8a6" opacity="0.055"/>
+    <rect x="0" y="0" width="500" height="4.5" fill="url(#ev-ach-top)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="499" height="379" rx="12" fill="none" stroke="#d1dde5" stroke-width="1"/>
 
-  <text x="26" y="42" class="mono" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#0f766e">COLLOQUIUM 2K26</text>
-  <rect x="394" y="27" width="80" height="22" rx="6" fill="#e6f7f5" stroke="#99ded5" stroke-width="0.9"/>
+  <!-- Cohesive Eyebrow Row -->
+  <text x="26" y="42" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0d9488">COLLOQUIUM 2K26</text>
+  <rect x="394" y="27" width="80" height="22" rx="6" fill="url(#ev-tag-grad)" stroke="#5eead4" stroke-width="0.9"/>
   <text x="434" y="41.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#0f766e">WINNERS</text>
 
-  <text x="26" y="79" class="lbl" font-size="24" font-weight="700" fill="#1f2328">EV Bharat</text>
-  <text x="26" y="100" class="lbl" font-size="12" font-weight="500" fill="#57606a">St. Francis Institute of Technology (SFIT), Borivali, Mumbai</text>
+  <!-- Title & Subtitle -->
+  <text x="26" y="79" class="lbl" font-size="24" font-weight="700" fill="#0f172a">EV Bharat</text>
+  <text x="26" y="100" class="lbl" font-size="12" font-weight="500" fill="#475569">St. Francis Institute of Technology (SFIT), Borivali, Mumbai</text>
 
-  <text x="26" y="128" class="lbl" font-size="12" fill="#374151">Awarded top honors for combining full-stack engineering,</text>
-  <text x="26" y="145" class="lbl" font-size="12" fill="#374151">geospatial indexing, AI/NLU, and live multi-cloud deployment.</text>
+  <text x="26" y="128" class="lbl" font-size="12" fill="#334155">Awarded top honors for combining full-stack engineering,</text>
+  <text x="26" y="145" class="lbl" font-size="12" fill="#334155">geospatial indexing, AI/NLU, and live multi-cloud deployment.</text>
 
-  <line x1="26" y1="164" x2="474" y2="164" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="26" y1="164" x2="474" y2="164" stroke="#dce5ec" stroke-width="1"/>
 
-  <rect x="26" y="180" width="216" height="50" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="40" y="199" class="mono" font-size="9" font-weight="600" letter-spacing="0.9" fill="#57606a">MENTOR</text>
-  <text x="40" y="218" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Prof. Dhanashri Lamane</text>
+  <!-- Elevated Pure-White Academic Tiles -->
+  <rect x="26" y="180" width="216" height="50" rx="8" fill="#ffffff" stroke="#dbe4ea" stroke-width="0.9" filter="url(#card-shadow)"/>
+  <text x="40" y="199" class="mono" font-size="9" font-weight="700" letter-spacing="0.9" fill="#64748b">MENTOR</text>
+  <text x="40" y="218" class="lbl" font-size="12.5" font-weight="600" fill="#0f172a">Prof. Dhanashri Lamane</text>
 
-  <rect x="256" y="180" width="218" height="50" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="270" y="199" class="mono" font-size="9" font-weight="600" letter-spacing="0.9" fill="#57606a">INSTITUTION</text>
-  <text x="270" y="218" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">SFIT, Borivali, Mumbai</text>
+  <rect x="256" y="180" width="218" height="50" rx="8" fill="#ffffff" stroke="#dbe4ea" stroke-width="0.9" filter="url(#card-shadow)"/>
+  <text x="270" y="199" class="mono" font-size="9" font-weight="700" letter-spacing="0.9" fill="#64748b">INSTITUTION</text>
+  <text x="270" y="218" class="lbl" font-size="12.5" font-weight="600" fill="#0f172a">SFIT, Borivali, Mumbai</text>
 
-  <text x="26" y="256" class="mono" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#57606a">TEAM MEMBERS</text>
+  <!-- Team Section Header -->
+  <text x="26" y="256" class="mono" font-size="9.5" font-weight="700" letter-spacing="1.1" fill="#64748b">TEAM MEMBERS</text>
 
-  <rect x="26" y="268" width="216" height="40" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="40" y="293" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Aryan Patil</text>
-  <rect x="196" y="278" width="32" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="212" y="292" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#0f766e">26</text>
+  <!-- Elevated Pure-White 2x2 Team Cards with Luminous Teal-Navy Roll Pills -->
+  <rect x="26" y="268" width="216" height="40" rx="8" fill="#ffffff" stroke="#dbe4ea" stroke-width="0.9" filter="url(#card-shadow)"/>
+  <text x="40" y="293" class="lbl" font-size="12.5" font-weight="600" fill="#0f172a">Aryan Patil</text>
+  <rect x="195" y="278" width="33" height="20" rx="5.5" fill="url(#ev-pill-grad)" filter="url(#pill-shadow)"/>
+  <text x="211.5" y="292" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">26</text>
 
-  <rect x="256" y="268" width="218" height="40" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="270" y="293" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Shivam Pimple</text>
-  <rect x="428" y="278" width="32" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="444" y="292" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#0f766e">28</text>
+  <rect x="256" y="268" width="218" height="40" rx="8" fill="#ffffff" stroke="#dbe4ea" stroke-width="0.9" filter="url(#card-shadow)"/>
+  <text x="270" y="293" class="lbl" font-size="12.5" font-weight="600" fill="#0f172a">Shivam Pimple</text>
+  <rect x="427" y="278" width="33" height="20" rx="5.5" fill="url(#ev-pill-grad)" filter="url(#pill-shadow)"/>
+  <text x="443.5" y="292" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">28</text>
 
-  <rect x="26" y="318" width="216" height="40" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="40" y="343" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Tanish Sawant</text>
-  <rect x="196" y="328" width="32" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="212" y="342" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#0f766e">35</text>
+  <rect x="26" y="318" width="216" height="40" rx="8" fill="#ffffff" stroke="#dbe4ea" stroke-width="0.9" filter="url(#card-shadow)"/>
+  <text x="40" y="343" class="lbl" font-size="12.5" font-weight="600" fill="#0f172a">Tanish Sawant</text>
+  <rect x="195" y="328" width="33" height="20" rx="5.5" fill="url(#ev-pill-grad)" filter="url(#pill-shadow)"/>
+  <text x="211.5" y="342" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">35</text>
 
-  <rect x="256" y="318" width="218" height="40" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="270" y="343" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Sayed Shahroz</text>
-  <rect x="428" y="328" width="32" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="444" y="342" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#0f766e">46</text>
+  <rect x="256" y="318" width="218" height="40" rx="8" fill="#ffffff" stroke="#dbe4ea" stroke-width="0.9" filter="url(#card-shadow)"/>
+  <text x="270" y="343" class="lbl" font-size="12.5" font-weight="600" fill="#0f172a">Sayed Shahroz</text>
+  <rect x="427" y="328" width="33" height="20" rx="5.5" fill="url(#ev-pill-grad)" filter="url(#pill-shadow)"/>
+  <text x="443.5" y="342" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">46</text>
 </svg>
