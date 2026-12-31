@@ -67,15 +67,15 @@ Designed mobile-first with responsive touch targets, a slide-out navigation draw
 <table>
   <tr>
     <td align="center" width="33%" valign="top">
-      <img src="./docs/images/mobile/hero.jpeg" alt="EV Bharat Mobile Landing Page" width="211"><br>
+      <img src="./docs/images/mobile/hero.png" alt="EV Bharat Mobile Landing Page" width="211"><br>
       <sub><b>Landing Hero</b><br>Stacked search, city pills, menu &amp; EVA trigger</sub>
     </td>
     <td align="center" width="33%" valign="top">
-      <img src="./docs/images/mobile/station-list.jpeg" alt="EV Bharat Mobile Station List" width="210"><br>
+      <img src="./docs/images/mobile/station-list.png" alt="EV Bharat Mobile Station List" width="210"><br>
       <sub><b>Station Discovery</b><br>Compact Filters + Near You toggles</sub>
     </td>
     <td align="center" width="33%" valign="top">
-      <img src="./docs/images/mobile/map-detail.jpeg" alt="EV Bharat Mobile Map and Bottom Sheet" width="212"><br>
+      <img src="./docs/images/mobile/map-detail.png" alt="EV Bharat Mobile Map and Bottom Sheet" width="212"><br>
       <sub><b>Map &amp; Bottom Sheet</b><br>Directions, Plan Route &amp; Book Slot pills</sub>
     </td>
   </tr>
