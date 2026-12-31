@@ -11,126 +11,130 @@
     </linearGradient>
   </defs>
   <style>
-    @keyframes iconPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.85; transform: scale(1.06); }
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
     }
     .lbl { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
-    .ic { transform-box: fill-box; transform-origin: center; animation: iconPulse 3.6s ease-in-out infinite; }
+    .mono { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; }
+    .pulse { animation: softPulse 3.4s ease-in-out infinite; }
   </style>
 
   <rect x="0.5" y="0.5" width="859" height="373" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
 
-  <!-- Top Mission Banner -->
   <rect x="18" y="18" width="824" height="72" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
   <rect x="18" y="18" width="5" height="72" rx="2.5" fill="url(#ev-ov-vert)"/>
   <text x="40" y="45" class="lbl" font-size="14.5" font-weight="700" fill="#1f2328">One unified platform for India's fragmented EV charging network</text>
   <text x="40" y="66" class="lbl" font-size="11.5" fill="#57606a">Discovery, live battery trip math, navigation, slot booking, digital passes, operator verification, and AI assistance in one installable PWA.</text>
 
-  <!-- ROW 1 -->
   <!-- Card 1: Geospatial Discovery -->
   <rect x="18" y="106" width="264" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="18" y="106" width="264" height="3.5" rx="1.75" fill="url(#ev-ov-grad)"/>
-  <rect x="34" y="122" width="32" height="32" rx="8" fill="#e6f7f5"/>
-  <g transform="translate(41, 129) scale(0.75)" class="ic">
+  <rect x="18" y="106" width="264" height="3" rx="1.5" fill="url(#ev-ov-grad)"/>
+  <rect x="34" y="122" width="32" height="32" rx="8" fill="#e6f7f5" stroke="#b5e6df" stroke-width="0.9"/>
+  <svg x="41" y="129" width="18" height="18" viewBox="0 0 24 24" class="pulse">
     <path fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z"/>
-    <circle cx="12" cy="10" r="2.5" fill="#0f766e"/>
-  </g>
+    <circle cx="12" cy="10" r="2.6" fill="#0f766e"/>
+  </svg>
   <text x="76" y="143" class="lbl" font-size="13" font-weight="600" fill="#1f2328">Geospatial Discovery</text>
   <text x="34" y="172" class="lbl" font-size="11" fill="#4b5563">GPS nearby lookup, smart filters, and</text>
   <text x="34" y="187" class="lbl" font-size="11" fill="#4b5563">route-corridor station queries.</text>
   <rect x="34" y="197" width="49" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="58.5" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">&#36;near</text>
-  <rect x="89" y="197" width="73" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="125.5" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">&#36;geoWithin</text>
-  <rect x="168" y="197" width="60" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="198" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">2dsphere</text>
+  <text x="58.5" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">&#36;near</text>
+  <rect x="89" y="197" width="76" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="127" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">&#36;geoWithin</text>
+  <rect x="171" y="197" width="64" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="203" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">2dsphere</text>
 
   <!-- Card 2: Virtual EV Garage -->
   <rect x="298" y="106" width="264" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="298" y="106" width="264" height="3.5" rx="1.75" fill="url(#ev-ov-grad)"/>
-  <rect x="314" y="122" width="32" height="32" rx="8" fill="#e6f7f5"/>
-  <g transform="translate(321, 129) scale(0.75)" class="ic">
-    <path fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 13l2-5h14l2 5v5h-2a1.5 1.5 0 01-3 0H8a1.5 1.5 0 01-3 0H3v-5z"/>
-    <circle cx="7.5" cy="15" r="1.2" fill="#0f766e"/>
-    <circle cx="16.5" cy="15" r="1.2" fill="#0f766e"/>
-  </g>
+  <rect x="298" y="106" width="264" height="3" rx="1.5" fill="url(#ev-ov-grad)"/>
+  <rect x="314" y="122" width="32" height="32" rx="8" fill="#e6f7f5" stroke="#b5e6df" stroke-width="0.9"/>
+  <svg x="321" y="129" width="18" height="18" viewBox="0 0 24 24" class="pulse">
+    <path fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 17h14a2 2 0 002-2v-3l-2.3-5.2A2 2 0 0016.9 5.5H7.1a2 2 0 00-1.8 1.3L3 12v3a2 2 0 002 2z"/>
+    <path stroke="#0f766e" stroke-width="2" stroke-linecap="round" d="M3.5 12h17"/>
+    <circle cx="7.5" cy="14.6" r="1.2" fill="#0f766e"/>
+    <circle cx="16.5" cy="14.6" r="1.2" fill="#0f766e"/>
+  </svg>
   <text x="356" y="143" class="lbl" font-size="13" font-weight="600" fill="#1f2328">Virtual EV Garage</text>
   <text x="314" y="172" class="lbl" font-size="11" fill="#4b5563">Indian EV presets and custom paint</text>
   <text x="314" y="187" class="lbl" font-size="11" fill="#4b5563">synced to your live map avatar.</text>
   <rect x="314" y="197" width="44" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="336" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Cars</text>
-  <rect x="364" y="197" width="58" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="393" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Scooters</text>
-  <rect x="428" y="197" width="46" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="451" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Bikes</text>
-  <rect x="480" y="197" width="54" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="507" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Custom</text>
+  <text x="336" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Cars</text>
+  <rect x="364" y="197" width="60" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="394" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Scooters</text>
+  <rect x="430" y="197" width="46" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="453" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Bikes</text>
+  <rect x="482" y="197" width="52" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="508" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Custom</text>
 
   <!-- Card 3: Live Navigation -->
   <rect x="578" y="106" width="264" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="578" y="106" width="264" height="3.5" rx="1.75" fill="url(#ev-ov-grad)"/>
-  <rect x="594" y="122" width="32" height="32" rx="8" fill="#e6f7f5"/>
-  <g transform="translate(601, 129) scale(0.75)" class="ic">
-    <polygon fill="#0f766e" points="3,11 21,3 13,21 11,13"/>
-  </g>
+  <rect x="578" y="106" width="264" height="3" rx="1.5" fill="url(#ev-ov-grad)"/>
+  <rect x="594" y="122" width="32" height="32" rx="8" fill="#e6f7f5" stroke="#b5e6df" stroke-width="0.9"/>
+  <svg x="601" y="129" width="18" height="18" viewBox="0 0 24 24" class="pulse">
+    <polygon fill="none" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" points="3,11 21,3 13,21 11,13"/>
+  </svg>
   <text x="636" y="143" class="lbl" font-size="13" font-weight="600" fill="#1f2328">Live Navigation</text>
   <text x="594" y="172" class="lbl" font-size="11" fill="#4b5563">Turn-by-turn Mapbox directions with</text>
   <text x="594" y="187" class="lbl" font-size="11" fill="#4b5563">arrival battery-level estimation.</text>
-  <rect x="594" y="197" width="68" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="628" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Mapbox GL</text>
-  <rect x="668" y="197" width="64" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="700" y="209.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">SoC Math</text>
+  <rect x="594" y="197" width="72" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="630" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Mapbox GL</text>
+  <rect x="672" y="197" width="66" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="705" y="209.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">SoC Math</text>
 
-  <!-- ROW 2 -->
   <!-- Card 4: Booking & EV Pass -->
   <rect x="18" y="238" width="264" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="18" y="238" width="264" height="3.5" rx="1.75" fill="url(#ev-ov-grad)"/>
-  <rect x="34" y="254" width="32" height="32" rx="8" fill="#e6f7f5"/>
-  <g transform="translate(41, 261) scale(0.75)" class="ic">
-    <rect x="2" y="6" width="20" height="12" rx="2.5" fill="none" stroke="#0f766e" stroke-width="2"/>
-    <path stroke="#0f766e" stroke-width="2" d="M2 10h20"/>
-  </g>
+  <rect x="18" y="238" width="264" height="3" rx="1.5" fill="url(#ev-ov-grad)"/>
+  <rect x="34" y="254" width="32" height="32" rx="8" fill="#e6f7f5" stroke="#b5e6df" stroke-width="0.9"/>
+  <svg x="41" y="261" width="18" height="18" viewBox="0 0 24 24" class="pulse">
+    <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="none" stroke="#0f766e" stroke-width="2"/>
+    <path stroke="#0f766e" stroke-width="2" d="M2.5 10h19"/>
+    <path stroke="#0f766e" stroke-width="2" stroke-linecap="round" d="M6.5 14.5h4"/>
+  </svg>
   <text x="76" y="275" class="lbl" font-size="13" font-weight="600" fill="#1f2328">Booking &amp; EV Pass</text>
   <text x="34" y="304" class="lbl" font-size="11" fill="#4b5563">Reserve hourly slots, pay via UPI QR</text>
   <text x="34" y="319" class="lbl" font-size="11" fill="#4b5563">or card, and get a scannable pass.</text>
   <rect x="34" y="329" width="54" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="61" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">UPI QR</text>
-  <rect x="94" y="329" width="60" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="124" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Card Flip</text>
-  <rect x="160" y="329" width="56" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="188" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">EV Pass</text>
+  <text x="61" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">UPI QR</text>
+  <rect x="94" y="329" width="66" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="127" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Card Flip</text>
+  <rect x="166" y="329" width="58" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="195" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">EV Pass</text>
 
   <!-- Card 5: EVA AI Assistant -->
   <rect x="298" y="238" width="264" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="298" y="238" width="264" height="3.5" rx="1.75" fill="url(#ev-ov-grad)"/>
-  <rect x="314" y="254" width="32" height="32" rx="8" fill="#e6f7f5"/>
-  <g transform="translate(321, 261) scale(0.75)" class="ic">
-    <rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="#0f766e" stroke-width="2"/>
-    <path stroke="#0f766e" stroke-width="2" stroke-linecap="round" d="M12 3v4M9 13h.01M15 13h.01"/>
-  </g>
+  <rect x="298" y="238" width="264" height="3" rx="1.5" fill="url(#ev-ov-grad)"/>
+  <rect x="314" y="254" width="32" height="32" rx="8" fill="#e6f7f5" stroke="#b5e6df" stroke-width="0.9"/>
+  <svg x="321" y="261" width="18" height="18" viewBox="0 0 24 24" class="pulse">
+    <rect x="4" y="8" width="16" height="11.5" rx="3.5" fill="none" stroke="#0f766e" stroke-width="2"/>
+    <path stroke="#0f766e" stroke-width="2" stroke-linecap="round" d="M12 4v4"/>
+    <circle cx="12" cy="3.5" r="1.2" fill="#0f766e"/>
+    <circle cx="9.2" cy="13.8" r="1.3" fill="#0f766e"/>
+    <circle cx="14.8" cy="13.8" r="1.3" fill="#0f766e"/>
+  </svg>
   <text x="356" y="275" class="lbl" font-size="13" font-weight="600" fill="#1f2328">EVA AI Assistant</text>
   <text x="314" y="304" class="lbl" font-size="11" fill="#4b5563">Domain-trained chatbot connected to</text>
   <text x="314" y="319" class="lbl" font-size="11" fill="#4b5563">live APIs for station discovery.</text>
   <rect x="314" y="329" width="66" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="347" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Rasa NLU</text>
-  <rect x="386" y="329" width="58" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="415" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Live API</text>
+  <text x="347" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Rasa NLU</text>
+  <rect x="386" y="329" width="64" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="418" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Live API</text>
 
   <!-- Card 6: Three-Tier Roles -->
   <rect x="578" y="238" width="264" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="578" y="238" width="264" height="3.5" rx="1.75" fill="url(#ev-ov-grad)"/>
-  <rect x="594" y="254" width="32" height="32" rx="8" fill="#e6f7f5"/>
-  <g transform="translate(601, 261) scale(0.75)" class="ic">
-    <path fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-  </g>
+  <rect x="578" y="238" width="264" height="3" rx="1.5" fill="url(#ev-ov-grad)"/>
+  <rect x="594" y="254" width="32" height="32" rx="8" fill="#e6f7f5" stroke="#b5e6df" stroke-width="0.9"/>
+  <svg x="601" y="261" width="18" height="18" viewBox="0 0 24 24" class="pulse">
+    <path fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21.5s7.5-3.8 7.5-9.5V5.5L12 2.5 4.5 5.5V12c0 5.7 7.5 9.5 7.5 9.5z"/>
+    <path fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+  </svg>
   <text x="636" y="275" class="lbl" font-size="13" font-weight="600" fill="#1f2328">Three-Tier Roles</text>
   <text x="594" y="304" class="lbl" font-size="11" fill="#4b5563">Dedicated workflows for drivers,</text>
   <text x="594" y="319" class="lbl" font-size="11" fill="#4b5563">live verification, and admin ops.</text>
-  <rect x="594" y="329" width="52" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="620" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Driver</text>
-  <rect x="652" y="329" width="52" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="678" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Owner</text>
-  <rect x="710" y="329" width="52" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
-  <text x="736" y="341.5" text-anchor="middle" class="lbl" font-size="9.5" font-weight="600" fill="#24292f">Admin</text>
+  <rect x="594" y="329" width="54" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="621" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Driver</text>
+  <rect x="654" y="329" width="50" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="679" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Owner</text>
+  <rect x="710" y="329" width="50" height="18" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.7"/>
+  <text x="735" y="341.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#24292f">Admin</text>
 </svg>
