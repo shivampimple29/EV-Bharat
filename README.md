@@ -7,12 +7,12 @@
 **Smart EV Charging Station Locator, Route Planner & AI Assistant for India**
 
 <p align="center">
-  <a href="https://ev-bharat-mu.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/live-site-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/live-site-light.png"><img src="./docs/assets/badges/live-site-dark.png" alt="Live Site" width="68" height="78"></picture></a>&#32;<a href="https://huggingface.co/spaces/shivampimple29/EVAssistant"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/eva-bot-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/eva-bot-light.png"><img src="./docs/assets/badges/eva-bot-dark.png" alt="EVA Bot" width="68" height="78"></picture></a>&#32;<a href="#achievement--academic-context"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/winners-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/winners-light.png"><img src="./docs/assets/badges/winners-dark.png" alt="Colloquium 2K26 Winners" width="68" height="78"></picture></a>&#32;<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/assets/badges/pwa-dark.png"><source media="(prefers-color-scheme: light)" srcset="./docs/assets/badges/pwa-light.png"><img src="./docs/assets/badges/pwa-dark.png" alt="Installable PWA" width="68" height="78"></picture>
+  <a href="https://ev-bharat-mu.vercel.app"><img src="./docs/assets/badges/live-site-dark.png#gh-dark-mode-only" alt="Live Site" width="68" height="78"><img src="./docs/assets/badges/live-site-light.png#gh-light-mode-only" alt="Live Site" width="68" height="78"></a>&#32;<a href="https://huggingface.co/spaces/shivampimple29/EVAssistant"><img src="./docs/assets/badges/eva-bot-dark.png#gh-dark-mode-only" alt="EVA Bot" width="68" height="78"><img src="./docs/assets/badges/eva-bot-light.png#gh-light-mode-only" alt="EVA Bot" width="68" height="78"></a>&#32;<a href="#achievement--academic-context"><img src="./docs/assets/badges/winners-dark.png#gh-dark-mode-only" alt="Colloquium 2K26 Winners" width="68" height="78"><img src="./docs/assets/badges/winners-light.png#gh-light-mode-only" alt="Colloquium 2K26 Winners" width="68" height="78"></a>&#32;<img src="./docs/assets/badges/pwa-dark.png#gh-dark-mode-only" alt="Installable PWA" width="68" height="78"><img src="./docs/assets/badges/pwa-light.png#gh-light-mode-only" alt="Installable PWA" width="68" height="78">
 </p>
 
 <img src="./docs/images/desktop/hero.png" alt="EV Bharat Desktop Hero Landing Page" width="100%">
 
-<sub><b>Landing Page</b> — Full-screen dark hero with city quick-filters, live search bar, and floating EVA assistant trigger.</sub>
+<sub><b>Landing Page</b> â€” Full-screen dark hero with city quick-filters, live search bar, and floating EVA assistant trigger.</sub>
 
 </div>
 
@@ -27,11 +27,7 @@
       <img src="./docs/images/achievement/colloquium-2k26-winners.jpeg" alt="EV Bharat Team winning Colloquium 2K26 at St. Francis Institute of Technology" width="285">
     </td>
     <td width="63%" align="center" valign="middle">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/achievement-card-dark.svg">
-        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/achievement-card-light.svg">
-        <img src="./docs/assets/achievement-card-dark.svg" alt="Colloquium 2K26 Winners — Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
-      </picture>
+      <img src="./docs/assets/achievement-card-dark.svg#gh-dark-mode-only" alt="Colloquium 2K26 Winners â€” Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500"><img src="./docs/assets/achievement-card-light.svg#gh-light-mode-only" alt="Colloquium 2K26 Winners â€” Team EV Bharat, Mentor Prof. Dhanashri Lamane, St. Francis Institute of Technology" width="500">
     </td>
   </tr>
 </table>
@@ -42,11 +38,7 @@
 ## Overview
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/overview-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/overview-light.svg">
-    <img src="./docs/assets/overview-dark.svg" alt="EV Bharat Platform Overview — Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
-  </picture>
+  <img src="./docs/assets/overview-dark.svg#gh-dark-mode-only" alt="EV Bharat Platform Overview â€” Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%"><img src="./docs/assets/overview-light.svg#gh-light-mode-only" alt="EV Bharat Platform Overview â€” Geospatial Discovery, Virtual EV Garage, Live Navigation, Booking & EV Pass, EVA AI Assistant, Three-Tier Roles" width="100%">
 </p>
 
 ---
@@ -122,7 +114,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
   <tr>
     <td align="center" width="42%" valign="top">
       <img src="./docs/images/components/ev-garage-car.jpeg" alt="Virtual EV Garage - Car Selection" width="229"><br>
-      <sub><b>Vehicle Showroom</b><br>Tata Nexon EV 45 · 45 kWh · ~325 km · CCS2</sub>
+      <sub><b>Vehicle Showroom</b><br>Tata Nexon EV 45 Â· 45 kWh Â· ~325 km Â· CCS2</sub>
     </td>
     <td align="center" width="58%" valign="top">
       <img src="./docs/images/components/ev-garage-color-picker.jpeg" alt="Virtual EV Garage - Gradient Color Ring Picker" width="313"><br>
@@ -135,7 +127,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
 - **Attributes:** Live starting battery slider, Arrow/Vehicle marker toggle, preset kWh/range/connector specs, and instant real-time paint sync to the map.
 
 <details>
-<summary><b>Explore 3 more garage categories</b> — Scooter, Bike &amp; Custom EV Builder</summary>
+<summary><b>Explore 3 more garage categories</b> â€” Scooter, Bike &amp; Custom EV Builder</summary>
 
 <br>
 
@@ -144,11 +136,11 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
   <tr>
     <td align="center" width="33%" valign="top">
       <img src="./docs/images/components/ev-garage-scooter.jpeg" alt="Virtual EV Garage - Scooter Selection" width="219"><br>
-      <sub><b>Scooters</b><br>Ather 450X · 3.7 kWh · ~105 km · LECCS</sub>
+      <sub><b>Scooters</b><br>Ather 450X Â· 3.7 kWh Â· ~105 km Â· LECCS</sub>
     </td>
     <td align="center" width="33%" valign="top">
       <img src="./docs/images/components/ev-garage-bike.jpeg" alt="Virtual EV Garage - Bike Selection" width="219"><br>
-      <sub><b>Bikes</b><br>Ultraviolette F77 · 10.3 kWh · ~230 km</sub>
+      <sub><b>Bikes</b><br>Ultraviolette F77 Â· 10.3 kWh Â· ~230 km</sub>
     </td>
     <td align="center" width="33%" valign="top">
       <img src="./docs/images/components/ev-garage-custom.jpeg" alt="Virtual EV Garage - Custom EV Builder" width="219"><br>
@@ -163,7 +155,7 @@ An interactive showroom replacing plain dropdowns with **Cars, Scooters, Bikes, 
 ---
 
 ### Slot Booking, Checkout & Digital EV Pass
-End-to-end reservation flow—from choosing an hourly window and paying via UPI or card to receiving a scannable **EV Bharat Pass**.
+End-to-end reservation flowâ€”from choosing an hourly window and paying via UPI or card to receiving a scannable **EV Bharat Pass**.
 
 **1. Pick a Slot &amp; Pay via UPI**
 <div align="center">
@@ -187,7 +179,7 @@ End-to-end reservation flow—from choosing an hourly window and paying via UPI 
   <tr>
     <td align="center" width="50%" valign="top">
       <img src="./docs/images/components/payment-card-front.jpeg" alt="Credit/Debit Card Checkout Front View" width="254"><br>
-      <sub><b>Card Front</b><br>Live cardholder &amp; expiry preview (Visa · Mastercard · RuPay)</sub>
+      <sub><b>Card Front</b><br>Live cardholder &amp; expiry preview (Visa Â· Mastercard Â· RuPay)</sub>
     </td>
     <td align="center" width="50%" valign="top">
       <img src="./docs/images/components/payment-card-cvv.jpeg" alt="Credit/Debit Card Checkout Back CVV Flip" width="253"><br>
@@ -197,7 +189,7 @@ End-to-end reservation flow—from choosing an hourly window and paying via UPI 
 </table>
 </div>
 
-**3. EV Bharat Pass — Before &amp; After Payment**
+**3. EV Bharat Pass â€” Before &amp; After Payment**
 <div align="center">
 <table>
   <tr>
@@ -213,10 +205,10 @@ End-to-end reservation flow—from choosing an hourly window and paying via UPI 
 </table>
 </div>
 
-- **Attributes:** Live `PENDING` → `CONFIRMED` pass transition, copyable Ticket ID, dual **Pass Details / Entry QR** tabs, barcode strip, and one-tap **Directions** or **+ Book Another**.
+- **Attributes:** Live `PENDING` â†’ `CONFIRMED` pass transition, copyable Ticket ID, dual **Pass Details / Entry QR** tabs, barcode strip, and one-tap **Directions** or **+ Book Another**.
 
 <details>
-<summary><b>See additional checkout screens</b> — Duration Estimate &amp; Payment Methods</summary>
+<summary><b>See additional checkout screens</b> â€” Duration Estimate &amp; Payment Methods</summary>
 
 <br>
 
@@ -225,7 +217,7 @@ End-to-end reservation flow—from choosing an hourly window and paying via UPI 
   <tr>
     <td align="center" width="49%" valign="top">
       <img src="./docs/images/components/booking-duration-summary.jpeg" alt="Slot Booking Duration and Estimate" width="211"><br>
-      <sub><b>Duration &amp; Estimate</b><br>Charger selection, 1–4h duration &amp; dynamic fare</sub>
+      <sub><b>Duration &amp; Estimate</b><br>Charger selection, 1â€“4h duration &amp; dynamic fare</sub>
     </td>
     <td align="center" width="51%" valign="top">
       <img src="./docs/images/components/payment-methods.jpeg" alt="Payment Method Selection" width="223"><br>
@@ -239,7 +231,7 @@ End-to-end reservation flow—from choosing an hourly window and paying via UPI 
 
 ---
 
-### EVA — AI Charging Assistant
+### EVA â€” AI Charging Assistant
 A domain-trained **Rasa NLU** chatbot deployed on **HuggingFace Spaces** that queries the live EV Bharat backend to answer natural-language station questions.
 
 <div align="center">
@@ -308,126 +300,46 @@ Station owners submit new chargers and watch their verification status update **
 ## Architecture & Tech Stack
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/architecture-light.svg">
-    <img src="./docs/assets/architecture-dark.svg" alt="EV Bharat System Architecture" width="100%">
-  </picture>
+  <img src="./docs/assets/architecture-dark.svg#gh-dark-mode-only" alt="EV Bharat System Architecture" width="100%"><img src="./docs/assets/architecture-light.svg#gh-light-mode-only" alt="EV Bharat System Architecture" width="100%">
 </p>
 
 ### Frontend
 
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/react-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/react-light.svg">
-    <img src="./docs/assets/tech/react-dark.svg" alt="React" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/vite-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/vite-light.svg">
-    <img src="./docs/assets/tech/vite-dark.svg" alt="Vite" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/reactrouter-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/reactrouter-light.svg">
-    <img src="./docs/assets/tech/reactrouter-dark.svg" alt="React Router" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/tailwindcss-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/tailwindcss-light.svg">
-    <img src="./docs/assets/tech/tailwindcss-dark.svg" alt="Tailwind CSS" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/postcss-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/postcss-light.svg">
-    <img src="./docs/assets/tech/postcss-dark.svg" alt="PostCSS" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/mapbox-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/mapbox-light.svg">
-    <img src="./docs/assets/tech/mapbox-dark.svg" alt="Mapbox" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/fontawesome-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/fontawesome-light.svg">
-    <img src="./docs/assets/tech/fontawesome-dark.svg" alt="Font Awesome" width="68" height="78">
-  </picture>
+  <img src="./docs/assets/tech/react-dark.svg#gh-dark-mode-only" alt="React" width="68" height="78"><img src="./docs/assets/tech/react-light.svg#gh-light-mode-only" alt="React" width="68" height="78">
+  <img src="./docs/assets/tech/vite-dark.svg#gh-dark-mode-only" alt="Vite" width="68" height="78"><img src="./docs/assets/tech/vite-light.svg#gh-light-mode-only" alt="Vite" width="68" height="78">
+  <img src="./docs/assets/tech/reactrouter-dark.svg#gh-dark-mode-only" alt="React Router" width="68" height="78"><img src="./docs/assets/tech/reactrouter-light.svg#gh-light-mode-only" alt="React Router" width="68" height="78">
+  <img src="./docs/assets/tech/tailwindcss-dark.svg#gh-dark-mode-only" alt="Tailwind CSS" width="68" height="78"><img src="./docs/assets/tech/tailwindcss-light.svg#gh-light-mode-only" alt="Tailwind CSS" width="68" height="78">
+  <img src="./docs/assets/tech/postcss-dark.svg#gh-dark-mode-only" alt="PostCSS" width="68" height="78"><img src="./docs/assets/tech/postcss-light.svg#gh-light-mode-only" alt="PostCSS" width="68" height="78">
+  <img src="./docs/assets/tech/mapbox-dark.svg#gh-dark-mode-only" alt="Mapbox" width="68" height="78"><img src="./docs/assets/tech/mapbox-light.svg#gh-light-mode-only" alt="Mapbox" width="68" height="78">
+  <img src="./docs/assets/tech/fontawesome-dark.svg#gh-dark-mode-only" alt="Font Awesome" width="68" height="78"><img src="./docs/assets/tech/fontawesome-light.svg#gh-light-mode-only" alt="Font Awesome" width="68" height="78">
 </p>
 
 ### Backend & Database
 
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/nodejs-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/nodejs-light.svg">
-    <img src="./docs/assets/tech/nodejs-dark.svg" alt="Node.js" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/express-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/express-light.svg">
-    <img src="./docs/assets/tech/express-dark.svg" alt="Express" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/mongodb-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/mongodb-light.svg">
-    <img src="./docs/assets/tech/mongodb-dark.svg" alt="MongoDB" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/mongoose-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/mongoose-light.svg">
-    <img src="./docs/assets/tech/mongoose-dark.svg" alt="Mongoose" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/jwt-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/jwt-light.svg">
-    <img src="./docs/assets/tech/jwt-dark.svg" alt="JWT" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/passport-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/passport-light.svg">
-    <img src="./docs/assets/tech/passport-dark.svg" alt="Passport" width="68" height="78">
-  </picture>
+  <img src="./docs/assets/tech/nodejs-dark.svg#gh-dark-mode-only" alt="Node.js" width="68" height="78"><img src="./docs/assets/tech/nodejs-light.svg#gh-light-mode-only" alt="Node.js" width="68" height="78">
+  <img src="./docs/assets/tech/express-dark.svg#gh-dark-mode-only" alt="Express" width="68" height="78"><img src="./docs/assets/tech/express-light.svg#gh-light-mode-only" alt="Express" width="68" height="78">
+  <img src="./docs/assets/tech/mongodb-dark.svg#gh-dark-mode-only" alt="MongoDB" width="68" height="78"><img src="./docs/assets/tech/mongodb-light.svg#gh-light-mode-only" alt="MongoDB" width="68" height="78">
+  <img src="./docs/assets/tech/mongoose-dark.svg#gh-dark-mode-only" alt="Mongoose" width="68" height="78"><img src="./docs/assets/tech/mongoose-light.svg#gh-light-mode-only" alt="Mongoose" width="68" height="78">
+  <img src="./docs/assets/tech/jwt-dark.svg#gh-dark-mode-only" alt="JWT" width="68" height="78"><img src="./docs/assets/tech/jwt-light.svg#gh-light-mode-only" alt="JWT" width="68" height="78">
+  <img src="./docs/assets/tech/passport-dark.svg#gh-dark-mode-only" alt="Passport" width="68" height="78"><img src="./docs/assets/tech/passport-light.svg#gh-light-mode-only" alt="Passport" width="68" height="78">
 </p>
 
 ### AI Chatbot
 
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/rasa-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/rasa-light.svg">
-    <img src="./docs/assets/tech/rasa-dark.svg" alt="Rasa" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/python-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/python-light.svg">
-    <img src="./docs/assets/tech/python-dark.svg" alt="Python" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/huggingface-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/huggingface-light.svg">
-    <img src="./docs/assets/tech/huggingface-dark.svg" alt="HuggingFace" width="68" height="78">
-  </picture>
+  <img src="./docs/assets/tech/rasa-dark.svg#gh-dark-mode-only" alt="Rasa" width="68" height="78"><img src="./docs/assets/tech/rasa-light.svg#gh-light-mode-only" alt="Rasa" width="68" height="78">
+  <img src="./docs/assets/tech/python-dark.svg#gh-dark-mode-only" alt="Python" width="68" height="78"><img src="./docs/assets/tech/python-light.svg#gh-light-mode-only" alt="Python" width="68" height="78">
+  <img src="./docs/assets/tech/huggingface-dark.svg#gh-dark-mode-only" alt="HuggingFace" width="68" height="78"><img src="./docs/assets/tech/huggingface-light.svg#gh-light-mode-only" alt="HuggingFace" width="68" height="78">
 </p>
 
 ### Cloud Deployment
 
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/vercel-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/vercel-light.svg">
-    <img src="./docs/assets/tech/vercel-dark.svg" alt="Vercel" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/render-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/render-light.svg">
-    <img src="./docs/assets/tech/render-dark.svg" alt="Render" width="68" height="78">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tech/docker-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/tech/docker-light.svg">
-    <img src="./docs/assets/tech/docker-dark.svg" alt="Docker" width="68" height="78">
-  </picture>
+  <img src="./docs/assets/tech/vercel-dark.svg#gh-dark-mode-only" alt="Vercel" width="68" height="78"><img src="./docs/assets/tech/vercel-light.svg#gh-light-mode-only" alt="Vercel" width="68" height="78">
+  <img src="./docs/assets/tech/render-dark.svg#gh-dark-mode-only" alt="Render" width="68" height="78"><img src="./docs/assets/tech/render-light.svg#gh-light-mode-only" alt="Render" width="68" height="78">
+  <img src="./docs/assets/tech/docker-dark.svg#gh-dark-mode-only" alt="Docker" width="68" height="78"><img src="./docs/assets/tech/docker-light.svg#gh-light-mode-only" alt="Docker" width="68" height="78">
 </p>
 
 ---
@@ -438,9 +350,5 @@ This project is built strictly for educational and demonstration purposes as par
 
 <div align="center">
   <br>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/footer-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/footer-light.svg">
-    <img src="./docs/assets/footer-dark.svg" alt="EV Bharat — Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640">
-  </picture>
+  <img src="./docs/assets/footer-dark.svg#gh-dark-mode-only" alt="EV Bharat â€” Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640"><img src="./docs/assets/footer-light.svg#gh-light-mode-only" alt="EV Bharat â€” Geospatial engineering, AI integration, and responsive UI for India's EV future." width="640">
 </div>

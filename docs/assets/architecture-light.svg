@@ -1,133 +1,160 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 322" width="860" height="322">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" width="920" height="356">
   <defs>
     <linearGradient id="ev-top" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#14b8a6"/>
       <stop offset="55%" stop-color="#0f7a8a"/>
       <stop offset="100%" stop-color="#0f2557"/>
     </linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M0 1 L10 5 L0 9 Z" fill="#0f7a8a"/>
+    <marker id="arrow-req" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#0f766e"/>
     </marker>
-    <clipPath id="clip-fe"><rect x="200" y="24" width="188" height="154" rx="10"/></clipPath>
-    <clipPath id="clip-be"><rect x="432" y="24" width="188" height="154" rx="10"/></clipPath>
-    <clipPath id="clip-db"><rect x="664" y="24" width="176" height="154" rx="10"/></clipPath>
-    <clipPath id="clip-eva"><rect x="252" y="210" width="318" height="92" rx="10"/></clipPath>
+    <marker id="arrow-res" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#2563eb"/>
+    </marker>
+    <clipPath id="clip-fe"><rect x="218" y="26" width="184" height="156" rx="10"/></clipPath>
+    <clipPath id="clip-be"><rect x="470" y="26" width="184" height="156" rx="10"/></clipPath>
+    <clipPath id="clip-db"><rect x="722" y="26" width="178" height="156" rx="10"/></clipPath>
+    <clipPath id="clip-eva"><rect x="268" y="228" width="336" height="92" rx="10"/></clipPath>
   </defs>
   <style>
     @keyframes flow { to { stroke-dashoffset: -20; } }
-    .conn { stroke: #0f7a8a; stroke-width: 1.7; fill: none; stroke-dasharray: 5 5; animation: flow 1.8s linear infinite; }
+    .req { stroke: #0f766e; stroke-width: 1.7; fill: none; stroke-dasharray: 5 4; animation: flow 1.8s linear infinite; }
+    .res { stroke: #2563eb; stroke-width: 1.7; fill: none; stroke-dasharray: 5 4; animation: flow 1.8s linear infinite; }
     .lbl { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif; }
     .mono { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; }
   </style>
 
-  <rect x="0.5" y="0.5" width="859" height="321" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <!-- Outer Canvas -->
+  <rect x="0.5" y="0.5" width="919" height="355" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
 
-  <!-- Card 1: Users -->
-  <rect x="20" y="24" width="138" height="154" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="20" y="24" width="138" height="4" rx="2" fill="url(#ev-top)"/>
-  <text x="89" y="51" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Users</text>
-  <line x1="20" y1="62" x2="158" y2="62" stroke="#d0d7de" stroke-width="0.9"/>
-  <rect x="35" y="76" width="108" height="23" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="89" y="91" text-anchor="middle" class="lbl" font-size="10.5" fill="#24292f">EV Driver</text>
-  <rect x="35" y="106" width="108" height="23" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="89" y="121" text-anchor="middle" class="lbl" font-size="10.5" fill="#24292f">Station Owner</text>
-  <rect x="35" y="136" width="108" height="23" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="89" y="151" text-anchor="middle" class="lbl" font-size="10.5" fill="#24292f">Admin</text>
+  <!-- Card 1: Users (3 Roles) -->
+  <rect x="20" y="26" width="132" height="156" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="20" y="26" width="132" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="86" y="53" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Users</text>
+  <line x1="20" y1="64" x2="152" y2="64" stroke="#d0d7de" stroke-width="0.9"/>
+  <rect x="33" y="79" width="106" height="23" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="86" y="94" text-anchor="middle" class="lbl" font-size="10.5" fill="#24292f">EV Driver</text>
+  <rect x="33" y="109" width="106" height="23" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="86" y="124" text-anchor="middle" class="lbl" font-size="10.5" fill="#24292f">Station Owner</text>
+  <rect x="33" y="139" width="106" height="23" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="86" y="154" text-anchor="middle" class="lbl" font-size="10.5" fill="#24292f">Admin</text>
 
-  <!-- Card 2: Frontend -->
+  <!-- Card 2: Frontend (3-layer) -->
   <g clip-path="url(#clip-fe)">
-    <rect x="200" y="24" width="188" height="154" fill="#f6f8fa"/>
-    <rect x="200" y="148" width="188" height="30" fill="#e6f7f5"/>
+    <rect x="218" y="26" width="184" height="156" fill="#f6f8fa"/>
+    <rect x="218" y="152" width="184" height="30" fill="#e6f7f5"/>
   </g>
-  <rect x="200" y="24" width="188" height="154" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="200" y="24" width="188" height="4" rx="2" fill="url(#ev-top)"/>
-  <text x="294" y="51" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Frontend</text>
-  <line x1="200" y1="62" x2="388" y2="62" stroke="#d0d7de" stroke-width="0.9"/>
-  <rect x="216" y="72" width="74" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="253" y="85.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">React 19</text>
-  <rect x="298" y="72" width="74" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="335" y="85.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Vite 7</text>
-  <rect x="216" y="97" width="74" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="253" y="110.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Tailwind 4</text>
-  <rect x="298" y="97" width="74" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="335" y="110.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Mapbox GL</text>
-  <rect x="257" y="122" width="74" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="294" y="135.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">PWA</text>
-  <line x1="200" y1="148" x2="388" y2="148" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="294" y="167" text-anchor="middle" class="mono" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f766e">Hosted on Vercel</text>
+  <rect x="218" y="26" width="184" height="156" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="218" y="26" width="184" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="310" y="53" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Frontend</text>
+  <line x1="218" y1="64" x2="402" y2="64" stroke="#d0d7de" stroke-width="0.9"/>
+  <rect x="233" y="75" width="73" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="269.5" y="88.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">React 19</text>
+  <rect x="314" y="75" width="73" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="350.5" y="88.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Vite 7</text>
+  <rect x="233" y="100" width="73" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="269.5" y="113.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Tailwind 4</text>
+  <rect x="314" y="100" width="73" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="350.5" y="113.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Mapbox GL</text>
+  <rect x="273.5" y="125" width="73" height="20" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="310" y="138.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">PWA</text>
+  <line x1="218" y1="152" x2="402" y2="152" stroke="#d0d7de" stroke-width="0.9"/>
+  <text x="310" y="170.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0f766e">Hosted on Vercel</text>
 
-  <!-- Card 3: Backend REST API -->
+  <!-- Card 3: Backend REST API (3-layer) -->
   <g clip-path="url(#clip-be)">
-    <rect x="432" y="24" width="188" height="154" fill="#f6f8fa"/>
-    <rect x="432" y="148" width="188" height="30" fill="#e6f7f5"/>
+    <rect x="470" y="26" width="184" height="156" fill="#f6f8fa"/>
+    <rect x="470" y="152" width="184" height="30" fill="#e6f7f5"/>
   </g>
-  <rect x="432" y="24" width="188" height="154" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="432" y="24" width="188" height="4" rx="2" fill="url(#ev-top)"/>
-  <text x="526" y="51" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Backend REST API</text>
-  <line x1="432" y1="62" x2="620" y2="62" stroke="#d0d7de" stroke-width="0.9"/>
-  <rect x="448" y="81" width="74" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="485" y="95.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Node.js</text>
-  <rect x="530" y="81" width="74" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="567" y="95.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Express 5</text>
-  <rect x="448" y="110" width="74" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="485" y="124.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">JWT</text>
-  <rect x="530" y="110" width="74" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="567" y="124.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Passport</text>
-  <line x1="432" y1="148" x2="620" y2="148" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="526" y="167" text-anchor="middle" class="mono" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f766e">Hosted on Render</text>
+  <rect x="470" y="26" width="184" height="156" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="470" y="26" width="184" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="562" y="53" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">Backend REST API</text>
+  <line x1="470" y1="64" x2="654" y2="64" stroke="#d0d7de" stroke-width="0.9"/>
+  <rect x="485" y="84" width="73" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="521.5" y="98.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Node.js</text>
+  <rect x="566" y="84" width="73" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="602.5" y="98.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Express 5</text>
+  <rect x="485" y="114" width="73" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="521.5" y="128.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">JWT</text>
+  <rect x="566" y="114" width="73" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="602.5" y="128.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Passport</text>
+  <line x1="470" y1="152" x2="654" y2="152" stroke="#d0d7de" stroke-width="0.9"/>
+  <text x="562" y="170.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0f766e">Hosted on Render</text>
 
-  <!-- Card 4: MongoDB Atlas -->
+  <!-- Card 4: MongoDB Atlas (3-layer) -->
   <g clip-path="url(#clip-db)">
-    <rect x="664" y="24" width="176" height="154" fill="#f6f8fa"/>
-    <rect x="664" y="148" width="176" height="30" fill="#e6f7f5"/>
+    <rect x="722" y="26" width="178" height="156" fill="#f6f8fa"/>
+    <rect x="722" y="152" width="178" height="30" fill="#e6f7f5"/>
   </g>
-  <rect x="664" y="24" width="176" height="154" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="664" y="24" width="176" height="4" rx="2" fill="url(#ev-top)"/>
-  <text x="752" y="51" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">MongoDB Atlas</text>
-  <line x1="664" y1="62" x2="840" y2="62" stroke="#d0d7de" stroke-width="0.9"/>
-  <rect x="678" y="81" width="70" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="713" y="95.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">2dsphere</text>
-  <rect x="756" y="81" width="70" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="791" y="95.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Geo Index</text>
-  <rect x="678" y="110" width="70" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="713" y="124.5" text-anchor="middle" class="mono" font-size="9.5" fill="#24292f">&#36;near</text>
-  <rect x="756" y="110" width="70" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="791" y="124.5" text-anchor="middle" class="mono" font-size="9.5" fill="#24292f">&#36;geoWithin</text>
-  <line x1="664" y1="148" x2="840" y2="148" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="752" y="167" text-anchor="middle" class="mono" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f766e">Mongoose 9 ODM</text>
+  <rect x="722" y="26" width="178" height="156" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="722" y="26" width="178" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="811" y="53" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">MongoDB Atlas</text>
+  <line x1="722" y1="64" x2="900" y2="64" stroke="#d0d7de" stroke-width="0.9"/>
+  <rect x="736" y="84" width="71" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="771.5" y="98.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">2dsphere</text>
+  <rect x="815" y="84" width="71" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="850.5" y="98.5" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Geo Index</text>
+  <rect x="736" y="114" width="71" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="771.5" y="128.5" text-anchor="middle" class="mono" font-size="9.5" fill="#24292f">&#36;near</text>
+  <rect x="815" y="114" width="71" height="22" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="850.5" y="128.5" text-anchor="middle" class="mono" font-size="9.5" fill="#24292f">&#36;geoWithin</text>
+  <line x1="722" y1="152" x2="900" y2="152" stroke="#d0d7de" stroke-width="0.9"/>
+  <text x="811" y="170.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0f766e">Mongoose 9 ODM</text>
 
-  <!-- Card 5: EVA AI Assistant -->
+  <!-- Card 5: EVA AI Assistant (3-layer) -->
   <g clip-path="url(#clip-eva)">
-    <rect x="252" y="210" width="318" height="92" fill="#f6f8fa"/>
-    <rect x="252" y="274" width="318" height="28" fill="#e6f7f5"/>
+    <rect x="268" y="228" width="336" height="92" fill="#f6f8fa"/>
+    <rect x="268" y="292" width="336" height="28" fill="#e6f7f5"/>
   </g>
-  <rect x="252" y="210" width="318" height="92" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="252" y="210" width="318" height="4" rx="2" fill="url(#ev-top)"/>
-  <text x="411" y="233" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">EVA AI Assistant</text>
-  <rect x="268" y="244" width="68" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="302" y="258" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Rasa NLU</text>
-  <rect x="342" y="244" width="64" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="374" y="258" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Python</text>
-  <rect x="412" y="244" width="70" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="447" y="258" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Actions</text>
-  <rect x="488" y="244" width="66" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
-  <text x="521" y="258" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Docker</text>
-  <line x1="252" y1="274" x2="570" y2="274" stroke="#d0d7de" stroke-width="0.9"/>
-  <text x="411" y="292" text-anchor="middle" class="mono" font-size="10" font-weight="600" letter-spacing="0.3" fill="#0f766e">Hosted on HuggingFace Spaces</text>
+  <rect x="268" y="228" width="336" height="92" rx="10" fill="none" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="268" y="228" width="336" height="4" rx="2" fill="url(#ev-top)"/>
+  <text x="436" y="251" text-anchor="middle" class="lbl" font-size="12.5" font-weight="600" fill="#1f2328">EVA AI Assistant</text>
+  <rect x="286" y="262" width="70" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="321" y="276" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Rasa NLU</text>
+  <rect x="363" y="262" width="66" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="396" y="276" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Python</text>
+  <rect x="436" y="262" width="72" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="472" y="276" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Actions</text>
+  <rect x="515" y="262" width="70" height="21" rx="5" fill="#eaeef2" stroke="#d0d7de" stroke-width="0.8"/>
+  <text x="550" y="276" text-anchor="middle" class="lbl" font-size="10" fill="#24292f">Docker</text>
+  <line x1="268" y1="292" x2="604" y2="292" stroke="#d0d7de" stroke-width="0.9"/>
+  <text x="436" y="310" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0f766e">Hosted on HuggingFace Spaces</text>
 
-  <!-- Animated Flow Connectors -->
-  <path class="conn" d="M158 101 L195 101" marker-end="url(#arrow)"/>
-  <text x="179" y="92" text-anchor="middle" class="mono" font-size="8.5" fill="#57606a">HTTPS</text>
+  <!-- ═══ BIDIRECTIONAL PARALLEL ARROWS (Request = Teal, Response = Sky Blue) ═══ -->
 
-  <path class="conn" d="M388 101 L427 101" marker-end="url(#arrow)"/>
-  <text x="410" y="92" text-anchor="middle" class="mono" font-size="8.5" fill="#57606a">JSON</text>
+  <!-- 1. Users <-> Frontend -->
+  <path class="req" d="M152 91 L213 91" marker-end="url(#arrow-req)"/>
+  <text x="185" y="83" text-anchor="middle" class="mono" font-size="8.5" fill="#0f766e">Request</text>
+  <path class="res" d="M218 119 L157 119" marker-end="url(#arrow-res)"/>
+  <text x="185" y="133" text-anchor="middle" class="mono" font-size="8.5" fill="#2563eb">UI &amp; State</text>
 
-  <path class="conn" d="M620 101 L659 101" marker-end="url(#arrow)"/>
-  <text x="642" y="92" text-anchor="middle" class="mono" font-size="8.5" fill="#57606a">Query</text>
+  <!-- 2. Frontend <-> Backend REST API -->
+  <path class="req" d="M402 91 L465 91" marker-end="url(#arrow-req)"/>
+  <text x="436" y="83" text-anchor="middle" class="mono" font-size="8.5" fill="#0f766e">HTTPS</text>
+  <path class="res" d="M470 119 L407 119" marker-end="url(#arrow-res)"/>
+  <text x="436" y="133" text-anchor="middle" class="mono" font-size="8.5" fill="#2563eb">JSON Data</text>
 
-  <path class="conn" d="M226 178 L226 256 L247 256" marker-end="url(#arrow)"/>
-  <text x="206" y="224" text-anchor="middle" class="mono" font-size="9" fill="#57606a">Chat</text>
+  <!-- 3. Backend REST API <-> MongoDB Atlas -->
+  <path class="req" d="M654 91 L717 91" marker-end="url(#arrow-req)"/>
+  <text x="688" y="83" text-anchor="middle" class="mono" font-size="8.5" fill="#0f766e">Geo Query</text>
+  <path class="res" d="M722 119 L659 119" marker-end="url(#arrow-res)"/>
+  <text x="688" y="133" text-anchor="middle" class="mono" font-size="8.5" fill="#2563eb">Results</text>
 
-  <path class="conn" d="M570 256 L596 256 L596 183" marker-end="url(#arrow)"/>
-  <text x="626" y="224" text-anchor="middle" class="mono" font-size="9" fill="#57606a">REST API</text>
+  <!-- 4. Frontend <-> EVA AI Assistant (outer = Request down, inner = Reply up) -->
+  <path class="req" d="M240 182 L240 278 L263 278" marker-end="url(#arrow-req)"/>
+  <text x="207" y="236" text-anchor="middle" class="mono" font-size="8.5" fill="#0f766e">Message</text>
+  <path class="res" d="M268 254 L256 254 L256 187" marker-end="url(#arrow-res)"/>
+  <text x="282" y="210" text-anchor="middle" class="mono" font-size="8.5" fill="#2563eb">Reply</text>
+
+  <!-- 5. EVA AI Assistant <-> Backend REST API (inner = API Query up, outer = Stations down) -->
+  <path class="req" d="M604 254 L616 254 L616 187" marker-end="url(#arrow-req)"/>
+  <text x="580" y="210" text-anchor="middle" class="mono" font-size="8.5" fill="#0f766e">API Query</text>
+  <path class="res" d="M632 182 L632 278 L609 278" marker-end="url(#arrow-res)"/>
+  <text x="668" y="236" text-anchor="middle" class="mono" font-size="8.5" fill="#2563eb">Stations</text>
+
+  <!-- Minimal Bottom-Right Legend -->
+  <line x1="698" y1="338" x2="728" y2="338" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-req)"/>
+  <text x="735" y="341" class="mono" font-size="9" fill="#57606a">Request</text>
+  <line x1="794" y1="338" x2="824" y2="338" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-res)"/>
+  <text x="831" y="341" class="mono" font-size="9" fill="#57606a">Response</text>
 </svg>
